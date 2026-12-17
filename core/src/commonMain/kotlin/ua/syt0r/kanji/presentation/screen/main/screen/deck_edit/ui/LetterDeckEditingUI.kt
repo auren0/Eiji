@@ -23,10 +23,10 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Memory
-import androidx.compose.material.icons.filled.Search
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Dismiss
+import io.github.composefluent.icons.regular.DeveloperBoard
+import io.github.composefluent.icons.regular.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -153,15 +153,15 @@ private enum class LetterDeckEditingMode(
     override val titleResolver: StringResolveScope<String>
 ) : DeckEditingMode {
     Search(
-        icon = Icons.Default.Search,
+        icon = Icons.Regular.Search,
         titleResolver = { deckEdit.editingModeSearchTitle }
     ),
     Removal(
-        icon = Icons.Default.Close,
+        icon = Icons.Regular.Dismiss,
         titleResolver = { deckEdit.editingModeRemovalTitle }
     ),
     ResetSrs(
-        icon = Icons.Default.Memory,
+        icon = Icons.Regular.DeveloperBoard,
         titleResolver = { TODO() }
     )
 }
@@ -196,7 +196,7 @@ private fun CharacterInputField(
         IconButton(
             onClick = { enteredText = "" }
         ) {
-            Icon(Icons.Default.Close, null)
+            Icon(Icons.Regular.Dismiss, null)
         }
 
         Box(modifier = Modifier.weight(1f)) {
@@ -236,7 +236,7 @@ private fun CharacterInputField(
             onClick = handleSubmit,
             enabled = isEnabled
         ) {
-            Icon(Icons.Default.Search, null)
+            Icon(Icons.Regular.Search, null)
         }
 
     }

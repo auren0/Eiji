@@ -22,11 +22,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.ZeroCornerSize
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Draw
-import androidx.compose.material.icons.filled.FilterAlt
-import androidx.compose.material.icons.filled.LocalLibrary
-import androidx.compose.material.icons.filled.PlayArrow
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Pen
+import io.github.composefluent.icons.regular.Filter
+import io.github.composefluent.icons.regular.BookOpen
+import io.github.composefluent.icons.filled.Play
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -355,7 +355,7 @@ private fun FAB(
         ) {
             if (it) {
                 Icon(
-                    imageVector = Icons.Default.PlayArrow,
+                    imageVector = Icons.Filled.Play,
                     contentDescription = null
                 )
             } else {
@@ -420,8 +420,8 @@ fun DeckDetailsConfigurationRow(
             trailingIcon = {
                 Icon(
                     imageVector = when (configuration.practiceType) {
-                        ScreenLetterPracticeType.Writing -> Icons.Default.Draw
-                        ScreenLetterPracticeType.Reading -> Icons.Default.LocalLibrary
+                        ScreenLetterPracticeType.Writing -> Icons.Regular.Pen
+                        ScreenLetterPracticeType.Reading -> Icons.Regular.BookOpen
                     },
                     contentDescription = null
                 )
@@ -490,7 +490,7 @@ private fun SrsFilterChip(
                 }
             )
         },
-        trailingIcon = { Icon(Icons.Default.FilterAlt, null) }
+        trailingIcon = { Icon(Icons.Regular.Filter, null) }
     )
 }
 

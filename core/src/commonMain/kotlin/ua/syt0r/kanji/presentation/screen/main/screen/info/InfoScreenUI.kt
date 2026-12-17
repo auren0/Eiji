@@ -22,9 +22,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.ChevronUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -95,7 +95,7 @@ fun InfoScreenUI(
                 title = { Text(text = "") },
                 navigationIcon = {
                     IconButton(onClick = onUpButtonClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
             )
@@ -206,7 +206,7 @@ private fun ScreenLayout(
                 FloatingActionButton(
                     onClick = { coroutineScope.launch { listState.scrollToItem(0) } }
                 ) {
-                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = null)
+                    Icon(Icons.Regular.ChevronUp, contentDescription = null)
                 }
             }
         },

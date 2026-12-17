@@ -30,18 +30,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.outlined.ManageSearch
-import androidx.compose.material.icons.outlined.Bookmarks
-import androidx.compose.material.icons.outlined.BorderColor
-import androidx.compose.material.icons.outlined.Deselect
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material.icons.outlined.SelectAll
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Translate
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.BookSearch
+import io.github.composefluent.icons.regular.BookmarkMultiple
+import io.github.composefluent.icons.regular.Edit
+import io.github.composefluent.icons.regular.SelectAllOff
+import io.github.composefluent.icons.regular.ErrorCircle
+import io.github.composefluent.icons.regular.History
+import io.github.composefluent.icons.regular.MoreHorizontal
+import io.github.composefluent.icons.regular.SelectAllOn
+import io.github.composefluent.icons.regular.Settings
+import io.github.composefluent.icons.regular.Translate
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -255,7 +255,7 @@ private fun AnalysisResultSection(
                             .verticalScroll(rememberScrollState())
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.ErrorOutline,
+                            imageVector = Icons.Regular.ErrorCircle,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.alignBy { it.measuredHeight * 4 / 5 }
@@ -300,7 +300,7 @@ private fun TextAnalysisHeader(contentState: TextAnalysisContentState.Loaded) {
                     var furigana by currentMode.furigana
                     var highlight by currentMode.highlight
 
-                    Icon(Icons.Outlined.MoreHoriz, null)
+                    Icon(Icons.Regular.MoreHorizontal, null)
 
                     AppDropdownMenu(
                         expanded = showPopup,
@@ -310,7 +310,7 @@ private fun TextAnalysisHeader(contentState: TextAnalysisContentState.Loaded) {
                         AppDropdownMenuItem(
                             onClick = { furigana = !furigana }
                         ) {
-                            Icon(Icons.Outlined.Translate, null)
+                            Icon(Icons.Regular.Translate, null)
                             Text(
                                 text = stringResource(Res.string.text_analysis_action_furigana),
                                 modifier = Modifier.weight(1f)
@@ -320,7 +320,7 @@ private fun TextAnalysisHeader(contentState: TextAnalysisContentState.Loaded) {
                         AppDropdownMenuItem(
                             onClick = { highlight = !highlight }
                         ) {
-                            Icon(Icons.Outlined.BorderColor, null)
+                            Icon(Icons.Regular.Edit, null)
                             Text(
                                 text = stringResource(Res.string.text_analysis_action_highlight),
                                 modifier = Modifier.weight(1f)
@@ -328,7 +328,7 @@ private fun TextAnalysisHeader(contentState: TextAnalysisContentState.Loaded) {
                             AppCheckBox(checked = highlight)
                         }
                         AppDropdownMenuItem(currentMode.switchToSaveLettersMode) {
-                            Icon(Icons.Outlined.Bookmarks, null)
+                            Icon(Icons.Regular.BookmarkMultiple, null)
                             Text(stringResource(Res.string.text_analysis_action_save_letters))
                         }
                     }
@@ -368,12 +368,12 @@ private fun TextAnalysisHeader(contentState: TextAnalysisContentState.Loaded) {
                     IconButton(
                         onClick = currentMode.selectNone,
                         modifier = Modifier.align(Alignment.CenterVertically),
-                    ) { Icon(Icons.Outlined.Deselect, null) }
+                    ) { Icon(Icons.Regular.SelectAllOff, null) }
 
                     IconButton(
                         onClick = currentMode.selectAll,
                         modifier = Modifier.align(Alignment.CenterVertically)
-                    ) { Icon(Icons.Outlined.SelectAll, null) }
+                    ) { Icon(Icons.Regular.SelectAllOn, null) }
 
                     TextButton(
                         onClick = currentMode.selectAllKanji,
@@ -657,7 +657,7 @@ private fun ScreenLayout(
                         IconButton(
                             onClick = navigateBack
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                            Icon(Icons.Regular.ArrowLeft, null)
                         }
                     },
                     title = {
@@ -678,8 +678,8 @@ private fun ScreenLayout(
                                 onClick = { showHistory.value = !showHistory.value }
                             ) {
                                 val switchActionIcon: ImageVector = when {
-                                    showHistory.value -> Icons.AutoMirrored.Outlined.ManageSearch
-                                    else -> Icons.Outlined.History
+                                    showHistory.value -> Icons.Regular.BookSearch
+                                    else -> Icons.Regular.History
                                 }
                                 Icon(switchActionIcon, null)
                             }
@@ -696,7 +696,7 @@ private fun ScreenLayout(
                             onClick = { showConfigurationDialog = true }
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Settings,
+                                imageVector = Icons.Regular.Settings,
                                 contentDescription = null,
                             )
                         }

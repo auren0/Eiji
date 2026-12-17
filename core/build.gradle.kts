@@ -35,7 +35,8 @@ kotlin {
                 api(compose.material3)
                 api(libs.material3.window.size.clazz)
                 api(compose.runtime)
-                api(compose.materialIconsExtended)
+                api(libs.fluent.icons.core)
+                api(libs.fluent.icons.extended)
                 api(compose.components.resources)
 
                 api(libs.koin.core)

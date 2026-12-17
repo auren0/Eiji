@@ -26,15 +26,15 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.DragIndicator
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Settings
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronRight
+import io.github.composefluent.icons.regular.MoreVertical
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.ReOrderDotsVertical
+import io.github.composefluent.icons.regular.Edit
+import io.github.composefluent.icons.regular.Clock
+import io.github.composefluent.icons.regular.HatGraduation
+import io.github.composefluent.icons.regular.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -161,7 +161,7 @@ fun GeneralDashboardScreenUI(
         AppListItem(
             onClick = textAnalysisClick,
             headlineContent = { Text(stringResource(Res.string.general_dashboard_text_analysis)) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+            trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
         )
 
         SocialButton(
@@ -171,13 +171,13 @@ fun GeneralDashboardScreenUI(
         AppListItem(
             onClick = downloadsClick,
             headlineContent = { Text(stringResource(Res.string.general_dashboard_downloads)) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+            trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
         )
 
         AppListItem(
             onClick = { showTutorialDialog = true },
             headlineContent = { Text(stringResource(Res.string.general_dashboard_tutorial)) },
-            trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) }
+            trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
         )
 
     }
@@ -224,7 +224,7 @@ private fun StudyTargetsEditDialog(
                     AppListItem(
                         onClick = { toggleEnabledAtIndex(index) },
                         leadingContent = {
-                            Icon(Icons.Outlined.DragIndicator, null, Modifier.draggableHandle())
+                            Icon(Icons.Regular.ReOrderDotsVertical, null, Modifier.draggableHandle())
                         },
                         overlineContent = { Text(stringResource(studyTarget.categoryTitle)) },
                         headlineContent = { Text(stringResource(studyTarget.typeTitleRes)) },
@@ -262,7 +262,7 @@ private fun SocialButton(selected: (SocialButton) -> Unit) {
         onClick = { showDropdown = true },
         headlineContent = { Text(stringResource(Res.string.general_dashboard_social)) },
         trailingContent = {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+            Icon(Icons.Regular.ChevronRight, null)
             AppDropdownMenu(
                 expanded = showDropdown,
                 onDismissRequest = { showDropdown = false }
@@ -313,7 +313,7 @@ private fun StudyTargets(
             ) {
 
                 Icon(
-                    imageVector = Icons.Default.MoreVert,
+                    imageVector = Icons.Regular.MoreVertical,
                     contentDescription = null
                 )
 
@@ -327,7 +327,7 @@ private fun StudyTargets(
                             showPopup = false
                         }
                     ) {
-                        Icon(Icons.Outlined.Edit, null)
+                        Icon(Icons.Regular.Edit, null)
                         Text(stringResource(Res.string.general_dashboard_study_target_edit))
                     }
                     AppDropdownMenuItem(
@@ -336,7 +336,7 @@ private fun StudyTargets(
                             showPopup = false
                         }
                     ) {
-                        Icon(Icons.Outlined.Settings, null)
+                        Icon(Icons.Regular.Settings, null)
                         Text(stringResource(Res.string.general_dashboard_study_target_daily_limit))
                     }
                 }
@@ -358,7 +358,7 @@ private fun StudyTargets(
                 },
                 trailingContent = {
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        imageVector = Icons.Regular.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -435,7 +435,7 @@ fun StudyTargetItem(
         },
         trailingContent = {
             Icon(
-                imageVector = Icons.AutoMirrored.Default.KeyboardArrowRight,
+                imageVector = Icons.Regular.ChevronRight,
                 contentDescription = null
             )
         },
@@ -458,14 +458,14 @@ fun StudyTargetItem(
                 ) {
 
                     ClickableStudyRow(
-                        imageVector = Icons.Outlined.School,
+                        imageVector = Icons.Regular.HatGraduation,
                         title = stringResource(Res.string.srs_status_new),
                         count = studyProgress.options.newCards.size,
                         onClick = { startPractice(studyProgress.options.newCards) }
                     )
 
                     ClickableStudyRow(
-                        imageVector = Icons.Outlined.Schedule,
+                        imageVector = Icons.Regular.Clock,
                         title = stringResource(Res.string.srs_status_due),
                         count = studyProgress.options.dueCards.size,
                         onClick = { startPractice(studyProgress.options.dueCards) }
@@ -531,7 +531,7 @@ private fun ClickableStudyRow(
 
         if (count == 0) {
             Icon(
-                imageVector = Icons.Outlined.Check,
+                imageVector = Icons.Regular.Checkmark,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(iconSize)

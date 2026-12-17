@@ -8,11 +8,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowUndo
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.filled.Play
+import io.github.composefluent.icons.filled.Stop
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -98,7 +98,7 @@ private fun BoxScope.SingleStrokeInputButtons(state: State<CharacterWriterState?
         IconButton(
             onClick = { it.skipRemainingStrokes() }
         ) {
-            Icon(Icons.Default.Check, null)
+            Icon(Icons.Regular.Checkmark, null)
         }
     }
 }
@@ -134,7 +134,7 @@ private fun BoxScope.MultiStrokeInputButtons(state: State<CharacterWriterState?>
                 )
             }
         ) {
-            Icon(Icons.Default.Check, null)
+            Icon(Icons.Regular.Checkmark, null)
         }
     }
 
@@ -151,7 +151,7 @@ private fun BoxScope.MultiStrokeInputButtons(state: State<CharacterWriterState?>
                 contentState.strokes.value = contentState.strokes.value.dropLast(1)
             }
         ) {
-            Icon(Icons.AutoMirrored.Filled.Undo, null)
+            Icon(Icons.Regular.ArrowUndo, null)
         }
     }
 }
@@ -178,8 +178,8 @@ private fun BoxScope.SummaryButtons(state: State<CharacterWriterState?>) {
             onClick = { writerState.toggleAnimationState() }
         ) {
             val icon = when (progress) {
-                is CharacterWritingProgress.Completed.Idle -> Icons.Default.PlayArrow
-                is CharacterWritingProgress.Completed.Animating -> Icons.Default.Stop
+                is CharacterWritingProgress.Completed.Idle -> Icons.Filled.Play
+                is CharacterWritingProgress.Completed.Animating -> Icons.Filled.Stop
                 CharacterWritingProgress.Writing -> throw IllegalStateException()
             }
             Icon(icon, null)

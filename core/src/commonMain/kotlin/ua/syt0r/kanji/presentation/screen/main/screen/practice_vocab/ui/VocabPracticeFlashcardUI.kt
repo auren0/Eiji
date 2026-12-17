@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowOutward
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowUpRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +70,7 @@ fun VocabPracticeFlashcardUI(
                         enabled = reviewState.showAnswer.value,
                         onClick = onInfoClick
                     ) {
-                        Icon(Icons.Default.ArrowOutward, null)
+                        Icon(Icons.Regular.ArrowUpRight, null)
                     }
                 }
             )

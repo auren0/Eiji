@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowOutward
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowUpRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -83,7 +83,7 @@ fun VocabPracticeReadingPickerUI(
                         enabled = selectedAnswer != null,
                         onClick = onInfoClick
                     ) {
-                        Icon(Icons.Default.ArrowOutward, null)
+                        Icon(Icons.Regular.ArrowUpRight, null)
                     }
                 }
             )

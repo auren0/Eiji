@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandMore
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -59,7 +59,7 @@ fun ExpandButton(
         val rotation = animateFloatAsState(if (expanded) -180f else 0f)
 
         Icon(
-            imageVector = Icons.Default.ExpandMore,
+            imageVector = Icons.Regular.ChevronDown,
             contentDescription = null,
             modifier = Modifier.graphicsLayer { rotationZ = rotation.value }
         )

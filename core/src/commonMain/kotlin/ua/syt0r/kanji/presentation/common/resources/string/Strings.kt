@@ -329,6 +329,23 @@ interface SettingsStrings {
     val themeDark: String
     val themeAmoled: String
 
+    val accentColorTitle: String
+    val accentColorSystem: String
+    val accentColorPresets: String
+    val accentColorCustom: String
+    val accentColorCoral: String
+    val accentColorCrimson: String
+    val accentColorBlue: String
+    val accentColorIndigo: String
+    val accentColorTeal: String
+    val accentColorGreen: String
+    val accentColorAmber: String
+    val accentColorPurple: String
+    val accentColorHue: String
+    val accentColorSaturation: String
+    val accentColorLightness: String
+    val accentColorHexLabel: String
+
     val reminderTitle: String
     val reminderEnabled: String
     val reminderDisabled: String

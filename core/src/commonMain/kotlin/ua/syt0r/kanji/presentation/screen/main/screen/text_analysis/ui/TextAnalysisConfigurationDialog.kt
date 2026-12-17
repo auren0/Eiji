@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Check
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Checkmark
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,7 +50,7 @@ fun TextAnalysisConfigurationDialog(onDismissRequest: () -> Unit) {
                 .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid)
         ) {
 
-            Icon(Icons.Outlined.Check, null)
+            Icon(Icons.Regular.Checkmark, null)
 
             Column {
                 Text(

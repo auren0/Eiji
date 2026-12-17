@@ -24,6 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
+import ua.syt0r.kanji.core.theme_manager.rememberSystemAccentColorScheme
+import ua.syt0r.kanji.core.theme_manager.rememberSystemAccentSeedColor
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesAccentColor
 import ua.syt0r.kanji.presentation.common.resources.string.LocalStrings
 import ua.syt0r.kanji.presentation.common.resources.string.getStrings
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
@@ -132,16 +135,43 @@ val MaterialTheme.extraColorScheme: ExtraColorsScheme
 fun AppTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
     useAmoledTheme: Boolean = false,
+    accentColor: PreferencesAccentColor = PreferencesAccentColor.System,
+    customAccentHex: String = "#D9624C",
     orientation: Orientation = Orientation.Portrait,
     content: @Composable () -> Unit
 ) {
-    val (colors, extraColors) = if (useAmoledTheme) {
-        AmoledThemeColors to DarkExtraColorScheme
-    } else if (!useDarkTheme) {
-        LightThemeColors to LightExtraColorScheme
+    val effectiveDark = useDarkTheme || useAmoledTheme
+    val systemDynamicScheme = if (accentColor == PreferencesAccentColor.System) {
+        rememberSystemAccentColorScheme(isDarkTheme = effectiveDark)
     } else {
-        DarkThemeColors to DarkExtraColorScheme
+        null
     }
+    val systemSeed = if (accentColor == PreferencesAccentColor.System && systemDynamicScheme == null) {
+        rememberSystemAccentSeedColor()
+    } else {
+        null
+    }
+
+    val colors = when {
+        systemDynamicScheme != null -> {
+            if (useAmoledTheme) systemDynamicScheme.toOledColorScheme() else systemDynamicScheme
+        }
+
+        else -> {
+            val seed = when (accentColor) {
+                PreferencesAccentColor.System -> systemSeed ?: DefaultFallbackAccentColor
+                PreferencesAccentColor.Custom -> parseHexColorOrNull(customAccentHex) ?: DefaultFallbackAccentColor
+                else -> accentColor.presetColorOrNull() ?: DefaultFallbackAccentColor
+            }
+            buildAccentColorScheme(
+                seed = seed,
+                isDark = effectiveDark,
+                isOled = useAmoledTheme
+            )
+        }
+    }
+
+    val extraColors = if (effectiveDark) DarkExtraColorScheme else LightExtraColorScheme
 
     MaterialTheme(
         colorScheme = colors,

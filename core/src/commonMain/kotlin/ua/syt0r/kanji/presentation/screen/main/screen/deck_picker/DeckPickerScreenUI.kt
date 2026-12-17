@@ -16,11 +16,11 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.ClickableText
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.ChevronRight
+import io.github.composefluent.icons.regular.ChevronDown
+import io.github.composefluent.icons.regular.ChevronUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,7 +78,7 @@ fun DeckPickerScreenUI(
                 navigationIcon = {
                     IconButton(onClick = onUpButtonClick) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            imageVector = Icons.Regular.ArrowLeft,
                             contentDescription = null
                         )
                     }
@@ -153,7 +153,7 @@ private fun LoadedState(
                     )
                 },
                 trailingContent = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                    Icon(Icons.Regular.ChevronRight, null)
                 },
                 modifier = Modifier.clip(MaterialTheme.shapes.large).clickable(createEmpty)
             )
@@ -240,9 +240,9 @@ private fun CategoryHeader(
         },
         trailingContent = {
             val icon = if (isExpanded) {
-                Icons.Default.KeyboardArrowUp
+                Icons.Regular.ChevronUp
             } else {
-                Icons.Default.KeyboardArrowDown
+                Icons.Regular.ChevronDown
             }
             Icon(icon, null)
         },

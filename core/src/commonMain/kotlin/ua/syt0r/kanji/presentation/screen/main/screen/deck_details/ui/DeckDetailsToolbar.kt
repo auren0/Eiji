@@ -7,12 +7,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Visibility
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.Dismiss
+import io.github.composefluent.icons.regular.Edit
+import io.github.composefluent.icons.regular.Share
+import io.github.composefluent.icons.regular.Eye
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,7 +78,7 @@ fun NavigationIcon(
             IconButton(
                 onClick = { loadedState.isSelectionModeEnabled.value = false }
             ) {
-                Icon(Icons.Default.Close, null)
+                Icon(Icons.Regular.Dismiss, null)
             }
         }
 
@@ -86,7 +86,7 @@ fun NavigationIcon(
             IconButton(
                 onClick = upButtonClick
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                Icon(Icons.Regular.ArrowLeft, null)
             }
         }
     }
@@ -185,20 +185,20 @@ private fun ToolbarActions(
                         IconButton(
                             onClick = { shareButtonClick(it.sharableDeckData) }
                         ) {
-                            Icon(Icons.Default.Share, null)
+                            Icon(Icons.Regular.Share, null)
                         }
                     }
                     if (it.showVisibilityButton) {
                         IconButton(
                             onClick = onVisibilityButtonClick
                         ) {
-                            Icon(Icons.Default.Visibility, null)
+                            Icon(Icons.Regular.Eye, null)
                         }
                     }
                     IconButton(
                         onClick = editButtonClick
                     ) {
-                        Icon(Icons.Default.Edit, null)
+                        Icon(Icons.Regular.Edit, null)
                     }
                 }
 

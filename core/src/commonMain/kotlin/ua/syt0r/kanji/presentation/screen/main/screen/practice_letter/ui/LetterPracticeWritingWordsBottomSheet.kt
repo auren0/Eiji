@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Dismiss
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -165,7 +165,7 @@ fun LetterPracticeWritingWordsBottomSheet(
                     .wrapContentWidth(Alignment.End)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = Icons.Regular.Dismiss,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )

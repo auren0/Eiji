@@ -33,10 +33,10 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.outlined.Handshake
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.ArrowSync
+import io.github.composefluent.icons.regular.Handshake
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -69,7 +69,7 @@ import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
 
-private val SponsorIcon: ImageVector = Icons.Outlined.Handshake
+private val SponsorIcon: ImageVector = Icons.Regular.Handshake
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -215,7 +215,7 @@ private fun SyncButton(
             val rotation = rememberSyncIconRotation(loadingState)
 
             Icon(
-                imageVector = Icons.Default.Sync,
+                imageVector = Icons.Regular.ArrowSync,
                 contentDescription = null,
                 modifier = Modifier.graphicsLayer { rotationZ = rotation.value }
             )
@@ -239,7 +239,7 @@ private fun SyncButton(
 
                 SyncIconIndicator.UpToDate -> {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = Icons.Regular.Checkmark,
                         contentDescription = null,
                         modifier = Modifier
                             .size(10.dp)

@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Checkmark
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -217,7 +217,7 @@ fun <T> SettingsPreferencePickerDialog(
                         Text(resolveString(it.titleResolver))
                     },
                     trailingContent = {
-                        if (isOptionSelected) Icon(Icons.Default.Check, null)
+                        if (isOptionSelected) Icon(Icons.Regular.Checkmark, null)
                     },
                     colors = ListItemDefaults.colors(
                         containerColor = when {

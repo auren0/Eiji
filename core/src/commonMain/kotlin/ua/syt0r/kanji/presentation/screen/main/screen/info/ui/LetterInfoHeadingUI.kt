@@ -18,8 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Checkmark
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -229,7 +229,7 @@ private fun CopyButton(
             transitionSpec = { fadeIn() + scaleIn() togetherWith fadeOut() + scaleOut() }
         ) {
             if (it) Icon(
-                imageVector = Icons.Default.Check,
+                imageVector = Icons.Regular.Checkmark,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.surface,
                 modifier = Modifier

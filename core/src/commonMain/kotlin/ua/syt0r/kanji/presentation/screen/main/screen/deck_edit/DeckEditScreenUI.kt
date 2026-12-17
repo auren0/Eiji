@@ -24,13 +24,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddCircle
-import androidx.compose.material.icons.filled.Cancel
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.Add
+import io.github.composefluent.icons.filled.AddCircle
+import io.github.composefluent.icons.filled.DismissCircle
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.Delete
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -180,7 +180,7 @@ fun DeckEditScreenUI(
                     ) {
                         Text(resolveString { deckEdit.completeMessage })
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = Icons.Regular.Checkmark,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.surface,
                             modifier = Modifier
@@ -236,7 +236,7 @@ private fun Toolbar(
         navigationIcon = {
             IconButton(onClick = navigateUp) {
                 Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.Regular.ArrowLeft,
                     contentDescription = null
                 )
             }
@@ -257,12 +257,12 @@ private fun Toolbar(
             }
             if (toolbarButtonsState.showNewVocabCardButton) {
                 IconButton(addNewVocabCardClick) {
-                    Icon(Icons.Default.Add, null)
+                    Icon(Icons.Regular.Add, null)
                 }
             }
             if (toolbarButtonsState.showDeckDeleteButton) {
                 IconButton(onDeleteClick) {
-                    Icon(Icons.Default.Delete, null)
+                    Icon(Icons.Regular.Delete, null)
                 }
             }
         }
@@ -404,14 +404,14 @@ fun DeckEditItemActionIndicator(
     when (action.value) {
         DeckEditItemAction.Nothing -> {}
         DeckEditItemAction.Add -> Icon(
-            imageVector = Icons.Default.AddCircle,
+            imageVector = Icons.Filled.AddCircle,
             contentDescription = null,
             modifier = modifier.background(MaterialTheme.colorScheme.onError, CircleShape),
             tint = MaterialTheme.extraColorScheme.success
         )
 
         DeckEditItemAction.Remove -> Icon(
-            imageVector = Icons.Default.Cancel,
+            imageVector = Icons.Filled.DismissCircle,
             contentDescription = null,
             modifier = modifier.background(MaterialTheme.colorScheme.onError, CircleShape),
             tint = MaterialTheme.colorScheme.error

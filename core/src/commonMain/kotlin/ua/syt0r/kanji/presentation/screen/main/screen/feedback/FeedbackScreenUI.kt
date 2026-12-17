@@ -12,10 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Check
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.Send
+import io.github.composefluent.icons.regular.Checkmark
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,7 +82,7 @@ fun FeedbackScreenUI(
                 title = { Text(strings.title) },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
             )
@@ -117,7 +117,7 @@ fun FeedbackScreenUI(
                 ) {
                     Text(text = strings.successMessage)
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = Icons.Regular.Checkmark,
                         contentDescription = null,
                         tint = MaterialTheme.extraColorScheme.success
                     )
@@ -195,7 +195,7 @@ fun FeedbackScreenUI(
                         text = strings.button,
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
-                    Icon(Icons.AutoMirrored.Filled.Send, null)
+                    Icon(Icons.Regular.Send, null)
                 }
 
             }

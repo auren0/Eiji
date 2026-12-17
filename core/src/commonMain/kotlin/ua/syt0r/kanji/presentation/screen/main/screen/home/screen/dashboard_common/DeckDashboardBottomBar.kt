@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ArrowDropDown
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Add
+import io.github.composefluent.icons.filled.CaretDown
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -74,7 +74,7 @@ fun <T : ScreenPracticeType> AnimatedContentScope.DeckDashboardBottomBar(
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Light
                     )
-                    Icon(Icons.Default.ArrowDropDown, null)
+                    Icon(Icons.Filled.CaretDown, null)
                 }
 
                 AppDropdownMenu(
@@ -105,7 +105,7 @@ fun <T : ScreenPracticeType> AnimatedContentScope.DeckDashboardBottomBar(
                 )
             ) {
                 Icon(
-                    imageVector = Icons.Default.Add,
+                    imageVector = Icons.Regular.Add,
                     contentDescription = null
                 )
             }

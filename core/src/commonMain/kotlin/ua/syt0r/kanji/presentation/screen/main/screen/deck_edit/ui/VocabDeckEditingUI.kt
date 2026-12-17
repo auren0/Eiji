@@ -13,11 +13,11 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.filled.AddCircleOutline
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowRedo
+import io.github.composefluent.icons.regular.AddCircle
+import io.github.composefluent.icons.regular.Delete
+import io.github.composefluent.icons.regular.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -89,15 +89,15 @@ fun VocabDeckEditingUI(
                 val subtitle = listItem.meaning.collectAsState()
                 val buttonIcon: ImageVector = when (listItem.action.value) {
                     DeckEditItemAction.Nothing -> {
-                        Icons.Default.Delete
+                        Icons.Regular.Delete
                     }
 
                     DeckEditItemAction.Add -> {
-                        Icons.Default.Delete
+                        Icons.Regular.Delete
                     }
 
                     DeckEditItemAction.Remove -> {
-                        Icons.AutoMirrored.Filled.Redo
+                        Icons.Regular.ArrowRedo
                     }
                 }
 
@@ -118,7 +118,7 @@ fun VocabDeckEditingUI(
                             IconButton(
                                 onClick = { editItem(listItem) }
                             ) {
-                                Icon(Icons.Default.Edit, null)
+                                Icon(Icons.Regular.Edit, null)
                             }
                             IconButton(
                                 onClick = { toggleRemoval(listItem) }
@@ -155,7 +155,7 @@ private fun ScreenMessage(modifier: Modifier) {
                 ),
                 children = {
                     Icon(
-                        imageVector = Icons.Default.AddCircleOutline,
+                        imageVector = Icons.Regular.AddCircle,
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize()
                     )

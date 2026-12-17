@@ -14,8 +14,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Add
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -230,7 +230,7 @@ private fun VocabReadingSection(word: JapaneseWord) {
                 colors = ButtonDefaults.neutralTextButtonColors()
             ) {
                 Text("Add to deck", Modifier.padding(end = 8.dp))
-                Icon(Icons.Default.Add, null)
+                Icon(Icons.Regular.Add, null)
             }
 
             TextButton(

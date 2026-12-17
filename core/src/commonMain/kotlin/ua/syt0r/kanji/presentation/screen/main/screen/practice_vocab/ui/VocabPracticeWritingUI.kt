@@ -26,8 +26,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowOutward
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowUpRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -217,7 +217,7 @@ private fun Progress(
                     enabled = revealAnswer.value,
                     onClick = onInfoClick
                 ) {
-                    Icon(Icons.Default.ArrowOutward, null)
+                    Icon(Icons.Regular.ArrowUpRight, null)
                 }
             },
         )

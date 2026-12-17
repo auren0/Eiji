@@ -24,12 +24,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.filled.ReadMore
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.MoreVert
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronRight
+import io.github.composefluent.icons.regular.BookInformation
+import io.github.composefluent.icons.regular.Edit
+import io.github.composefluent.icons.regular.ChevronDown
+import io.github.composefluent.icons.regular.MoreVertical
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -155,7 +155,7 @@ fun RowScope.DeckDashboardListItemHeader(
     ) {
         val rotation = animateFloatAsState(if (expanded) -180f else 0f)
         Icon(
-            imageVector = Icons.Default.ExpandMore,
+            imageVector = Icons.Regular.ChevronDown,
             contentDescription = null,
             modifier = Modifier.graphicsLayer { rotationZ = rotation.value }
         )
@@ -188,7 +188,7 @@ fun RowScope.DeckDashboardListItemHeader(
         onClick = { showDropdown = true }
     ) {
 
-        Icon(Icons.Default.MoreVert, null)
+        Icon(Icons.Regular.MoreVertical, null)
 
         AppDropdownMenu(
             expanded = showDropdown,
@@ -198,7 +198,7 @@ fun RowScope.DeckDashboardListItemHeader(
             AppDropdownMenuItem(
                 onClick = onDetailsClick,
                 content = {
-                    Icon(Icons.AutoMirrored.Filled.ReadMore, null)
+                    Icon(Icons.Regular.BookInformation, null)
                     Text(stringResource(Res.string.common_dashboard_deck_details))
                 }
             )
@@ -206,7 +206,7 @@ fun RowScope.DeckDashboardListItemHeader(
             AppDropdownMenuItem(
                 onClick = onEditClick,
                 content = {
-                    Icon(Icons.Default.Edit, null)
+                    Icon(Icons.Regular.Edit, null)
                     Text(stringResource(Res.string.common_dashboard_deck_edit))
                 }
             )
@@ -428,7 +428,7 @@ private fun <T> ColumnScope.IndicatorTextRow(
         )
 
         Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            imageVector = Icons.Regular.ChevronRight,
             contentDescription = null,
             modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).size(20.dp)
         )

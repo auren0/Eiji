@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronRight
+import io.github.composefluent.icons.regular.Checkmark
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -121,7 +121,7 @@ private fun DialogContent(
                     headlineContent = {
                         Text(stringResource(Res.string.save_word_dialog_create_deck_button))
                     },
-                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                    trailingContent = { Icon(Icons.Regular.ChevronRight, null) },
                     onClick = createNewDeck,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -144,7 +144,7 @@ private fun DialogContent(
                         },
                         trailingContent = {
                             if (deck.id == state.selectedDeck.value?.id)
-                                Icon(Icons.Default.Check, null)
+                                Icon(Icons.Regular.Checkmark, null)
                         },
                         onClick = { state.selectedDeck.value = deck },
                         modifier = Modifier.fillMaxWidth()
@@ -188,7 +188,7 @@ private fun DialogContent(
                     text = stringResource(Res.string.save_word_dialog_completed_state_message)
                 )
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Icons.Regular.Checkmark,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.surface,
                     modifier = Modifier

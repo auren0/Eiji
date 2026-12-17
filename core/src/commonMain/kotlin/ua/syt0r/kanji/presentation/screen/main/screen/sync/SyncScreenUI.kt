@@ -14,15 +14,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.SdStorage
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.outlined.Cloud
-import androidx.compose.material.icons.outlined.Stop
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.ChevronRight
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.filled.ErrorCircle
+import io.github.composefluent.icons.regular.Storage
+import io.github.composefluent.icons.regular.ArrowSync
+import io.github.composefluent.icons.regular.Cloud
+import io.github.composefluent.icons.filled.Stop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -142,7 +142,7 @@ fun SyncScreenUI(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(strings.syncButton)
-                    Icon(Icons.Default.Sync, null)
+                    Icon(Icons.Regular.ArrowSync, null)
                 }
 
             }
@@ -150,7 +150,7 @@ fun SyncScreenUI(
         accountError = {
             ScrollableScreenContainer {
                 ListItem(
-                    leadingContent = { Icon(Icons.Default.Error, null) },
+                    leadingContent = { Icon(Icons.Filled.ErrorCircle, null) },
                     headlineContent = { Text(strings.accountErrorMessage) },
                     colors = ListItemDefaults.errorColors(),
                     modifier = Modifier.clip(MaterialTheme.shapes.medium)
@@ -178,7 +178,7 @@ private fun ScreenContainer(
                 title = { Text(resolveString { sync.title }) },
                 navigationIcon = {
                     IconButton(onUpClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
             )
@@ -243,7 +243,7 @@ private fun GuideListItem(
         },
         headlineContent = { Text(headerText) },
         supportingContent = { Text(supportText) },
-        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+        trailingContent = { Icon(Icons.Regular.ChevronRight, null) },
         modifier = Modifier
             .clip(MaterialTheme.shapes.medium)
             .clickable(onClick = onClick)
@@ -286,7 +286,7 @@ private fun SyncStatusListItem(syncState: SyncState) {
                     statusMessage = strings.statusMessageUpToDate
                     statusIndicator = {
                         Icon(
-                            imageVector = Icons.Default.Check,
+                            imageVector = Icons.Regular.Checkmark,
                             contentDescription = null,
                             modifier = Modifier
                                 .size(24.dp)
@@ -318,12 +318,12 @@ private fun SyncStatusListItem(syncState: SyncState) {
 
         SyncState.Canceled -> {
             statusMessage = strings.statusMessageCanceled
-            statusIndicator = { Icon(Icons.Outlined.Stop, null) }
+            statusIndicator = { Icon(Icons.Filled.Stop, null) }
         }
     }
 
     ListItem(
-        leadingContent = { Icon(Icons.Outlined.Cloud, null) },
+        leadingContent = { Icon(Icons.Regular.Cloud, null) },
         headlineContent = { Text(strings.statusTitle) },
         supportingContent = { Text(statusMessage) },
         trailingContent = statusIndicator
@@ -354,14 +354,14 @@ private fun SyncErrorListItem(
         ApiRequestIssue.NoSubscription -> {
             title = strings.errorNoSubscriptionTitle
             message = strings.errorNoSubscriptionMessage
-            trailingIcon = Icons.AutoMirrored.Default.KeyboardArrowRight
+            trailingIcon = Icons.Regular.ChevronRight
             onClick = navigateToAccountScreen
         }
 
         ApiRequestIssue.NotAuthenticated -> {
             title = strings.errorSessionExpiredTitle
             message = strings.errorSessionExpiredMessage
-            trailingIcon = Icons.AutoMirrored.Default.KeyboardArrowRight
+            trailingIcon = Icons.Regular.ChevronRight
             onClick = navigateToAccountScreen
         }
 
@@ -374,7 +374,7 @@ private fun SyncErrorListItem(
     }
 
     ListItem(
-        leadingContent = { Icon(Icons.Default.Error, null) },
+        leadingContent = { Icon(Icons.Filled.ErrorCircle, null) },
         headlineContent = { Text(title) },
         supportingContent = { Text(message) },
         trailingContent = trailingIcon?.let {
@@ -397,7 +397,7 @@ private fun LocalSyncDataListItem(
 
     ListItem(
         modifier = Modifier.clip(MaterialTheme.shapes.medium),
-        leadingContent = { Icon(Icons.Default.SdStorage, null) },
+        leadingContent = { Icon(Icons.Regular.Storage, null) },
         headlineContent = { Text(strings.localDataTitle) },
         supportingContent = {
 

@@ -9,18 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.automirrored.outlined.Logout
-import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.outlined.CreditCard
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.OpenInBrowser
-import androidx.compose.material.icons.outlined.Refresh
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.PersonArrowRight
+import io.github.composefluent.icons.regular.SignOut
+import io.github.composefluent.icons.filled.ErrorCircle
+import io.github.composefluent.icons.regular.ArrowClockwise
+import io.github.composefluent.icons.regular.Payment
+import io.github.composefluent.icons.regular.Delete
+import io.github.composefluent.icons.regular.Mail
+import io.github.composefluent.icons.regular.MoreVertical
+import io.github.composefluent.icons.regular.Open
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -80,7 +79,7 @@ fun <T> AccountScreenContainer(
                 title = { Text(resolveString { account.title }) },
                 navigationIcon = {
                     IconButton(onUpClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
             )
@@ -158,7 +157,7 @@ fun AccountScreenSignedIn(
         val uriHandler = LocalUriHandler.current
 
         AppListItem(
-            leadingContent = { Icon(Icons.Outlined.Email, null) },
+            leadingContent = { Icon(Icons.Regular.Mail, null) },
             headlineContent = { Text(resolveString { account.emailTitle }) },
             trailingContent = {
                 var showDropDown by remember { mutableStateOf(false) }
@@ -166,7 +165,7 @@ fun AccountScreenSignedIn(
                     AppDropdownMenuItem(
                         onClick = { openAccountWeb(uriHandler) },
                         {
-                            Icon(Icons.Outlined.OpenInBrowser, null)
+                            Icon(Icons.Regular.Open, null)
                             Text(stringResource(Res.string.account_visit_website))
                         }
                     )
@@ -176,7 +175,7 @@ fun AccountScreenSignedIn(
                             CompositionLocalProvider(
                                 LocalContentColor provides MaterialTheme.colorScheme.error
                             ) {
-                                Icon(Icons.Outlined.Delete, null)
+                                Icon(Icons.Regular.Delete, null)
                                 Text(stringResource(Res.string.account_delete))
                             }
                         }
@@ -184,7 +183,7 @@ fun AccountScreenSignedIn(
                     AppDropdownMenuItem(
                         onClick = signOut,
                         {
-                            Icon(Icons.AutoMirrored.Outlined.Logout, null)
+                            Icon(Icons.Regular.SignOut, null)
                             Text(resolveString { account.signOutButton })
                         }
                     )
@@ -193,7 +192,7 @@ fun AccountScreenSignedIn(
                 IconButton(
                     onClick = { showDropDown = true }
                 ) {
-                    Icon(Icons.Outlined.MoreVert, null)
+                    Icon(Icons.Regular.MoreVertical, null)
                 }
             },
             supportingContent = { Text(email) }
@@ -211,7 +210,7 @@ fun AccountScreenSignedIn(
             onClick = refresh,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
         ) {
-            Icon(Icons.Outlined.Refresh, null)
+            Icon(Icons.Regular.ArrowClockwise, null)
             Text(text = "Refresh")
         }
 
@@ -256,7 +255,7 @@ fun SubscriptionInfoListItem(
     }
 
     AppListItem(
-        leadingContent = { Icon(Icons.Outlined.CreditCard, null) },
+        leadingContent = { Icon(Icons.Regular.Payment, null) },
         headlineContent = { Text(resolveString { account.subscriptionTitle }) },
         supportingContent = {
             Column {
@@ -317,14 +316,14 @@ private fun IssueListItem(
         ApiRequestIssue.NotAuthenticated -> {
             title = resolveString { account.issueSessionExpiredTitle }
             message = resolveString { account.issueSessionExpiredMessage }
-            trailingIcon = Icons.AutoMirrored.Filled.Login
+            trailingIcon = Icons.Regular.PersonArrowRight
             action = signIn
         }
 
         ApiRequestIssue.NoSubscription -> {
             title = resolveString { account.issueSubscriptionOutdatedTitle }
             message = resolveString { account.issueSubscriptionOutdatedMessage }
-            trailingIcon = Icons.Default.Refresh
+            trailingIcon = Icons.Regular.ArrowClockwise
             action = refresh
         }
 
@@ -339,7 +338,7 @@ private fun IssueListItem(
     ListItem(
         headlineContent = { Text(title) },
         supportingContent = { Text(message) },
-        leadingContent = { Icon(Icons.Default.Error, null) },
+        leadingContent = { Icon(Icons.Filled.ErrorCircle, null) },
         trailingContent = trailingIcon?.let { { Icon(it, null) } },
         colors = ListItemDefaults.errorColors(),
         modifier = Modifier

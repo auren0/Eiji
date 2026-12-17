@@ -17,9 +17,9 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronLeft
+import io.github.composefluent.icons.regular.ChevronRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -141,14 +141,14 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
                         monthStats.selectedTimePeriodState.value = YearMonth(previousMonthStart)
                     }
                 ) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
+                    Icon(Icons.Regular.ChevronLeft, null)
                 }
                 IconButton(onClick = {
                     val nextMonthStart = selectedMonth.monthStart
                         .plus(1, DateTimeUnit.MONTH)
                     monthStats.selectedTimePeriodState.value = YearMonth(nextMonthStart)
                 }) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
+                    Icon(Icons.Regular.ChevronRight, null)
                 }
             }
         }
@@ -183,14 +183,14 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
                         yearStats.selectedTimePeriodState.value = (selectedYear - 1)
                     }
                 ) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowLeft, null)
+                    Icon(Icons.Regular.ChevronLeft, null)
                 }
                 IconButton(
                     onClick = {
                         yearStats.selectedTimePeriodState.value = (selectedYear + 1)
                     }
                 ) {
-                    Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null)
+                    Icon(Icons.Regular.ChevronRight, null)
                 }
             }
         }

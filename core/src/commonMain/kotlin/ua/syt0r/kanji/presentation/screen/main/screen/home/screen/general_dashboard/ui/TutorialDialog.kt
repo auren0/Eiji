@@ -16,9 +16,9 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronLeft
+import io.github.composefluent.icons.regular.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -236,7 +236,7 @@ fun PagerIndicator(pagerState: PagerState) {
         IconButton(
             onClick = { animatePagerToPage(max(0, pagerState.currentPage - 1)) }
         ) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null)
+            Icon(Icons.Regular.ChevronLeft, null)
         }
 
         repeat(pagerState.pageCount) {
@@ -254,7 +254,7 @@ fun PagerIndicator(pagerState: PagerState) {
         IconButton(
             onClick = { animatePagerToPage(min(pagerState.pageCount, pagerState.currentPage + 1)) }
         ) {
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+            Icon(Icons.Regular.ChevronRight, null)
         }
     }
 }

@@ -17,11 +17,11 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Restore
-import androidx.compose.material.icons.filled.SaveAlt
-import androidx.compose.material.icons.filled.SettingsBackupRestore
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.ArrowCounterclockwise
+import io.github.composefluent.icons.regular.ArrowDownload
+import io.github.composefluent.icons.regular.ArrowReset
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -62,7 +62,7 @@ fun BackupScreenUI(
                 title = { Text(strings.title) },
                 navigationIcon = {
                     IconButton(onClick = onUpButtonClick) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
             )
@@ -92,13 +92,13 @@ fun BackupScreenUI(
                 BackupButton(
                     onClick = createBackup,
                     enabled = buttonsEnabled,
-                    icon = Icons.Default.SaveAlt,
+                    icon = Icons.Regular.ArrowDownload,
                     text = strings.backupButton
                 )
                 BackupButton(
                     onClick = readBackup,
                     enabled = buttonsEnabled,
-                    icon = Icons.Default.Restore,
+                    icon = Icons.Regular.ArrowCounterclockwise,
                     text = strings.restoreButton
                 )
             }
@@ -143,7 +143,7 @@ fun BackupScreenUI(
                         BackupButton(
                             onClick = restoreFromBackup,
                             enabled = true,
-                            icon = Icons.Default.SettingsBackupRestore,
+                            icon = Icons.Regular.ArrowReset,
                             text = strings.restoreApplyButton
                         )
                     }

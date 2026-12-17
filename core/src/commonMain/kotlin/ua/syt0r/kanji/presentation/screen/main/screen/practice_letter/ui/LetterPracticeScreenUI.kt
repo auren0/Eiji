@@ -25,8 +25,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Speaker2
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -550,7 +550,7 @@ fun ColumnScope.KanaVoiceMenu(
 
         Spacer(Modifier.weight(1f))
 
-        Icon(Icons.AutoMirrored.Filled.VolumeUp, null)
+        Icon(Icons.Regular.Speaker2, null)
 
     }
 

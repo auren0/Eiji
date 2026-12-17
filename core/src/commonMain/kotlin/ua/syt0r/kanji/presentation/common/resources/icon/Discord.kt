@@ -1,11 +1,8 @@
 package ua.syt0r.kanji.presentation.common.resources.icon
 
-import androidx.compose.material.icons.materialIcon
-import androidx.compose.material.icons.materialPath
-
 val ExtraIcons.Discord by lazy {
-    materialIcon(name = "Discord") {
-        materialPath {
+    extraIcon(name = "Discord") {
+        extraPath {
             moveTo(19.952f, 5.672f)
             curveTo(18.048f, 4.141f, 15.036f, 3.882f, 14.908f, 3.871f)
             curveTo(14.707f, 3.854f, 14.516f, 3.968f, 14.434f, 4.152f)

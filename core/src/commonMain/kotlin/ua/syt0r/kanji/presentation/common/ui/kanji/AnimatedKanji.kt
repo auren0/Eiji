@@ -6,8 +6,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.filled.Play
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,7 +83,7 @@ fun AnimatedKanji(
 
         if (clicksCount == 0)
             Icon(
-                Icons.Default.PlayArrow, null,
+                Icons.Filled.Play, null,
                 Modifier
                     .size(60.dp)
                     .align(Alignment.Center)

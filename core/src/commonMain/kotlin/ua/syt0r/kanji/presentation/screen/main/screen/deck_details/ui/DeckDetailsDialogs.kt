@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowForward
-import androidx.compose.material.icons.filled.RadioButtonChecked
-import androidx.compose.material.icons.filled.RadioButtonUnchecked
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowRight
+import io.github.composefluent.icons.filled.RadioButton
+import io.github.composefluent.icons.regular.Circle
+import io.github.composefluent.icons.regular.Eye
+import io.github.composefluent.icons.regular.EyeOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -131,8 +131,8 @@ private fun FilterRow(data: FilterCheckboxRowData) {
 
         Icon(
             imageVector = when (data.valueState.value) {
-                true -> Icons.Default.Visibility
-                false -> Icons.Default.VisibilityOff
+                true -> Icons.Regular.Eye
+                false -> Icons.Regular.EyeOff
             },
             contentDescription = null
         )
@@ -198,7 +198,7 @@ fun DeckDetailsSortDialog(
                     )
                     IconButton(onClick = { isDescending = !isDescending }) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
+                            imageVector = Icons.Regular.ArrowRight,
                             contentDescription = null,
                             modifier = Modifier.graphicsLayer(rotationZ = rotation)
                         )
@@ -242,8 +242,8 @@ fun DeckDetailsLayoutDialog(
                 IconButton(onClick = { selectedLayout = it }) {
                     Icon(
                         imageVector = when (selectedLayout) {
-                            it -> Icons.Default.RadioButtonChecked
-                            else -> Icons.Default.RadioButtonUnchecked
+                            it -> Icons.Filled.RadioButton
+                            else -> Icons.Regular.Circle
                         },
                         contentDescription = null
                     )

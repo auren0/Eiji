@@ -30,10 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Save
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -89,7 +89,7 @@ fun DailyLimitScreenUI(
                 title = { },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
             )
@@ -174,7 +174,7 @@ fun DailyLimitScreenUI(
             ExtendedFloatingActionButton(
                 onClick = saveChanges,
                 text = { Text(text = strings.button) },
-                icon = { Icon(Icons.Default.Save, null) }
+                icon = { Icon(Icons.Regular.Save, null) }
             )
         },
         savingStateContent = { FancyLoading(Modifier.fillMaxSize().wrapContentSize()) },
@@ -188,7 +188,7 @@ fun DailyLimitScreenUI(
                     text = strings.changesSavedMessage
                 )
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Icons.Regular.Checkmark,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.surface,
                     modifier = Modifier

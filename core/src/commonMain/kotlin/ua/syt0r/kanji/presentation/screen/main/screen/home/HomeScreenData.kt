@@ -1,15 +1,14 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.QueryStats
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.Settings
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.DataBarVertical
+import io.github.composefluent.icons.regular.Home
+import io.github.composefluent.icons.regular.Search
+import io.github.composefluent.icons.regular.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
-import ua.syt0r.kanji.presentation.common.resources.icon.HomeOutline
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.textDp
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
@@ -29,7 +28,7 @@ enum class HomeScreenTab(
 
     GeneralDashboard(
         analyticsName = "general_dashboard",
-        iconContent = { Icon(ExtraIcons.HomeOutline, null) },
+        iconContent = { Icon(Icons.Regular.Home, null) },
         titleResolver = { home.generalDashboardTabLabel },
         content = { GeneralDashboardScreen(it) }
     ),
@@ -59,19 +58,19 @@ enum class HomeScreenTab(
     ),
     Stats(
         analyticsName = "stats",
-        iconContent = { Icon(Icons.Default.QueryStats, null) },
+        iconContent = { Icon(Icons.Regular.DataBarVertical, null) },
         titleResolver = { home.statsTabLabel },
         content = { StatsScreen() }
     ),
     Search(
         analyticsName = "search",
-        iconContent = { Icon(Icons.Default.Search, null) },
+        iconContent = { Icon(Icons.Regular.Search, null) },
         titleResolver = { home.searchTabLabel },
         content = { SearchScreen(mainNavigationState = it) }
     ),
     Settings(
         analyticsName = "settings",
-        iconContent = { Icon(Icons.Outlined.Settings, null) },
+        iconContent = { Icon(Icons.Regular.Settings, null) },
         titleResolver = { home.settingsTabLabel },
         content = { SettingsScreen(it) }
     );

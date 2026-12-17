@@ -10,13 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountCircle
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.CloudSync
-import androidx.compose.material.icons.outlined.CloudUpload
-import androidx.compose.material.icons.outlined.SyncProblem
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.PersonCircle
+import io.github.composefluent.icons.regular.Dismiss
+import io.github.composefluent.icons.regular.CloudArrowDown
+import io.github.composefluent.icons.regular.CloudSync
+import io.github.composefluent.icons.regular.CloudArrowUp
+import io.github.composefluent.icons.regular.CloudError
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,14 +60,14 @@ fun SyncDialog(
         SyncDialogState.Uploading -> {
             dialogContent = {
                 LoadingLayout(
-                    imageVector = Icons.Outlined.CloudUpload,
+                    imageVector = Icons.Regular.CloudArrowUp,
                     message = strings.uploadingMessage
                 )
             }
             dialogButtons = {
                 DialogButton(
                     onClick = cancelSync,
-                    imageVector = Icons.Outlined.Close,
+                    imageVector = Icons.Regular.Dismiss,
                     label = strings.buttonCancel
                 )
             }
@@ -76,14 +76,14 @@ fun SyncDialog(
         SyncDialogState.Downloading -> {
             dialogContent = {
                 LoadingLayout(
-                    imageVector = Icons.Outlined.CloudDownload,
+                    imageVector = Icons.Regular.CloudArrowDown,
                     message = strings.downloadingMessage
                 )
             }
             dialogButtons = {
                 DialogButton(
                     onClick = cancelSync,
-                    imageVector = Icons.Outlined.Close,
+                    imageVector = Icons.Regular.Dismiss,
                     label = strings.buttonCancel
                 )
             }
@@ -111,14 +111,14 @@ fun SyncDialog(
                 MessageLayout(
                     title = title,
                     message = message,
-                    imageVector = Icons.Outlined.CloudSync
+                    imageVector = Icons.Regular.CloudSync
                 )
             }
             dialogButtons = {
                 if (currentState.diffType == SyncDataDiffType.Incompatible) {
                     DialogButton(
                         onClick = { resolveConflict(SyncConflictResolveStrategy.UploadLocal) },
-                        imageVector = Icons.Outlined.CloudUpload,
+                        imageVector = Icons.Regular.CloudArrowUp,
                         label = strings.buttonUpload
                     )
                 }
@@ -131,13 +131,13 @@ fun SyncDialog(
                 ) {
                     DialogButton(
                         onClick = { resolveConflict(SyncConflictResolveStrategy.DownloadRemote) },
-                        imageVector = Icons.Outlined.CloudDownload,
+                        imageVector = Icons.Regular.CloudArrowDown,
                         label = strings.buttonDownload
                     )
                 }
                 DialogButton(
                     onClick = cancelSync,
-                    imageVector = Icons.Outlined.Close,
+                    imageVector = Icons.Regular.Dismiss,
                     label = strings.buttonCancel
                 )
             }
@@ -173,7 +173,7 @@ fun SyncDialog(
                 MessageLayout(
                     title = title,
                     message = message,
-                    imageVector = Icons.Outlined.SyncProblem
+                    imageVector = Icons.Regular.CloudError
                 )
             }
             dialogButtons = {
@@ -182,7 +182,7 @@ fun SyncDialog(
                     ApiRequestIssue.NotAuthenticated -> {
                         DialogButton(
                             onClick = navigateToAccount,
-                            imageVector = Icons.Outlined.AccountCircle,
+                            imageVector = Icons.Regular.PersonCircle,
                             label = strings.buttonAccount
                         )
                     }
@@ -191,7 +191,7 @@ fun SyncDialog(
                 }
                 DialogButton(
                     onClick = cancelSync,
-                    imageVector = Icons.Outlined.Close,
+                    imageVector = Icons.Regular.Dismiss,
                     label = strings.buttonCancel
                 )
             }
@@ -207,12 +207,12 @@ fun SyncDialog(
             dialogButtons = {
                 DialogButton(
                     onClick = { resolveConflict(SyncConflictResolveStrategy.UploadLocal) },
-                    imageVector = Icons.Outlined.CloudUpload,
+                    imageVector = Icons.Regular.CloudArrowUp,
                     label = strings.buttonUpload
                 )
                 DialogButton(
                     onClick = cancelSync,
-                    imageVector = Icons.Outlined.Close,
+                    imageVector = Icons.Regular.Dismiss,
                     label = strings.buttonCancel
                 )
             }
@@ -295,7 +295,7 @@ private fun LoadingLayout(
 private fun MessageLayout(
     title: String,
     message: String,
-    imageVector: ImageVector = Icons.Outlined.CloudSync
+    imageVector: ImageVector = Icons.Regular.CloudSync
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

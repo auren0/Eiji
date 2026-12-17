@@ -21,8 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.NavigateNext
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronRight
 import androidx.compose.material.rememberBottomSheetScaffoldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -316,7 +316,7 @@ private fun AnswerButtons(
                                 textAlign = TextAlign.Center
                             )
                             Icon(
-                                imageVector = Icons.AutoMirrored.Default.NavigateNext,
+                                imageVector = Icons.Regular.ChevronRight,
                                 contentDescription = null,
                                 modifier = Modifier
                                     .weight(1f)

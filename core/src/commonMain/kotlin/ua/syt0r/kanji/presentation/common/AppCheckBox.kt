@@ -1,8 +1,8 @@
 package ua.syt0r.kanji.presentation.common
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.Circle
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.filled.CheckmarkCircle
+import io.github.composefluent.icons.regular.Circle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -16,12 +16,12 @@ fun AppCheckBox(checked: Boolean) {
 
     when {
         checked -> {
-            icon = Icons.Default.CheckCircle
+            icon = Icons.Filled.CheckmarkCircle
             color = MaterialTheme.colorScheme.primary
         }
 
         else -> {
-            icon = Icons.Outlined.Circle
+            icon = Icons.Regular.Circle
             color = MaterialTheme.colorScheme.surfaceVariant
         }
     }

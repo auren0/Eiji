@@ -1,7 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowRight
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesDeckDetailsLetterLayout
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesLetterSortOption
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
@@ -59,7 +59,7 @@ enum class LettersSortOption(
         preferencesType = PreferencesLetterSortOption.ReviewTime
     );
 
-    val imageVector = Icons.AutoMirrored.Filled.ArrowForward
+    val imageVector = Icons.Regular.ArrowRight
 }
 
 fun PreferencesLetterSortOption.toScreenType() =

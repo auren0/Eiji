@@ -26,13 +26,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.NavigateNext
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Insights
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.ChevronRight
+import io.github.composefluent.icons.filled.CaretDown
+import io.github.composefluent.icons.regular.DataTrending
+import io.github.composefluent.icons.regular.ChevronDown
+import io.github.composefluent.icons.regular.ChevronUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -126,7 +126,7 @@ fun PracticeToolbar(
     TopAppBar(
         navigationIcon = {
             IconButton(onClick = onUpButtonClick) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                Icon(Icons.Regular.ArrowLeft, null)
             }
         },
         title = {
@@ -408,8 +408,8 @@ fun ColumnScope.PracticeConfigurationCharactersPreview(
             modifier = Modifier.weight(1f)
         )
         IconButton(onClick = { previewExpanded = !previewExpanded }) {
-            val icon = if (previewExpanded) Icons.Default.KeyboardArrowUp
-            else Icons.Default.KeyboardArrowDown
+            val icon = if (previewExpanded) Icons.Regular.ChevronUp
+            else Icons.Regular.ChevronDown
             Icon(imageVector = icon, contentDescription = null)
         }
     }
@@ -511,7 +511,7 @@ private fun PracticeConfigurationDropDownButton(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        Icon(Icons.Default.ArrowDropDown, null)
+        Icon(Icons.Filled.CaretDown, null)
     }
 
 }
@@ -695,7 +695,7 @@ fun PracticeSummaryItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Default.Insights,
+                    imageVector = Icons.Regular.DataTrending,
                     contentDescription = null,
                     modifier = Modifier.size(20.dp)
                 )
@@ -710,7 +710,7 @@ fun PracticeSummaryItem(
                 )
             }
         },
-        trailingContent = { Icon(Icons.AutoMirrored.Default.NavigateNext, null) }
+        trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
     )
 }
 

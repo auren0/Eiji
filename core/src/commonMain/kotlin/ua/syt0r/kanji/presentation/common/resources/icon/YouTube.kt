@@ -1,11 +1,8 @@
 package ua.syt0r.kanji.presentation.common.resources.icon
 
-import androidx.compose.material.icons.materialIcon
-import androidx.compose.material.icons.materialPath
-
 val ExtraIcons.YouTube by lazy {
-    materialIcon(name = "YouTube") {
-        materialPath {
+    extraIcon(name = "YouTube") {
+        extraPath {
             moveTo(21.582f, 6.186f)
             curveTo(21.352f, 5.326f, 20.674f, 4.648f, 19.814f, 4.418f)
             curveTo(18.254f, 4.0f, 12.0f, 4.0f, 12.0f, 4.0f)

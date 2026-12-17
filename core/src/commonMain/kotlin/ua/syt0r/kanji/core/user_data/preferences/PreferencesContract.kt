@@ -34,6 +34,8 @@ interface PreferencesContract {
         val kanaGroupsEnabled: SuspendedProperty<Boolean>
 
         val theme: SuspendedProperty<PreferencesTheme>
+        val accentColor: SuspendedProperty<PreferencesAccentColor>
+        val customAccentColorHex: SuspendedProperty<String>
 
         val dailyLimitEnabled: SuspendedProperty<Boolean>
         val dailyLimitConfigurationJson: SuspendedProperty<String>
@@ -88,6 +90,18 @@ enum class PreferencesLetterPracticeType { Writing, Reading }
 enum class PreferencesLetterSortOption { AddOrder, Frequency, Name, ReviewTime }
 enum class PreferencesDeckDetailsLetterLayout { Character, Groups }
 enum class PreferencesTheme { System, Light, Dark, Amoled }
+enum class PreferencesAccentColor {
+    System,
+    Coral,
+    Crimson,
+    Blue,
+    Indigo,
+    Teal,
+    Green,
+    Amber,
+    Purple,
+    Custom
+}
 enum class PreferencesLetterPracticeWritingInputMode { Stroke, Character }
 enum class PreferencesVocabPracticeType { Flashcard, ReadingPicker, Writing }
 enum class PreferencesDefaultHomeTab { GeneralDashboard, Letters, Vocab }

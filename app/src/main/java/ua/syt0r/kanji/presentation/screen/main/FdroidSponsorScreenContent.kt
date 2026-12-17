@@ -3,8 +3,8 @@ package ua.syt0r.kanji.presentation.screen.main
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Coffee
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.DrinkCoffee
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -35,7 +35,7 @@ object FdroidSponsorScreenContent : SponsorScreenContract.Content {
                 shape = MaterialTheme.shapes.small,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(Icons.Outlined.Coffee, null)
+                Icon(Icons.Regular.DrinkCoffee, null)
                 Spacer(Modifier.width(12.dp))
                 Text("Buy Me A Coffee")
             }

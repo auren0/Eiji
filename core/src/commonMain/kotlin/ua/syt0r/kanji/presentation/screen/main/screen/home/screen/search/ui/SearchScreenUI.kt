@@ -32,12 +32,12 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SearchOff
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Dismiss
+import io.github.composefluent.icons.regular.History
+import io.github.composefluent.icons.regular.ChevronUp
+import io.github.composefluent.icons.regular.Search
+import io.github.composefluent.icons.regular.SearchInfo
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -298,7 +298,7 @@ private fun InputSection(
                 onClick = { enteredText = TextFieldValue() }
             ) {
                 Icon(
-                    imageVector = Icons.Default.Close,
+                    imageVector = Icons.Regular.Dismiss,
                     contentDescription = resolveString { search.clearInputContentDescription }
                 )
             }
@@ -327,7 +327,7 @@ private fun SearchHistoryOrPrompt(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Search,
+                    imageVector = Icons.Regular.Search,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.size(48.dp)
@@ -372,7 +372,7 @@ private fun SearchHistoryOrPrompt(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.History,
+                        imageVector = Icons.Regular.History,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -386,7 +386,7 @@ private fun SearchHistoryOrPrompt(
                     )
                     IconButton(onClick = { onRemoveHistoryItem(item) }) {
                         Icon(
-                            imageVector = Icons.Default.Close,
+                            imageVector = Icons.Regular.Dismiss,
                             contentDescription = resolveString { search.removeHistoryItemContentDescription },
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
@@ -433,7 +433,7 @@ private fun ListContent(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.SearchOff,
+                    imageVector = Icons.Regular.SearchInfo,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                     modifier = Modifier.size(48.dp)
@@ -573,7 +573,7 @@ private fun ListContent(
                     coroutineScope.launch { searchContainerState.expand() }
                 }
             ) {
-                Icon(Icons.Default.KeyboardArrowUp, null)
+                Icon(Icons.Regular.ChevronUp, null)
             }
         }
 

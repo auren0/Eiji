@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.filled.CaretDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -110,7 +110,7 @@ private fun ScreenUI(
                 },
                 navigationIcon = {
                     IconButton(onClick = navigateBack) {
-                        Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                        Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
             )
@@ -328,7 +328,7 @@ private fun ReadingSuggestionButton(
         onClick = { expand = true },
         enabled = options.isNotEmpty() && enabled
     ) {
-        Icon(Icons.Default.ArrowDropDown, null)
+        Icon(Icons.Filled.CaretDown, null)
 
         AppDropdownMenu(
             expanded = expand,
@@ -366,7 +366,7 @@ private fun MeaningSuggestionButton(
         onClick = { expand = true },
         enabled = options.isNotEmpty() && !readOnly
     ) {
-        Icon(Icons.Default.ArrowDropDown, null)
+        Icon(Icons.Filled.CaretDown, null)
 
         AppDropdownMenu(
             expanded = expand,

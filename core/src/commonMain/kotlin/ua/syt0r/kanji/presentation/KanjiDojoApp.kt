@@ -29,6 +29,8 @@ fun KanjiDojoApp(
     AppTheme(
         useDarkTheme = themeManager.isDarkTheme,
         useAmoledTheme = themeManager.isAmoledTheme,
+        accentColor = themeManager.currentAccentColor.value,
+        customAccentHex = themeManager.currentCustomAccentHex.value,
         orientation = orientation
     ) {
         Surface {

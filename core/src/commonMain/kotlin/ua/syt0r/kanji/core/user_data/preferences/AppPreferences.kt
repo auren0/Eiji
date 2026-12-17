@@ -130,6 +130,20 @@ class AppPreferences(
         initialValue = { PreferencesTheme.System }
     )
 
+    override val accentColor: SuspendedProperty<PreferencesAccentColor> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesAccentColor>(),
+        key = "accent_color",
+        initialValue = { PreferencesAccentColor.System },
+        enableBackup = false
+    )
+
+    override val customAccentColorHex: SuspendedProperty<String> = createProperty(
+        type = StringSuspendedPropertyType,
+        key = "custom_accent_color_hex",
+        initialValue = { "#D9624C" },
+        enableBackup = false
+    )
+
     override val dailyLimitEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "daily_limit_enabled",

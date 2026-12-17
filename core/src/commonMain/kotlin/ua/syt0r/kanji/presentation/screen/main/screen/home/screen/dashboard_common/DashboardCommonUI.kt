@@ -29,14 +29,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Sort
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Mediation
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowSort
+import io.github.composefluent.icons.regular.Add
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.Dismiss
+import io.github.composefluent.icons.regular.ChevronDown
+import io.github.composefluent.icons.regular.ChevronUp
+import io.github.composefluent.icons.regular.BranchFork
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -155,7 +155,7 @@ fun DeckDashboardListState.addMergeItems(
                     )
                 ) {
                     Text(strings.mergeClearSelectionButton)
-                    Icon(Icons.Default.Clear, null)
+                    Icon(Icons.Regular.Dismiss, null)
                 }
             }
 
@@ -271,7 +271,7 @@ fun DeckDashboardListState.addSortItems(
                     },
                     enabled = sortEnabled
                 ) {
-                    Icon(Icons.Default.KeyboardArrowDown, null)
+                    Icon(Icons.Regular.ChevronDown, null)
                 }
                 IconButton(
                     onClick = {
@@ -284,7 +284,7 @@ fun DeckDashboardListState.addSortItems(
                     },
                     enabled = sortEnabled
                 ) {
-                    Icon(Icons.Default.KeyboardArrowUp, null)
+                    Icon(Icons.Regular.ChevronUp, null)
                 }
             }
         }
@@ -330,7 +330,7 @@ fun LazyListScope.deckDashboardListModeButtons(
                     is DeckDashboardListMode.Browsing -> {
                         OptionButton(
                             title = strings.mergeButton,
-                            icon = Icons.Default.Mediation,
+                            icon = Icons.Regular.BranchFork,
                             onClick = {
                                 listState.mode.value = DeckDashboardListMode.MergeMode(
                                     selected = mutableStateOf(emptySet()),
@@ -341,7 +341,7 @@ fun LazyListScope.deckDashboardListModeButtons(
                         )
                         OptionButton(
                             title = strings.sortButton,
-                            icon = Icons.AutoMirrored.Filled.Sort,
+                            icon = Icons.Regular.ArrowSort,
                             onClick = {
                                 listState.mode.value = DeckDashboardListMode.SortMode(
                                     reorderedList = mutableStateOf(listState.items),
@@ -364,7 +364,7 @@ fun LazyListScope.deckDashboardListModeButtons(
                         }
                         OptionButton(
                             title = strings.mergeCancelButton,
-                            icon = Icons.Default.Clear,
+                            icon = Icons.Regular.Dismiss,
                             onClick = { listState.mode.value = DeckDashboardListMode.Browsing },
                             alignment = Alignment.Start
                         )
@@ -376,7 +376,7 @@ fun LazyListScope.deckDashboardListModeButtons(
                         }
                         OptionButton(
                             title = strings.mergeAcceptButton,
-                            icon = Icons.Default.Check,
+                            icon = Icons.Regular.Checkmark,
                             onClick = { showConfirmationDialog.value = true },
                             alignment = Alignment.End,
                             enabled = mergeButtonEnabled.value
@@ -386,13 +386,13 @@ fun LazyListScope.deckDashboardListModeButtons(
                     is DeckDashboardListMode.SortMode -> {
                         OptionButton(
                             title = strings.sortCancelButton,
-                            icon = Icons.Default.Clear,
+                            icon = Icons.Regular.Dismiss,
                             onClick = { listState.mode.value = DeckDashboardListMode.Browsing },
                             alignment = Alignment.Start
                         )
                         OptionButton(
                             title = strings.sortAcceptButton,
-                            icon = Icons.Default.Check,
+                            icon = Icons.Regular.Checkmark,
                             onClick = {
                                 sortDecks(
                                     DecksSortRequestData(
@@ -472,7 +472,7 @@ fun DeckDashboardEmptyState() {
                 ),
                 children = {
                     Icon(
-                        imageVector = Icons.Default.Add,
+                        imageVector = Icons.Regular.Add,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.fillMaxSize()

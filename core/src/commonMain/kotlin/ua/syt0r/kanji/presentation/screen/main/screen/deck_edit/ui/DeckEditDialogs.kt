@@ -2,8 +2,8 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Dismiss
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,7 +68,7 @@ fun SaveDeckDialog(
                     IconButton(
                         onClick = { title.value = "" }
                     ) {
-                        Icon(Icons.Default.Close, null)
+                        Icon(Icons.Regular.Dismiss, null)
                     }
                 },
                 label = { Text(strings.saveInputHint) },

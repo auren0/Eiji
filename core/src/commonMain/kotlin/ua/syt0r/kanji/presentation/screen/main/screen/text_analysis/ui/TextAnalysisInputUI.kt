@@ -15,8 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.NavigateNext
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ChevronRight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -104,7 +104,7 @@ fun TextAnalysisInputUI(
                     }
 
                     Icon(
-                        imageVector = Icons.AutoMirrored.Default.NavigateNext,
+                        imageVector = Icons.Regular.ChevronRight,
                         contentDescription = null,
                         modifier = Modifier
                             .size(Dimens.IconButton)
@@ -175,7 +175,7 @@ fun TextAnalysisInputUI(
                 when {
                     isLoading -> CircularProgressIndicator(modifier.size(Dimens.Icon))
                     else -> Icon(
-                        imageVector = Icons.AutoMirrored.Default.NavigateNext,
+                        imageVector = Icons.Regular.ChevronRight,
                         contentDescription = null,
                         modifier = modifier,
                         tint = when {

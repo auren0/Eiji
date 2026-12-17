@@ -9,9 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AddCircleOutline
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Add
+import io.github.composefluent.icons.regular.AddCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -48,7 +48,7 @@ fun JapaneseWordUI(
                 onClick = addWordToVocabDeckClick,
                 modifier = Modifier.offset(AppListItemDefaults.ClickableTrailingOffset)
             ) {
-                Icon(Icons.Default.AddCircleOutline, null)
+                Icon(Icons.Regular.AddCircle, null)
             }
         }
     } else {
@@ -127,7 +127,7 @@ fun NewStyleJapaneseWordUI(
                         .height(30.dp)
                         .padding(6.dp)
                 ) {
-                    Icon(Icons.Default.Add, null)
+                    Icon(Icons.Regular.Add, null)
                 }
             }
         },

@@ -3,6 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings
 import org.koin.core.qualifier.qualifier
 import org.koin.dsl.module
 import ua.syt0r.kanji.presentation.multiplatformViewModel
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.AccentColorSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DefaultHomeTabSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ThemeSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DailyResetTimeSettingItem
@@ -23,6 +24,7 @@ val settingsScreenModule = module {
     factory(defaultSettingItemsQualifier) {
         listOf(
             ThemeSettingItem(themeManager = get()),
+            AccentColorSettingItem(themeManager = get()),
             DefaultHomeTabSettingItem(appPreferences = get()),
             DailyResetTimeSettingItem(appPreferences = get())
         )

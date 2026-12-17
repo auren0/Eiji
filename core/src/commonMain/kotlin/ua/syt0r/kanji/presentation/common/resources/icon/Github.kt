@@ -1,11 +1,8 @@
 package ua.syt0r.kanji.presentation.common.resources.icon
 
-import androidx.compose.material.icons.materialIcon
-import androidx.compose.material.icons.materialPath
-
 val ExtraIcons.Github by lazy {
-    materialIcon(name = "Github") {
-        materialPath {
+    extraIcon(name = "Github") {
+        extraPath {
             moveTo(10.9f, 2.1f)
             curveTo(6.3f, 2.6f, 2.6f, 6.3f, 2.1f, 10.8f)
             curveTo(1.6f, 15.5f, 4.3f, 19.7f, 8.4f, 21.3f)
