@@ -56,7 +56,8 @@ class DefaultGetLetterPracticeQueueDataUseCase(
                     noTranslationsLayout = configuration.noTranslationsLayout.value,
                     radicalsHighlight = radicalsHighlight,
                     kanaAutoPlay = kanaAutoPlay,
-                    leftHandedMode = configuration.leftHandedMode.value
+                    leftHandedMode = configuration.leftHandedMode.value,
+                    allowPeekingAtKanji = configuration.allowPeekingAtKanji.value
                 )
 
                 val evaluator = when (configuration.altStrokeEvaluatorEnabled.value) {

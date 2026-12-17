@@ -236,6 +236,7 @@ private fun ConfiguringState(
                 var leftHandedMode by configuration.leftHandedMode
                 var kanaRomaji by configuration.useRomajiForKanaWords
                 var altStrokeEvaluatorEnabled by configuration.altStrokeEvaluatorEnabled
+                var allowPeekingAtKanji by configuration.allowPeekingAtKanji
                 var selectedHintMode by configuration.hintMode
                 var selectedInputMode by configuration.inputMode
 
@@ -290,6 +291,13 @@ private fun ConfiguringState(
                     subtitle = strings.altStrokeEvaluatorMessage,
                     checked = altStrokeEvaluatorEnabled,
                     onChange = { altStrokeEvaluatorEnabled = it }
+                )
+
+                PracticeConfigurationOption(
+                    title = strings.allowPeekingTitle,
+                    subtitle = strings.allowPeekingMessage,
+                    checked = allowPeekingAtKanji,
+                    onChange = { allowPeekingAtKanji = it }
                 )
             }
 

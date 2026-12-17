@@ -24,6 +24,7 @@ class DefaultUpdateLetterPracticeConfigurationUseCase(
                 writingRomajiInsteadOfKanaWords.set(configuration.useRomajiForKanaWords.value)
                 writingInputMethod.set(configuration.inputMode.value.repoType)
                 altStrokeEvaluator.set(configuration.altStrokeEvaluatorEnabled.value)
+                allowPeekingAtKanji.set(configuration.allowPeekingAtKanji.value)
             }
 
             is LetterPracticeConfiguration.Reading -> {

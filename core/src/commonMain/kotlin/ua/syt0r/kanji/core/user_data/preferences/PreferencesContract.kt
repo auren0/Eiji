@@ -75,6 +75,7 @@ interface PreferencesContract {
 
         val writingInputMethod: SuspendedProperty<PreferencesLetterPracticeWritingInputMode>
         val writingRomajiInsteadOfKanaWords: SuspendedProperty<Boolean>
+        val allowPeekingAtKanji: SuspendedProperty<Boolean>
 
         val readingRomajiFuriganaForKanaWords: SuspendedProperty<Boolean>
 

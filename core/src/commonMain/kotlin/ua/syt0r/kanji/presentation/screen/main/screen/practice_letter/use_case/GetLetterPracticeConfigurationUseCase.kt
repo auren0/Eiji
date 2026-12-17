@@ -83,7 +83,8 @@ class DefaultGetLetterPracticeConfigurationUseCase(
                         practicePreferences.writingInputMethod.get().toScreenType()
                     ),
                     hintMode = mutableStateOf(WritingPracticeHintMode.OnlyNew),
-                    altStrokeEvaluatorEnabled = mutableStateOf(practicePreferences.altStrokeEvaluator.get())
+                    altStrokeEvaluatorEnabled = mutableStateOf(practicePreferences.altStrokeEvaluator.get()),
+                    allowPeekingAtKanji = mutableStateOf(practicePreferences.allowPeekingAtKanji.get())
                 )
             }
 

@@ -50,6 +50,7 @@ sealed interface LetterPracticeConfiguration {
         val noTranslationsLayout: MutableState<Boolean>,
         val leftHandedMode: MutableState<Boolean>,
         val altStrokeEvaluatorEnabled: MutableState<Boolean>,
+        val allowPeekingAtKanji: MutableState<Boolean>,
     ) : LetterPracticeConfiguration {
         override val practiceType: ScreenLetterPracticeType = ScreenLetterPracticeType.Writing
     }
@@ -72,7 +73,8 @@ sealed interface LetterPracticeLayoutConfiguration {
         val noTranslationsLayout: Boolean,
         val radicalsHighlight: MutableState<Boolean>,
         override val kanaAutoPlay: MutableState<Boolean>,
-        val leftHandedMode: Boolean
+        val leftHandedMode: Boolean,
+        val allowPeekingAtKanji: Boolean = false
     ) : LetterPracticeLayoutConfiguration
 
     data class ReadingLayoutConfiguration(
@@ -95,6 +97,7 @@ sealed interface LetterPracticeReviewState {
         val reviewWriterState: CharacterWriterState
     ) : LetterPracticeReviewState {
         val isStudyMode = mutableStateOf(value = studyWriterState != null)
+        val hasPeeked = mutableStateOf(value = false)
         val writerState: State<CharacterWriterState> = derivedStateOf {
             if (isStudyMode.value) studyWriterState!! else reviewWriterState
         }

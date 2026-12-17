@@ -637,6 +637,12 @@ object RussianLetterPracticeStrings : LetterPracticeStrings {
     override val altStrokeEvaluatorTitle: String = "Строгая проверка черт"
     override val altStrokeEvaluatorMessage: String = "Альтернативный алгоритм оценки написания"
 
+    override val allowPeekingTitle: String = "Разрешить подсматривать кандзи"
+    override val allowPeekingMessage: String =
+        "Удерживайте кнопку, чтобы увидеть иероглиф целиком. Подсматривание засчитывается как ошибка."
+    override val peekButton: String = "Удерживайте, чтобы подсмотреть"
+    override val peekedMistakeNote: String = "Вы подсмотрели — засчитано как ошибка"
+
     override val variantsTitle: String = "Варианты: "
     override val variantsHint: String = "Нажмите, чтобы показать"
     override val unicodeTitle: (String) -> String = { "Unicode: $it" }

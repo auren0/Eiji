@@ -66,6 +66,13 @@ class PracticePreferences(
         initialValue = { true }
     )
 
+    override val allowPeekingAtKanji: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "writing_allow_peeking",
+        initialValue = { false },
+        enableBackup = false
+    )
+
     override val readingRomajiFuriganaForKanaWords: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "reading_kana_words_romaji",

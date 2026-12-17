@@ -637,6 +637,12 @@ object GermanLetterPracticeStrings : LetterPracticeStrings {
     override val altStrokeEvaluatorTitle: String = "Strenge Strichprüfung"
     override val altStrokeEvaluatorMessage: String = "Alternativer Algorithmus zur Strichbewertung"
 
+    override val allowPeekingTitle: String = "Spicken auf das Kanji erlauben"
+    override val allowPeekingMessage: String =
+        "Taste gedrückt halten, um das ganze Zeichen anzuzeigen. Spicken zählt als Fehler."
+    override val peekButton: String = "Gedrückt halten zum Spicken"
+    override val peekedMistakeNote: String = "Gespickt — als Fehler gewertet"
+
     override val variantsTitle: String = "Varianten: "
     override val variantsHint: String = "Tippen zum Anzeigen"
     override val unicodeTitle: (String) -> String = { "Unicode: $it" }

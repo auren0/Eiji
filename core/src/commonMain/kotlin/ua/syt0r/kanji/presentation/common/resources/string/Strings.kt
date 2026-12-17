@@ -615,6 +615,11 @@ interface LetterPracticeStrings {
     val altStrokeEvaluatorTitle: String
     val altStrokeEvaluatorMessage: String
 
+    val allowPeekingTitle: String
+    val allowPeekingMessage: String
+    val peekButton: String
+    val peekedMistakeNote: String
+
     val variantsTitle: String
     val variantsHint: String
     val unicodeTitle: (hexRepresentation: String) -> String

@@ -53,10 +53,10 @@ sealed interface MonthCalendarItem {
 @Composable
 fun StatsMonthCalendar(
     today: LocalDate,
-    monthStats: RefreshableStats<YearMonth, TimePeriodStats>
+    monthStats: RefreshableStats<YearMonth, TimePeriodStats>,
+    yearMonth: YearMonth = monthStats.selectedTimePeriodState.value
 ) {
 
-    val yearMonth = monthStats.selectedTimePeriodState.value
     val currentStats = monthStats.statsState.value
 
     val firstDayOfMonth = yearMonth.monthStart

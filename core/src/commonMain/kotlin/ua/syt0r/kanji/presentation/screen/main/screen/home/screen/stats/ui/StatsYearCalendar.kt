@@ -26,10 +26,10 @@ import kotlin.math.ceil
 @Composable
 fun StatsYearCalendar(
     today: LocalDate,
-    stats: RefreshableStats<Int, TimePeriodStats>
+    stats: RefreshableStats<Int, TimePeriodStats>,
+    selectedYear: Int = stats.selectedTimePeriodState.value
 ) {
 
-    val selectedYear = stats.selectedTimePeriodState.value
     val reviewDates = stats.statsState.value.dateToReviewsMap
 
     val yearStartDate = LocalDate(selectedYear, 1, 1)

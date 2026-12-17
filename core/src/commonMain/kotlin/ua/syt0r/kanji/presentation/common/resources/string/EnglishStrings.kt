@@ -636,6 +636,12 @@ object EnglishLetterPracticeStrings : LetterPracticeStrings {
     override val altStrokeEvaluatorTitle: String = "Strict Stroke Evaluator"
     override val altStrokeEvaluatorMessage: String = "Alternative algorithm for stroke evaluation"
 
+    override val allowPeekingTitle: String = "Allow peeking at the kanji"
+    override val allowPeekingMessage: String =
+        "Hold the peek button to view the full character. Peeking counts as a mistake."
+    override val peekButton: String = "Hold to peek at kanji"
+    override val peekedMistakeNote: String = "Peeked — counted as a mistake"
+
     override val variantsTitle: String = "Variants: "
     override val variantsHint: String = "Click to reveal"
     override val unicodeTitle: (String) -> String = { "Unicode: $it" }

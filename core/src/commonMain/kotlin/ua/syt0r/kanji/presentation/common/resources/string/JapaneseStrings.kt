@@ -613,6 +613,12 @@ object JapaneseLetterPracticeStrings : LetterPracticeStrings {
     override val altStrokeEvaluatorTitle: String = "代替字画認識"
     override val altStrokeEvaluatorMessage: String =
         "オリジナルの字画認識の代わりに代替のアルゴリズムを使う"
+
+    override val allowPeekingTitle: String = "漢字のチラ見を許可"
+    override val allowPeekingMessage: String =
+        "ボタンを押している間、漢字全体を表示します。見ると間違いとして記録されます。"
+    override val peekButton: String = "長押しで漢字を見る"
+    override val peekedMistakeNote: String = "チラ見したため間違いとして記録されます"
     override val noKanjiTranslationsLabel: String = "[翻訳なし]"
 
     override val variantsTitle: String = "異体字"
