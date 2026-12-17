@@ -286,6 +286,21 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val aboutTitle: String = "このアプリについて"
     override val pickerDialogCancel: String = "キャンセル"
     override val pickerDialogApply: String = "適用"
+    override val sectionAppearance: String = "外観"
+    override val sectionLearning: String = "学習"
+    override val sectionDataAndSync: String = "データと同期"
+    override val sectionApp: String = "アプリ"
+    override val themeDescription: String = "ライト、ダーク、またはOLED（純黒）テーマを選択"
+    override val accentColorDescription: String = "ボタンや強調表示のアクセントカラーを設定"
+    override val languageDescription: String = "表示言語（辞書の内容は英語のまま）"
+    override val defaultTabDescription: String = "アプリ起動時に最初に開くタブ"
+    override val dailyResetTimeDescription: String = "毎日の学習上限がリセットされる時刻"
+    override val reminderDescription: String = "学習を続けるための毎日の通知"
+    override val backupDescription: String = "デッキと学習履歴をローカルに保存・復元"
+    override val accountDescription: String = "サインイン状態の管理"
+    override val syncDescription: String = "端末間で学習進捗を同期"
+    override val feedbackDescription: String = "不具合の報告や改善の提案"
+    override val aboutDescription: String = "バージョン、ライセンス、クレジット情報"
 }
 
 object JapaneseReminderDialogStrings : ReminderDialogStrings {

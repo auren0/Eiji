@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
@@ -48,10 +49,15 @@ import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.notification.ReminderNotificationConfiguration
 import ua.syt0r.kanji.core.notification.ReminderNotificationContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.AlertOn
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.errorColors
+import ua.syt0r.kanji.presentation.common.ui.SettingsRow
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract.SettingsSection
 
 
 class AndroidReminderSettingListItem(
@@ -59,6 +65,8 @@ class AndroidReminderSettingListItem(
     private val reminderScheduler: ReminderNotificationContract.Scheduler,
     private val analyticsManager: AnalyticsManager
 ) : SettingsScreenContract.ConfigurableListItem {
+
+    override val section: SettingsSection = SettingsSection.Learning
 
     private lateinit var configuration: MutableState<ReminderNotificationConfiguration>
 
@@ -123,9 +131,11 @@ fun SettingsReminderNotification(
         listOf(statusMessage, timeMessage).joinToString()
     }
 
-    SettingsTextButton(
+    SettingsRow(
         title = strings.reminderTitle,
-        subtitle = message,
+        description = strings.reminderDescription,
+        valueLabel = message,
+        icon = Icons.Regular.AlertOn,
         onClick = { shouldShowReminderDialog = true }
     )
 
@@ -159,7 +169,8 @@ private fun ReminderDialog(
             }
 
             Row(
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.heightIn(min = Dimens.MinTouchTarget)
             ) {
                 Text(strings.enabledLabel, Modifier.weight(1f))
                 Switch(

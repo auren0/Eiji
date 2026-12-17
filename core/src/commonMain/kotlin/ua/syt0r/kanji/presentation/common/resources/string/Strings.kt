@@ -368,6 +368,23 @@ interface SettingsStrings {
 
     val pickerDialogCancel: String
     val pickerDialogApply: String
+
+    val sectionAppearance: String
+    val sectionLearning: String
+    val sectionDataAndSync: String
+    val sectionApp: String
+
+    val themeDescription: String
+    val accentColorDescription: String
+    val languageDescription: String
+    val defaultTabDescription: String
+    val dailyResetTimeDescription: String
+    val reminderDescription: String
+    val backupDescription: String
+    val accountDescription: String
+    val syncDescription: String
+    val feedbackDescription: String
+    val aboutDescription: String
 }
 
 interface ReminderDialogStrings {

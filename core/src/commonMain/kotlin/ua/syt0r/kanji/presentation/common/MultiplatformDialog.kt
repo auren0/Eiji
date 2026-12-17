@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.presentation.common
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,8 +14,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
@@ -25,15 +27,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 
 @Composable
 fun MultiplatformDialog(
     onDismissRequest: () -> Unit,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
     content: @Composable () -> Unit,
 ) {
 
@@ -42,9 +45,14 @@ fun MultiplatformDialog(
         content = {
             Surface(
                 modifier = Modifier
-                    .width(360.dp)
-                    .clip(MaterialTheme.shapes.large),
-                color = containerColor
+                    .fillMaxWidth()
+                    .widthIn(min = 280.dp, max = 420.dp),
+                shape = RoundedCornerShape(Dimens.RadiusDialog),
+                color = containerColor,
+                border = BorderStroke(
+                    Dimens.DividerThickness,
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                )
             ) {
                 content()
             }
@@ -108,13 +116,14 @@ fun ExperimentalMultiplatformDialog(
             val contentScrollState = rememberScrollState()
 
             val visibleDividerColor = MaterialTheme.colorScheme.outlineVariant
-            val hiddenDividerColor = MaterialTheme.colorScheme.surface
+            val hiddenDividerColor = Color.Transparent
 
             val topDividerColor = animateColorAsState(
                 targetValue = when {
                     contentScrollState.canScrollBackward -> visibleDividerColor
                     else -> hiddenDividerColor
-                }
+                },
+                animationSpec = Motion.tweenSpec(Motion.FastDurationMs)
             )
 
             HorizontalDivider(color = topDividerColor.value)
@@ -134,7 +143,8 @@ fun ExperimentalMultiplatformDialog(
                 targetValue = when {
                     contentScrollState.canScrollForward -> visibleDividerColor
                     else -> hiddenDividerColor
-                }
+                },
+                animationSpec = Motion.tweenSpec(Motion.FastDurationMs)
             )
 
             HorizontalDivider(color = bottomDividerColor.value)

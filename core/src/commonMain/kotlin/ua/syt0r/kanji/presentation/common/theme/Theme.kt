@@ -174,6 +174,7 @@ fun AppTheme(
     }
 
     val extraColors = if (effectiveDark) DarkExtraColorScheme else LightExtraColorScheme
+    val reducedMotion = rememberPlatformReducedMotion()
 
     MaterialTheme(
         colorScheme = colors,
@@ -183,6 +184,7 @@ fun AppTheme(
                 LocalExtraColors provides extraColors,
                 LocalOrientation provides orientation,
                 LocalStrings provides getStrings(language),
+                LocalReducedMotion provides reducedMotion,
                 LocalTextSelectionColors provides neutralTextSelectionColors()
             ) {
                 content()

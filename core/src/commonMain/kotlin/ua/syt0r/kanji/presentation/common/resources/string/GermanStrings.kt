@@ -294,6 +294,21 @@ object GermanSettingsStrings : SettingsStrings {
     override val aboutTitle: String = "Über die App"
     override val pickerDialogCancel: String = "Abbrechen"
     override val pickerDialogApply: String = "Anwenden"
+    override val sectionAppearance: String = "Erscheinungsbild"
+    override val sectionLearning: String = "Lernen"
+    override val sectionDataAndSync: String = "Daten & Synchronisierung"
+    override val sectionApp: String = "App"
+    override val themeDescription: String = "Helles, dunkles oder tiefschwarzes OLED-Design wählen"
+    override val accentColorDescription: String = "Farbe für Akzente und aktive Elemente anpassen"
+    override val languageDescription: String = "Oberflächensprache (Wörterbuch bleibt auf Englisch)"
+    override val defaultTabDescription: String = "Startbildschirm beim Öffnen der App"
+    override val dailyResetTimeDescription: String = "Uhrzeit für das Zurücksetzen der Tagesziele"
+    override val reminderDescription: String = "Tägliche Benachrichtigung für deine Lernroutine"
+    override val backupDescription: String = "Stapel und Fortschritt lokal sichern oder wiederherstellen"
+    override val accountDescription: String = "Anmeldestatus verwalten"
+    override val syncDescription: String = "Lernfortschritt geräteübergreifend synchronisieren"
+    override val feedbackDescription: String = "Problem melden oder Verbesserung vorschlagen"
+    override val aboutDescription: String = "Version, Open-Source-Lizenzen und Danksagungen"
 }
 
 object GermanReminderDialogStrings : ReminderDialogStrings {

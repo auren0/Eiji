@@ -1,23 +1,26 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -38,6 +41,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.Color as FluentColorIcon
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.core.theme_manager.rememberSystemAccentSeedColor
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesAccentColor
@@ -45,13 +49,18 @@ import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.DefaultFallbackAccentColor
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.hslToColor
 import ua.syt0r.kanji.presentation.common.theme.parseHexColorOrNull
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.theme.presetColorOrNull
 import ua.syt0r.kanji.presentation.common.theme.toHexRgb
 import ua.syt0r.kanji.presentation.common.theme.toHsl
+import ua.syt0r.kanji.presentation.common.ui.SettingsRow
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract.SettingsSection
 
 private val PresetAccentOptions = listOf(
     PreferencesAccentColor.Coral,
@@ -81,6 +90,8 @@ class AccentColorSettingItem(
     private val themeManager: ThemeManager
 ) : SettingsScreenContract.ListItem {
 
+    override val section: SettingsSection = SettingsSection.Appearance
+
     @Composable
     override fun content(mainNavigationState: MainNavigationState) {
         var showPicker by rememberSaveable { mutableStateOf(false) }
@@ -101,9 +112,12 @@ class AccentColorSettingItem(
             resolveString(currentAccent.labelResolver())
         }
 
-        ListItem(
-            headlineContent = { Text(resolveString { settings.accentColorTitle }) },
-            supportingContent = { Text(subtitle) },
+        SettingsRow(
+            title = resolveString { settings.accentColorTitle },
+            description = resolveString { settings.accentColorDescription },
+            valueLabel = subtitle,
+            icon = Icons.Regular.FluentColorIcon,
+            onClick = { showPicker = true },
             trailingContent = {
                 Box(
                     modifier = Modifier
@@ -112,11 +126,7 @@ class AccentColorSettingItem(
                         .background(activePreviewColor)
                         .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
                 )
-            },
-            modifier = Modifier
-                .clip(MaterialTheme.shapes.medium)
-                .fillMaxWidth()
-                .clickable { showPicker = true }
+            }
         )
 
         if (showPicker) {
@@ -166,39 +176,63 @@ private fun AccentColorPickerDialog(
         title = { Text(resolveString { settings.accentColorTitle }) },
         content = {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Spacer(Modifier.height(4.dp))
                 val isSystemSelected = selectedAccent == PreferencesAccentColor.System
-                ListItem(
-                    headlineContent = { Text(resolveString { settings.accentColorSystem }) },
-                    leadingContent = {
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(systemSeedColor)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                        )
+                val systemInteraction = remember { MutableInteractionSource() }
+                val systemContainerColor by animateColorAsState(
+                    targetValue = if (isSystemSelected) {
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLow
                     },
-                    trailingContent = {
-                        if (isSystemSelected) {
-                            Icon(Icons.Regular.Checkmark, null)
-                        }
-                    },
-                    colors = ListItemDefaults.colors(
-                        containerColor = if (isSystemSelected) {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.surface
-                        }
-                    ),
-                    modifier = Modifier
-                        .clip(MaterialTheme.shapes.large)
-                        .clickable { selectedAccent = PreferencesAccentColor.System }
+                    animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
+                    label = "systemAccentContainer"
                 )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Dimens.MinTouchTarget)
+                        .clip(RoundedCornerShape(Dimens.RadiusMedium))
+                        .background(systemContainerColor)
+                        .pressScale(systemInteraction, pressedScale = 0.985f)
+                        .clickable(
+                            interactionSource = systemInteraction,
+                            indication = LocalIndication.current,
+                            onClick = { selectedAccent = PreferencesAccentColor.System }
+                        )
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(systemSeedColor)
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                    )
+                    Text(
+                        text = resolveString { settings.accentColorSystem },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = if (isSystemSelected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (isSystemSelected) {
+                        Icon(
+                            imageVector = Icons.Regular.Checkmark,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(Dimens.IconSmall)
+                        )
+                    }
+                }
 
                 Text(
                     text = resolveString { settings.accentColorPresets },
@@ -208,36 +242,49 @@ private fun AccentColorPickerDialog(
 
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     PresetAccentOptions.forEach { preset ->
                         val color = preset.presetColorOrNull() ?: DefaultFallbackAccentColor
                         val isSelected = selectedAccent == preset
+                        val swatchInteraction = remember { MutableInteractionSource() }
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(Dimens.MinTouchTarget)
                                 .clip(CircleShape)
-                                .background(color)
-                                .border(
-                                    width = if (isSelected) 2.5.dp else 1.dp,
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    },
-                                    shape = CircleShape
-                                )
-                                .clickable { selectedAccent = preset },
+                                .pressScale(swatchInteraction, pressedScale = 0.92f)
+                                .clickable(
+                                    interactionSource = swatchInteraction,
+                                    indication = LocalIndication.current,
+                                    onClick = { selectedAccent = preset }
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Regular.Checkmark,
-                                    contentDescription = null,
-                                    tint = if (color.luminance() > 0.45f) Color.Black else Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(CircleShape)
+                                    .background(color)
+                                    .border(
+                                        width = if (isSelected) 2.5.dp else 1.dp,
+                                        color = if (isSelected) {
+                                            MaterialTheme.colorScheme.onSurface
+                                        } else {
+                                            MaterialTheme.colorScheme.outlineVariant
+                                        },
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Regular.Checkmark,
+                                        contentDescription = null,
+                                        tint = if (color.luminance() > 0.45f) Color.Black else Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -255,30 +302,43 @@ private fun AccentColorPickerDialog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     val isCustomSelected = selectedAccent == PreferencesAccentColor.Custom
+                    val customInteraction = remember { MutableInteractionSource() }
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(Dimens.MinTouchTarget)
                             .clip(CircleShape)
-                            .background(customColor)
-                            .border(
-                                width = if (isCustomSelected) 2.5.dp else 1.dp,
-                                color = if (isCustomSelected) {
-                                    MaterialTheme.colorScheme.onSurface
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant
-                                },
-                                shape = CircleShape
-                            )
-                            .clickable { selectedAccent = PreferencesAccentColor.Custom },
+                            .pressScale(customInteraction, pressedScale = 0.92f)
+                            .clickable(
+                                interactionSource = customInteraction,
+                                indication = LocalIndication.current,
+                                onClick = { selectedAccent = PreferencesAccentColor.Custom }
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (isCustomSelected) {
-                            Icon(
-                                imageVector = Icons.Regular.Checkmark,
-                                contentDescription = null,
-                                tint = if (customColor.luminance() > 0.45f) Color.Black else Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(customColor)
+                                .border(
+                                    width = if (isCustomSelected) 2.5.dp else 1.dp,
+                                    color = if (isCustomSelected) {
+                                        MaterialTheme.colorScheme.onSurface
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant
+                                    },
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (isCustomSelected) {
+                                Icon(
+                                    imageVector = Icons.Regular.Checkmark,
+                                    contentDescription = null,
+                                    tint = if (customColor.luminance() > 0.45f) Color.Black else Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
 

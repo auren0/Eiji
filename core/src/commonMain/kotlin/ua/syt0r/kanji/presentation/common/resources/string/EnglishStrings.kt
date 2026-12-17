@@ -294,6 +294,21 @@ object EnglishSettingsStrings : SettingsStrings {
     override val aboutTitle: String = "About"
     override val pickerDialogCancel: String = "Cancel"
     override val pickerDialogApply: String = "Apply"
+    override val sectionAppearance: String = "Appearance"
+    override val sectionLearning: String = "Learning"
+    override val sectionDataAndSync: String = "Data & Sync"
+    override val sectionApp: String = "App"
+    override val themeDescription: String = "Choose light, dark, or pure black OLED mode"
+    override val accentColorDescription: String = "Customize buttons, highlights, and active states"
+    override val languageDescription: String = "Interface language (dictionary stays in English)"
+    override val defaultTabDescription: String = "Screen opened when launching the app"
+    override val dailyResetTimeDescription: String = "Time when daily study counters reset"
+    override val reminderDescription: String = "Daily notification to keep your study streak"
+    override val backupDescription: String = "Export or restore your decks and progress locally"
+    override val accountDescription: String = "Manage sign-in status"
+    override val syncDescription: String = "Sync study progress across devices"
+    override val feedbackDescription: String = "Report an issue or suggest an improvement"
+    override val aboutDescription: String = "Version, open-source licenses, and credits"
 }
 
 object EnglishReminderDialogStrings : ReminderDialogStrings {

@@ -1,10 +1,5 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -12,8 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Home
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -23,9 +18,11 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesDefaultHomeTab
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.ui.SettingsRow
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsPreferencePickerDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract.SettingsSection
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.DisplayableEnum
 
 enum class DisplayableDefaultHomeTab(
@@ -48,6 +45,8 @@ class DefaultHomeTabSettingItem(
     private val appPreferences: PreferencesContract.AppPreferences
 ) : SettingsScreenContract.ConfigurableListItem {
 
+    override val section: SettingsSection = SettingsSection.Learning
+
     private lateinit var configuration: MutableState<DisplayableDefaultHomeTab>
 
     override suspend fun prepare(coroutineScope: CoroutineScope) {
@@ -68,12 +67,12 @@ class DefaultHomeTabSettingItem(
         val label = resolveString { settings.defaultTab }
         var showPicker by rememberSaveable { mutableStateOf(false) }
 
-        ListItem(
-            modifier = Modifier.clip(MaterialTheme.shapes.medium)
-                .fillMaxWidth()
-                .clickable { showPicker = true },
-            headlineContent = { Text(label) },
-            supportingContent = { Text(resolveString(configuration.value.titleResolver)) }
+        SettingsRow(
+            title = label,
+            description = resolveString { settings.defaultTabDescription },
+            valueLabel = resolveString(configuration.value.titleResolver),
+            icon = Icons.Regular.Home,
+            onClick = { showPicker = true }
         )
 
         if (showPicker) {

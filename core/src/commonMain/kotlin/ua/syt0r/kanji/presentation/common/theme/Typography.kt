@@ -15,13 +15,15 @@ val AppTypography = Typography(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 57.sp,
-        letterSpacing = -0.25.sp,
+        lineHeight = 64.sp,
+        letterSpacing = (-0.25).sp,
         localeList = defaultLocaleList
     ),
     displayMedium = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 45.sp,
+        lineHeight = 52.sp,
         letterSpacing = 0.sp,
         localeList = defaultLocaleList
     ),
@@ -29,6 +31,7 @@ val AppTypography = Typography(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 36.sp,
+        lineHeight = 44.sp,
         letterSpacing = 0.sp,
         localeList = defaultLocaleList
     ),
@@ -36,41 +39,47 @@ val AppTypography = Typography(
         fontFamily = Roboto,
         fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
+        lineHeight = 40.sp,
         letterSpacing = 0.sp,
         localeList = defaultLocaleList
     ),
     headlineMedium = TextStyle(
         fontFamily = Roboto,
-        fontWeight = FontWeight.W400,
-        fontSize = 28.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 26.sp,
+        lineHeight = 32.sp,
         letterSpacing = 0.sp,
         localeList = defaultLocaleList
     ),
     headlineSmall = TextStyle(
         fontFamily = Roboto,
-        fontWeight = FontWeight.W400,
-        fontSize = 24.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 22.sp,
+        lineHeight = 28.sp,
         letterSpacing = 0.sp,
         localeList = defaultLocaleList
     ),
     titleLarge = TextStyle(
         fontFamily = Roboto,
-        fontWeight = FontWeight.W400,
-        fontSize = 22.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
         letterSpacing = 0.sp,
         localeList = defaultLocaleList
     ),
     titleMedium = TextStyle(
         fontFamily = Roboto,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
+        lineHeight = 22.sp,
         letterSpacing = 0.1.sp,
         localeList = defaultLocaleList
     ),
     titleSmall = TextStyle(
         fontFamily = Roboto,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
         localeList = defaultLocaleList
     ),
@@ -78,6 +87,7 @@ val AppTypography = Typography(
         fontFamily = Roboto,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
+        lineHeight = 20.sp,
         letterSpacing = 0.1.sp,
         localeList = defaultLocaleList
     ),
@@ -85,35 +95,40 @@ val AppTypography = Typography(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 16.sp,
-        letterSpacing = 0.5.sp,
+        lineHeight = 24.sp,
+        letterSpacing = 0.25.sp,
         localeList = defaultLocaleList
     ),
     bodyMedium = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 14.sp,
-        letterSpacing = 0.25.sp,
+        lineHeight = 20.sp,
+        letterSpacing = 0.2.sp,
         localeList = defaultLocaleList
     ),
     bodySmall = TextStyle(
         fontFamily = Roboto,
         fontWeight = FontWeight.W400,
         fontSize = 12.sp,
-        letterSpacing = 0.4.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.3.sp,
         localeList = defaultLocaleList
     ),
     labelMedium = TextStyle(
         fontFamily = Roboto,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 12.sp,
-        letterSpacing = 0.5.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.4.sp,
         localeList = defaultLocaleList
     ),
     labelSmall = TextStyle(
         fontFamily = Roboto,
-        fontWeight = FontWeight.Light,
+        fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
-        letterSpacing = 0.5.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.4.sp,
         localeList = defaultLocaleList
     ),
 )

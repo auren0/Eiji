@@ -1,10 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -19,7 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.launchIn
@@ -32,13 +29,17 @@ import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.common.CommonTimeFormat
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.ui.SettingsRow
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract.SettingsSection
 import ua.syt0r.kanji.setting_daily_reset_time_item
 
 class DailyResetTimeSettingItem(
     private val appPreferences: PreferencesContract.AppPreferences
 ) : SettingsScreenContract.ConfigurableListItem {
+
+    override val section: SettingsSection = SettingsSection.Learning
 
     private lateinit var dailyResetTime: MutableState<LocalTime>
 
@@ -62,14 +63,12 @@ class DailyResetTimeSettingItem(
         var showPicker by remember { mutableStateOf(false) }
         val value = dailyResetTime.value
 
-        ListItem(
-            headlineContent = {
-                Text(text = stringResource(Res.string.setting_daily_reset_time_item))
-            },
-            supportingContent = { Text(value.format(CommonTimeFormat)) },
-            modifier = Modifier.clip(MaterialTheme.shapes.medium)
-                .fillMaxWidth()
-                .clickable { showPicker = true },
+        SettingsRow(
+            title = stringResource(Res.string.setting_daily_reset_time_item),
+            description = resolveString { settings.dailyResetTimeDescription },
+            valueLabel = value.format(CommonTimeFormat),
+            icon = Icons.Regular.Clock,
+            onClick = { showPicker = true }
         )
 
 

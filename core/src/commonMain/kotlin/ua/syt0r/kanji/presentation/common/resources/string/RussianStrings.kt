@@ -294,6 +294,21 @@ object RussianSettingsStrings : SettingsStrings {
     override val aboutTitle: String = "О приложении"
     override val pickerDialogCancel: String = "Отмена"
     override val pickerDialogApply: String = "Применить"
+    override val sectionAppearance: String = "Внешний вид"
+    override val sectionLearning: String = "Обучение"
+    override val sectionDataAndSync: String = "Данные и синхронизация"
+    override val sectionApp: String = "Приложение"
+    override val themeDescription: String = "Выбор светлой, тёмной или чёрной OLED-темы"
+    override val accentColorDescription: String = "Настройка цвета акцентов и активных элементов"
+    override val languageDescription: String = "Язык интерфейса (словарь остаётся на английском)"
+    override val defaultTabDescription: String = "Экран, который открывается при запуске"
+    override val dailyResetTimeDescription: String = "Время ежедневного сброса лимитов обучения"
+    override val reminderDescription: String = "Ежедневное напоминание о практике"
+    override val backupDescription: String = "Локальный экспорт и восстановление колод и прогресса"
+    override val accountDescription: String = "Управление статусом входа"
+    override val syncDescription: String = "Синхронизация прогресса между устройствами"
+    override val feedbackDescription: String = "Сообщить об ошибке или предложить улучшение"
+    override val aboutDescription: String = "Версия, лицензии и благодарности"
 }
 
 object RussianReminderDialogStrings : ReminderDialogStrings {

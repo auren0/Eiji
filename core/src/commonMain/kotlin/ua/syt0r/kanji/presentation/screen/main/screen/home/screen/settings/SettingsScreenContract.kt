@@ -8,6 +8,13 @@ import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 interface SettingsScreenContract {
 
+    enum class SettingsSection {
+        Appearance,
+        Learning,
+        DataAndSync,
+        App
+    }
+
     interface ViewModel {
         val state: StateFlow<ScreenState>
     }
@@ -18,6 +25,8 @@ interface SettingsScreenContract {
     }
 
     interface ListItem {
+
+        val section: SettingsSection
 
         @Composable
         fun content(mainNavigationState: MainNavigationState)
