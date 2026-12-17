@@ -295,8 +295,16 @@ interface StatsStrings {
 
 interface SearchStrings {
     val inputHint: String
+    val exactMatchTitle: String
     val charactersTitle: (count: Int) -> String
     val wordsTitle: (count: Int) -> String
+    val recentSearchesTitle: String
+    val clearHistory: String
+    val emptyInputMessage: String
+    val noResultsTitle: String
+    val noResultsSubtitle: (query: String) -> String
+    val clearInputContentDescription: String
+    val removeHistoryItemContentDescription: String
     val radicalsSheetTitle: String
     val radicalsFoundCharacters: String
     val radicalsEmptyFoundCharacters: String

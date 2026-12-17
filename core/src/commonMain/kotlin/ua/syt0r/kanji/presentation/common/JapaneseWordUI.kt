@@ -88,10 +88,15 @@ fun JapaneseWordUI(
 fun FuriganaWordHeadline(
     reading: VocabReading,
     glossary: String,
-    onFuriganaClick: ((String) -> Unit)? = null
+    onFuriganaClick: ((String) -> Unit)? = null,
+    highlightTerms: List<String> = emptyList()
 ) {
     val furigana = formattedVocabDefinition(reading, glossary)
-    if (onFuriganaClick != null) ClickableFuriganaText(furigana, onFuriganaClick)
+    if (onFuriganaClick != null) ClickableFuriganaText(
+        furiganaString = furigana,
+        onClick = onFuriganaClick,
+        highlightTerms = highlightTerms
+    )
     else FuriganaText(furigana)
 }
 

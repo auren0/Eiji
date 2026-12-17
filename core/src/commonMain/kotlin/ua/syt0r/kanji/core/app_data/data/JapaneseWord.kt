@@ -31,6 +31,7 @@ data class JapaneseWord(
 }
 
 data class DetailedVocabSense(
+    val senseId: Long = -1L,
     val glossary: List<String>,
     val partOfSpeechList: List<String>,
     val readings: List<DetailedVocabReading>

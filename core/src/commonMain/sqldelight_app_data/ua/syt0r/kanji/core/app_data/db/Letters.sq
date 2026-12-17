@@ -110,3 +110,44 @@ WITH characters_with_selected_radicals AS (SELECT kanji
 SELECT radical
 FROM kanji_radical
 WHERE kanji IN characters_with_selected_radicals;
+
+searchKanjiByReading:
+SELECT r.kanji
+FROM kanji_reading r
+LEFT JOIN kanji_data d ON d.kanji = r.kanji
+WHERE r.reading = :hira
+   OR r.reading = :kata
+   OR r.reading LIKE :hira || '.%'
+   OR r.reading LIKE :kata || '.%'
+   OR r.reading = '-' || :hira
+   OR r.reading = '-' || :kata
+GROUP BY r.kanji
+ORDER BY
+    MIN(CASE
+        WHEN r.reading = :hira OR r.reading = :kata THEN 0
+        WHEN r.reading LIKE :hira || '.%' OR r.reading LIKE :kata || '.%'
+          OR r.reading = '-' || :hira OR r.reading = '-' || :kata THEN 1
+        ELSE 2
+    END) ASC,
+    d.frequency IS NULL,
+    d.frequency ASC
+LIMIT :limit;
+
+searchKanjiByMeaning:
+SELECT m.kanji
+FROM kanji_meaning m
+LEFT JOIN kanji_data d ON d.kanji = m.kanji
+WHERE LOWER(m.meaning) LIKE '%' || :query || '%'
+GROUP BY m.kanji
+ORDER BY
+    MIN(CASE
+        WHEN LOWER(m.meaning) = :query THEN 0
+        WHEN (' ' || LOWER(m.meaning) || ' ') LIKE '% ' || :query || ' %'
+          OR LOWER(m.meaning) LIKE :query || ' (%' THEN 1
+        WHEN LOWER(m.meaning) LIKE :query || '%' THEN 2
+        ELSE 3
+    END) ASC,
+    d.frequency IS NULL,
+    d.frequency ASC,
+    MIN(m.priority) ASC
+LIMIT :limit;

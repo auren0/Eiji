@@ -19,14 +19,20 @@ fun SearchScreen(
     SearchScreenUI(
         state = viewModel.state,
         radicalsState = viewModel.radicalsState,
+        historyState = viewModel.historyState,
         onSubmitInput = { viewModel.search(it) },
+        onSubmitQuery = { viewModel.submitQuery(it) },
+        onRemoveHistoryItem = { viewModel.removeHistoryItem(it) },
+        onClearHistory = { viewModel.clearHistory() },
         onRadicalsSectionExpanded = { viewModel.loadRadicalsData() },
         onRadicalsSelected = { viewModel.radicalsSearch(it) },
         onCharacterClick = {
+            viewModel.recordCurrentQueryToHistory()
             val screenData = InfoScreenData.Letter(it)
             mainNavigationState.navigate(MainDestination.Info(screenData))
         },
         onWordClick = {
+            viewModel.recordCurrentQueryToHistory()
             val screenData = it.toInfoScreenData()
             mainNavigationState.navigate(MainDestination.Info(screenData))
         },

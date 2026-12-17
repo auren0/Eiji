@@ -54,6 +54,8 @@ interface PreferencesContract {
         val vocabDashboardSortByTime: SuspendedProperty<Boolean>
 
         val dailyResetTime: SuspendedProperty<LocalTime>
+
+        val searchHistory: SuspendedProperty<List<String>>
     }
 
     interface PracticePreferences {

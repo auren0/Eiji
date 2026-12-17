@@ -121,15 +121,94 @@ class SqlDelightAppDataRepository(
     override suspend fun getWordsWithText(
         text: String, offset: Int, limit: Int
     ): List<JapaneseWord> = vocabQuery {
-        getVocabReadingsWithText(text, true, offset.toLong(), limit.toLong())
+        val rows = getVocabReadingsWithText(text, true, offset.toLong(), limit.toLong())
             .executeAsList()
-            .map { element ->
-                getWord(
-                    id = element.entry_id,
-                    kanaReading = element.reading.takeIf { element.isKana == 1L },
-                    kanjiReading = element.reading.takeIf { element.isKana == 0L }
-                )!!
+        hydrateWordsBatch(
+            rows.map {
+                WordHydrationRequest(
+                    entryId = it.entry_id,
+                    kanaReading = it.reading.takeIf { _ -> it.isKana == 1L },
+                    kanjiReading = it.reading.takeIf { _ -> it.isKana == 0L },
+                    preferredSenseId = null
+                )
             }
+        )
+    }
+
+    override suspend fun searchKanjiByReading(
+        hiragana: String,
+        katakana: String,
+        limit: Int
+    ): List<String> = lettersQuery {
+        searchKanjiByReading(
+            hira = hiragana,
+            kata = katakana,
+            limit = limit.toLong()
+        ).executeAsList()
+    }
+
+    override suspend fun searchKanjiByMeaning(
+        query: String,
+        limit: Int
+    ): List<String> = lettersQuery {
+        searchKanjiByMeaning(
+            query = query,
+            limit = limit.toLong()
+        ).executeAsList()
+    }
+
+    override suspend fun searchWordsCount(
+        query: String,
+        hiragana: String,
+        katakana: String,
+        english: String,
+        searchJapanese: Boolean,
+        searchEnglish: Boolean,
+        allowEnglishSubstring: Boolean
+    ): Int = vocabQuery {
+        countVocabSearch(
+            searchJp = if (searchJapanese) 1L else 0L,
+            q = query,
+            hira = hiragana,
+            kata = katakana,
+            searchEn = if (searchEnglish) 1L else 0L,
+            allowEnSubstring = if (allowEnglishSubstring) 1L else 0L,
+            en = english
+        ).executeAsOne().toInt()
+    }
+
+    override suspend fun searchWords(
+        query: String,
+        hiragana: String,
+        katakana: String,
+        english: String,
+        searchJapanese: Boolean,
+        searchEnglish: Boolean,
+        allowEnglishSubstring: Boolean,
+        offset: Int,
+        limit: Int
+    ): List<JapaneseWord> = vocabQuery {
+        val rows = searchVocab(
+            searchJp = if (searchJapanese) 1L else 0L,
+            q = query,
+            hira = hiragana,
+            kata = katakana,
+            searchEn = if (searchEnglish) 1L else 0L,
+            allowEnSubstring = if (allowEnglishSubstring) 1L else 0L,
+            en = english,
+            offset = offset.toLong(),
+            limit = limit.toLong()
+        ).executeAsList()
+        hydrateWordsBatch(
+            rows.map { element ->
+                WordHydrationRequest(
+                    entryId = element.entry_id,
+                    kanaReading = element.reading.takeIf { element.isKana == 1L },
+                    kanjiReading = element.reading.takeIf { element.isKana == 0L },
+                    preferredSenseId = element.matched_sense_id.takeIf { it >= 0L }
+                )
+            }
+        )
     }
 
     override suspend fun getWordExamples(letter: String): List<JapaneseWord> {
@@ -314,6 +393,115 @@ class SqlDelightAppDataRepository(
             }
     }
 
+    private data class WordHydrationRequest(
+        val entryId: Long,
+        val kanaReading: String?,
+        val kanjiReading: String?,
+        val preferredSenseId: Long?
+    )
+
+    private fun VocabQueries.hydrateWordsBatch(
+        requests: List<WordHydrationRequest>
+    ): List<JapaneseWord> {
+        if (requests.isEmpty()) return emptyList()
+        val entryIds = requests.map { it.entryId }.distinct()
+
+        val sensesByEntry = entryIds.chunked(100)
+            .flatMap { getVocabSensesWithDetails(it, DELIMITER).executeAsList() }
+            .groupBy { it.entry_id }
+
+        val kanjiByEntry = entryIds.chunked(100)
+            .flatMap { getBatchVocabKanjiElements(DELIMITER, it).executeAsList() }
+            .groupBy { it.entry_id }
+
+        val kanaByEntry = entryIds.chunked(100)
+            .flatMap { getBatchVocabKanaElements(DELIMITER, it).executeAsList() }
+            .groupBy { it.entry_id }
+
+        return requests.mapNotNull { req ->
+            val senseElements = sensesByEntry[req.entryId].orEmpty()
+            val kanjiElements = kanjiByEntry[req.entryId].orEmpty()
+            val kanaElements = kanaByEntry[req.entryId].orEmpty()
+            if (senseElements.isEmpty() || (kanjiElements.isEmpty() && kanaElements.isEmpty())) {
+                return@mapNotNull null
+            }
+
+            val kanaWithReadings = kanaElements.associateWith {
+                DetailedVocabReading(
+                    elementId = it.element_id,
+                    kanji = null,
+                    kana = it.reading,
+                    furigana = null,
+                    info = it.informations.parseAsVocabReadingInfoSet(),
+                    noKanji = it.no_kanji == 1L
+                )
+            }
+
+            val kanjiReadings = kanjiElements.flatMap { kanjiElement ->
+                val kanjiInfo = kanjiElement.informations.parseAsVocabReadingInfoSet()
+                val matchingKana = kanaWithReadings.filter { (kanaElement, _) ->
+                    val restrictedKanji = kanaElement.restricted_kanji?.split(DELIMITER) ?: emptyList()
+                    kanjiInfo.contains(VocabReadingInfo.SearchOnlyKanjiForm) ||
+                        restrictedKanji.isEmpty() ||
+                        restrictedKanji.contains(kanjiElement.reading)
+                }
+                matchingKana.map { (kanaElement, kanaReading) ->
+                    DetailedVocabReading(
+                        elementId = kanjiElement.element_id,
+                        kanji = kanjiElement.reading,
+                        kana = kanaElement.reading,
+                        furigana = null,
+                        info = kanjiInfo.plus(kanaReading.info),
+                        noKanji = kanaReading.noKanji
+                    )
+                }
+            }
+
+            val allReadings = kanjiReadings.plus(kanaWithReadings.values)
+                .sortedWith(vocabReadingsComparator)
+
+            val orderedSenses = if (req.preferredSenseId != null) {
+                senseElements.sortedBy { if (it.id == req.preferredSenseId) 0 else 1 }
+            } else {
+                senseElements
+            }
+
+            for (senseElement in orderedSenses) {
+                val senseKanjiRestrictions = senseElement.kanji_restrictions?.split(DELIMITER)?.toSet()
+                    ?: emptySet()
+                val senseKanaRestrictions = senseElement.kana_restrictions?.split(DELIMITER)?.toSet()
+                    ?: emptySet()
+
+                val matchedReading = allReadings.firstOrNull { reading ->
+                    val matchesKanjiRestriction = senseKanjiRestrictions.isEmpty() ||
+                        senseKanjiRestrictions.contains(reading.kanji)
+                    val matchesKanaRestriction = senseKanaRestrictions.isEmpty() ||
+                        senseKanaRestrictions.contains(reading.kana)
+                    val matchesKanjiReq = req.kanjiReading == null || reading.kanji == req.kanjiReading
+                    val matchesKanaReq = req.kanaReading == null || reading.kana == req.kanaReading
+                    matchesKanjiRestriction && matchesKanaRestriction && matchesKanjiReq && matchesKanaReq
+                }
+
+                if (matchedReading != null) {
+                    val furigana = matchedReading.kanji?.let { kanji ->
+                        searchFurigana(kanji, matchedReading.kana).executeAsOneOrNull()?.parseAsFurigana()
+                    }
+                    return@mapNotNull JapaneseWord(
+                        id = req.entryId,
+                        reading = VocabReading(
+                            kanjiReading = matchedReading.kanji,
+                            kanaReading = matchedReading.kana,
+                            furigana = furigana
+                        ),
+                        glossary = senseElement.glosses?.split(DELIMITER) ?: emptyList(),
+                        partOfSpeechList = senseElement.explanations?.split(DELIMITER) ?: emptyList()
+                    )
+                }
+            }
+            null
+        }
+    }
+
     private fun VocabQueries.getDetailedWordInternal(id: Long): DetailedJapaneseWord? {
         val senseElements = getVocabSensesWithDetails(listOf(id), DELIMITER).executeAsList()
 
@@ -385,6 +573,7 @@ class SqlDelightAppDataRepository(
             }
 
             DetailedVocabSense(
+                senseId = senseElement.id,
                 glossary = senseElement.glosses?.split(DELIMITER) ?: emptyList(),
                 partOfSpeechList = senseElement.explanations?.split(DELIMITER) ?: emptyList(),
                 readings = filteredReadings
@@ -401,9 +590,15 @@ class SqlDelightAppDataRepository(
         id: Long,
         kanaReading: String?,
         kanjiReading: String?,
+        preferredSenseId: Long? = null
     ): JapaneseWord? {
         val detailedWord = getDetailedWordInternal(id) ?: return null
-        for (sense in detailedWord.senseList) {
+        val orderedSenses = if (preferredSenseId != null) {
+            detailedWord.senseList.sortedBy { if (it.senseId == preferredSenseId) 0 else 1 }
+        } else {
+            detailedWord.senseList
+        }
+        for (sense in orderedSenses) {
 
             for (reading in sense.readings) {
 

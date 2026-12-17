@@ -20,8 +20,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
@@ -57,24 +59,40 @@ fun ClickableFuriganaText(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
-    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall
+    annotationTextStyle: TextStyle = MaterialTheme.typography.bodySmall,
+    highlightTerms: List<String> = emptyList(),
+    highlightStyle: SpanStyle? = if (highlightTerms.isEmpty()) null else SpanStyle(
+        background = MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        fontWeight = FontWeight.SemiBold
+    )
 ) {
 
     val coloredTextStyle = textStyle.copy(color)
     val coloredAnnotationStyle = annotationTextStyle.copy(color)
 
+    val fullBaseText = furiganaString.compounds.joinToString("") { it.text }
+    val fullAnnotationText = furiganaString.compounds.joinToString("") { it.annotation ?: it.text }
+    val baseRanges = findHighlightRanges(fullBaseText, highlightTerms)
+    val annotationRanges = findHighlightRanges(fullAnnotationText, highlightTerms)
+
     BasicText(
-        text = getFuriganaAnnotatedString(furiganaString),
+        text = getFuriganaAnnotatedString(furiganaString, baseRanges, highlightStyle),
         inlineContent = getInlineContent(
             furiganaString = furiganaString,
             contentTextStyle = coloredTextStyle,
             annotationTextStyle = coloredAnnotationStyle,
-            inlineContent = { text, annotation ->
+            inlineContent = { text, annotation, baseStart, annStart ->
+                val textLocalRanges = sliceRangesForSegment(baseRanges, baseStart, text.length)
+                val annLocalRanges = sliceRangesForSegment(annotationRanges, annStart, annotation.length)
                 ClickableInlineFurigana(
                     text = text,
                     annotation = annotation,
                     contentTextStyle = coloredTextStyle,
                     annotationTextStyle = coloredAnnotationStyle,
+                    textHighlightRanges = textLocalRanges,
+                    annotationHighlightRanges = annLocalRanges,
+                    highlightStyle = highlightStyle,
                     onCLick = onClick
                 )
             }
@@ -87,11 +105,17 @@ fun ClickableFuriganaText(
 
 private const val ZeroWidthSpace = "\u200B"
 
-private fun getFuriganaAnnotatedString(furiganaString: FuriganaString): AnnotatedString {
+private fun getFuriganaAnnotatedString(
+    furiganaString: FuriganaString,
+    baseRanges: List<IntRange> = emptyList(),
+    highlightStyle: SpanStyle? = null
+): AnnotatedString {
     return buildAnnotatedString {
+        var baseOffset = 0
         furiganaString.compounds.forEachIndexed { index, furigana ->
             if (furigana.annotation == null) {
-                append(furigana.text)
+                val localRanges = sliceRangesForSegment(baseRanges, baseOffset, furigana.text.length)
+                appendHighlighted(furigana.text, localRanges, highlightStyle)
             } else {
                 /*
                  * Adding invisible character to fix alignment issues when there's nothing except
@@ -100,6 +124,7 @@ private fun getFuriganaAnnotatedString(furiganaString: FuriganaString): Annotate
                 append(ZeroWidthSpace)
                 appendInlineContent(index.toString(), furigana.text)
             }
+            baseOffset += furigana.text.length
         }
     }
 }
@@ -109,7 +134,7 @@ private fun getInlineContent(
     furiganaString: FuriganaString,
     contentTextStyle: TextStyle,
     annotationTextStyle: TextStyle,
-    inlineContent: @Composable (text: String, annotation: String) -> Unit = { text, annotation ->
+    inlineContent: @Composable (text: String, annotation: String, baseStart: Int, annStart: Int) -> Unit = { text, annotation, _, _ ->
         DefaultInlineFurigana(
             text = text,
             annotation = annotation,
@@ -122,37 +147,43 @@ private fun getInlineContent(
     val textMeasurer = rememberTextMeasurer()
     val density = LocalDensity.current
 
-    return furiganaString.compounds.asSequence()
-        .mapIndexed { index, furiganaAnnotatedCharacter ->
-            val annotation = furiganaAnnotatedCharacter.annotation
-                ?: return@mapIndexed index to null
+    var basePos = 0
+    var annPos = 0
+    val result = mutableMapOf<String, InlineTextContent>()
 
-            val textMeasures = AnnotatedString(furiganaAnnotatedCharacter.text)
-                .let { textMeasurer.measure(it, contentTextStyle) }
-                .size
+    furiganaString.compounds.forEachIndexed { index, furiganaAnnotatedCharacter ->
+        val baseStart = basePos
+        val annStart = annPos
+        val annotation = furiganaAnnotatedCharacter.annotation
+        basePos += furiganaAnnotatedCharacter.text.length
+        annPos += (annotation ?: furiganaAnnotatedCharacter.text).length
 
-            val furiganaMeasures = AnnotatedString(annotation)
-                .let { textMeasurer.measure(it, annotationTextStyle, maxLines = 1) }
-                .size
+        if (annotation == null) return@forEachIndexed
 
-            // Making item a bit larger, exact size get clipped sometimes, especially on desktop
-            val itemWidthPx = max(textMeasures.width, furiganaMeasures.width) * 1.1f
-            val itemHeightPx = textMeasures.height + furiganaMeasures.height * 1.1f
+        val textMeasures = AnnotatedString(furiganaAnnotatedCharacter.text)
+            .let { textMeasurer.measure(it, contentTextStyle) }
+            .size
 
-            index to InlineTextContent(
-                placeholder = Placeholder(
-                    width = with(density) { itemWidthPx.toSp() },
-                    height = with(density) { itemHeightPx.toSp() },
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom
-                ),
-                children = {
-                    inlineContent(furiganaAnnotatedCharacter.text, annotation)
-                }
-            )
-        }
-        .filter { it.second != null }
-        .map { it.first.toString() to it.second!! }
-        .toMap()
+        val furiganaMeasures = AnnotatedString(annotation)
+            .let { textMeasurer.measure(it, annotationTextStyle, maxLines = 1) }
+            .size
+
+        // Making item a bit larger, exact size get clipped sometimes, especially on desktop
+        val itemWidthPx = max(textMeasures.width, furiganaMeasures.width) * 1.1f
+        val itemHeightPx = textMeasures.height + furiganaMeasures.height * 1.1f
+
+        result[index.toString()] = InlineTextContent(
+            placeholder = Placeholder(
+                width = with(density) { itemWidthPx.toSp() },
+                height = with(density) { itemHeightPx.toSp() },
+                placeholderVerticalAlign = PlaceholderVerticalAlign.TextBottom
+            ),
+            children = {
+                inlineContent(furiganaAnnotatedCharacter.text, annotation, baseStart, annStart)
+            }
+        )
+    }
+    return result
 }
 
 @Composable
@@ -190,6 +221,9 @@ private fun ClickableInlineFurigana(
     annotation: String,
     contentTextStyle: TextStyle,
     annotationTextStyle: TextStyle,
+    textHighlightRanges: List<IntRange>,
+    annotationHighlightRanges: List<IntRange>,
+    highlightStyle: SpanStyle?,
     onCLick: (text: String) -> Unit
 ) {
     Column(
@@ -197,13 +231,17 @@ private fun ClickableInlineFurigana(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = annotation,
+            text = buildAnnotatedString {
+                appendHighlighted(annotation, annotationHighlightRanges, highlightStyle)
+            },
             style = annotationTextStyle,
             maxLines = 1,
             modifier = Modifier.weight(1f).wrapContentSize(Alignment.BottomCenter)
         )
         Text(
-            text = text,
+            text = buildAnnotatedString {
+                appendHighlighted(text, textHighlightRanges, highlightStyle)
+            },
             style = contentTextStyle
         )
     }

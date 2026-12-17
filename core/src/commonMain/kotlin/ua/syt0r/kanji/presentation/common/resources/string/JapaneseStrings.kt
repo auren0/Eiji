@@ -221,9 +221,17 @@ object JapaneseStatsStrings : StatsStrings {
 
 
 object JapaneseSearchStrings : SearchStrings {
-    override val inputHint: String = "文字または単語を入力"
+    override val inputHint: String = "漢字・かな・ローマ字・意味で検索"
+    override val exactMatchTitle: String = "完全一致"
     override val charactersTitle: (count: Int) -> String = { "文字 ($it)" }
     override val wordsTitle: (count: Int) -> String = { "単語 ($it)" }
+    override val recentSearchesTitle: String = "最近の検索"
+    override val clearHistory: String = "クリア"
+    override val emptyInputMessage: String = "漢字・かな・ローマ字・英語の意味で検索できます"
+    override val noResultsTitle: String = "見つかりませんでした"
+    override val noResultsSubtitle: (query: String) -> String = { "「$it」に一致する結果はありません" }
+    override val clearInputContentDescription: String = "検索をクリア"
+    override val removeHistoryItemContentDescription: String = "削除"
     override val radicalsSheetTitle: String = "部首で検索"
     override val radicalsFoundCharacters: String = "見つかった文字"
     override val radicalsEmptyFoundCharacters: String = "何も見つかりませんでした"

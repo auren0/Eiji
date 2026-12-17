@@ -21,6 +21,8 @@ interface JapaneseUtils {
 }
 
 actual fun String.kanaToRomaji(): String = with(instance) { kanaToRomaji() }
+actual fun String.romajiToHiragana(): String = this
+actual fun String.romajiToKatakana(): String = this
 actual fun Char.isKanji(): Boolean = with(instance) { isKanji() }
 actual fun Char.isHiragana(): Boolean = with(instance) { isHiragana() }
 actual fun Char.isKatakana(): Boolean = with(instance) { isKatakana() }

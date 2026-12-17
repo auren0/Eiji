@@ -229,9 +229,17 @@ object EnglishStatsStrings : StatsStrings {
 }
 
 object EnglishSearchStrings : SearchStrings {
-    override val inputHint: String = "Search for letters or words"
+    override val inputHint: String = "Kanji, kana, romaji, or meaning"
+    override val exactMatchTitle: String = "Exact match"
     override val charactersTitle: (count: Int) -> String = { "Letters ($it)" }
     override val wordsTitle: (count: Int) -> String = { "Words ($it)" }
+    override val recentSearchesTitle: String = "Recent searches"
+    override val clearHistory: String = "Clear"
+    override val emptyInputMessage: String = "Search by kanji, kana, romaji, or English meaning"
+    override val noResultsTitle: String = "No results found"
+    override val noResultsSubtitle: (query: String) -> String = { "Nothing matched \"$it\"" }
+    override val clearInputContentDescription: String = "Clear search"
+    override val removeHistoryItemContentDescription: String = "Remove"
     override val radicalsSheetTitle: String = "Search by radicals"
     override val radicalsFoundCharacters: String = "Found letters"
     override val radicalsEmptyFoundCharacters: String = "Nothing found"

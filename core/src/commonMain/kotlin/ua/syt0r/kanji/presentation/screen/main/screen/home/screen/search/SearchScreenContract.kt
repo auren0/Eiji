@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search
 
 import androidx.compose.runtime.State
 import ua.syt0r.kanji.presentation.common.PaginatableJapaneseWordList
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.ExactCharacterMatch
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.SearchByRadicalsResult
@@ -12,14 +13,21 @@ interface SearchScreenContract {
         const val InitialWordsCount = 50
         const val LoadMoreWordsCount = 50
         const val LoadMoreWordsFromEndThreshold = 20
+        const val SearchDebounceMillis = 250L
+        const val MaxHistorySize = 15
     }
 
     interface ViewModel {
 
         val state: State<ScreenState>
         val radicalsState: State<RadicalSearchState>
+        val historyState: State<List<String>>
 
         fun search(input: String)
+        fun submitQuery(input: String)
+        fun recordCurrentQueryToHistory()
+        fun removeHistoryItem(query: String)
+        fun clearHistory()
         fun loadMoreWords()
 
         // Added for performance issues, loaded list makes switching to screen junky
@@ -30,9 +38,11 @@ interface SearchScreenContract {
 
     data class ScreenState(
         val isLoading: Boolean,
+        val exactCharacter: ExactCharacterMatch? = null,
         val characters: List<String>,
         val words: State<PaginatableJapaneseWordList>,
-        val query: String
+        val query: String,
+        val highlightTerms: List<String> = emptyList()
     )
 
     interface ProcessInputUseCase {

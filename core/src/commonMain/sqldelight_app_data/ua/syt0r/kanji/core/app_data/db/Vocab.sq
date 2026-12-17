@@ -223,6 +223,33 @@ FROM KanaReadings
 WHERE KanaReadings.element_id IN KanaElements
 GROUP BY KanaReadings.element_id;
 
+getBatchVocabKanjiElements:
+SELECT k.entry_id,
+       k.element_id,
+       k.reading,
+       k.priority,
+       GROUP_CONCAT(ki.information, :delimiter) AS informations
+FROM vocab_kanji_element k
+LEFT JOIN vocab_kanji_information ki ON k.element_id = ki.element_id
+WHERE k.entry_id IN :words
+GROUP BY k.element_id
+ORDER BY k.element_id;
+
+getBatchVocabKanaElements:
+SELECT ke.entry_id,
+       ke.element_id,
+       ke.reading,
+       ke.no_kanji,
+       ke.priority,
+       GROUP_CONCAT(ki.information, :delimiter) AS informations,
+       GROUP_CONCAT(kr.restricted_kanji, :delimiter) AS restricted_kanji
+FROM vocab_kana_element ke
+LEFT JOIN vocab_kana_information ki ON ke.element_id = ki.element_id
+LEFT JOIN vocab_kana_restriction kr ON ke.element_id = kr.element_id
+WHERE ke.entry_id IN :words
+GROUP BY ke.element_id
+ORDER BY ke.element_id;
+
 searchFurigana:
 SELECT furigana
 FROM vocab_furigana
@@ -245,18 +272,207 @@ ORDER BY priority IS NULL, priority;
 
 getVocabReadingsWithText:
 WITH
-    kanji AS (SELECT entry_id, element_id, reading, priority, 0 AS isKana
+    kanji AS (SELECT entry_id, element_id, reading, priority, 0 AS isKana,
+                     CASE
+                         WHEN reading = :text THEN 0
+                         WHEN reading LIKE :text || '%' THEN 1
+                         ELSE 2
+                     END AS match_rank,
+                     LENGTH(reading) AS reading_len
               FROM vocab_kanji_element
               WHERE reading LIKE '%' || :text || '%'
                 AND :includeKanjiReadings),
-    kana AS (SELECT entry_id, element_id, reading, priority, 1 AS isKana
+    kana AS (SELECT entry_id, element_id, reading, priority, 1 AS isKana,
+                    CASE
+                        WHEN reading = :text THEN 0
+                        WHEN reading LIKE :text || '%' THEN 1
+                        ELSE 2
+                    END AS match_rank,
+                    LENGTH(reading) AS reading_len
              FROM vocab_kana_element
              WHERE reading LIKE '%' || :text || '%'),
-    combined AS (SELECT * FROM kanji UNION SELECT * FROM kana),
-    grouped AS (SELECT * FROM combined GROUP BY entry_id ORDER BY element_id)
-SELECT *
+    combined AS (SELECT * FROM kanji UNION ALL SELECT * FROM kana),
+    grouped AS (
+        SELECT entry_id, element_id, reading, priority, isKana, match_rank, reading_len,
+               MIN(
+                   match_rank * 10000000000
+                   + COALESCE(priority, 9999999) * 1000
+                   + (CASE WHEN reading_len > 99 THEN 99 ELSE reading_len END) * 10
+                   + isKana
+               ) AS sort_key
+        FROM combined
+        GROUP BY entry_id
+    )
+SELECT entry_id, element_id, reading, priority, isKana
 FROM grouped
-ORDER BY priority IS NULL, priority
+ORDER BY match_rank ASC, priority IS NULL, priority ASC, reading_len ASC, isKana ASC, element_id ASC
+LIMIT :offset, :limit;
+
+countVocabSearch:
+WITH
+    matched_ids AS (
+        SELECT entry_id
+        FROM vocab_kanji_element
+        WHERE :searchJp = 1 AND reading LIKE '%' || :q || '%'
+        UNION ALL
+        SELECT entry_id
+        FROM vocab_kana_element
+        WHERE (:searchJp = 1 AND reading LIKE '%' || :q || '%')
+           OR (:hira != '' AND reading LIKE '%' || :hira || '%')
+           OR (:kata != '' AND reading LIKE '%' || :kata || '%')
+        UNION ALL
+        SELECT s.entry_id
+        FROM vocab_sense_gloss g
+        INNER JOIN vocab_sense s ON g.sense_id = s.id
+        WHERE :searchEn = 1
+          AND (
+              (:allowEnSubstring = 1 AND LOWER(g.gloss_text) LIKE '%' || :en || '%')
+              OR (
+                  :allowEnSubstring = 0 AND (
+                      LOWER(g.gloss_text) = :en
+                      OR LOWER(g.gloss_text) LIKE :en || ' (%'
+                      OR LOWER(g.gloss_text) = 'to ' || :en
+                      OR LOWER(g.gloss_text) LIKE 'to ' || :en || ' (%'
+                      OR (' ' || LOWER(g.gloss_text) || ' ') LIKE '% ' || :en || ' %'
+                  )
+              )
+          )
+    )
+SELECT COUNT(DISTINCT entry_id)
+FROM matched_ids;
+
+searchVocab:
+WITH
+    kanji_m AS (
+        SELECT entry_id, element_id, reading, priority, 0 AS isKana, -1 AS matched_sense_id,
+               CASE
+                   WHEN reading = :q THEN 0
+                   WHEN reading LIKE :q || '%' THEN 2
+                   ELSE 4
+               END AS match_rank,
+               LENGTH(reading) AS reading_len
+        FROM vocab_kanji_element
+        WHERE :searchJp = 1 AND reading LIKE '%' || :q || '%'
+    ),
+    kana_m AS (
+        SELECT entry_id, element_id, reading, priority, 1 AS isKana, -1 AS matched_sense_id,
+               CASE
+                   WHEN (:searchJp = 1 AND reading = :q)
+                     OR (:hira != '' AND reading = :hira)
+                     OR (:kata != '' AND reading = :kata) THEN 0
+                   WHEN (:searchJp = 1 AND reading LIKE :q || '%')
+                     OR (:hira != '' AND reading LIKE :hira || '%')
+                     OR (:kata != '' AND reading LIKE :kata || '%') THEN 2
+                   ELSE 4
+               END AS match_rank,
+               LENGTH(reading) AS reading_len
+        FROM vocab_kana_element
+        WHERE (:searchJp = 1 AND reading LIKE '%' || :q || '%')
+           OR (:hira != '' AND reading LIKE '%' || :hira || '%')
+           OR (:kata != '' AND reading LIKE '%' || :kata || '%')
+    ),
+    first_senses AS (
+        SELECT entry_id, MIN(id) AS first_sense_id
+        FROM vocab_sense
+        WHERE :searchEn = 1
+        GROUP BY entry_id
+    ),
+    gloss_hits AS (
+        SELECT s.entry_id,
+               s.id AS matched_sense_id,
+               CASE
+                   WHEN (LOWER(g.gloss_text) = :en
+                         OR LOWER(g.gloss_text) LIKE :en || ' (%'
+                         OR LOWER(g.gloss_text) = 'to ' || :en
+                         OR LOWER(g.gloss_text) LIKE 'to ' || :en || ' (%')
+                        AND s.id = fs.first_sense_id THEN 0
+                   WHEN LOWER(g.gloss_text) = :en
+                     OR LOWER(g.gloss_text) LIKE :en || ' (%'
+                     OR LOWER(g.gloss_text) = 'to ' || :en
+                     OR LOWER(g.gloss_text) LIKE 'to ' || :en || ' (%' THEN 1
+                   WHEN (' ' || LOWER(g.gloss_text) || ' ') LIKE '% ' || :en || ' %'
+                     OR LOWER(g.gloss_text) LIKE :en || ',%'
+                     OR LOWER(g.gloss_text) LIKE :en || ';%'
+                     OR LOWER(g.gloss_text) LIKE '% ' || :en || ',%'
+                     OR LOWER(g.gloss_text) LIKE '% ' || :en || ';%'
+                     OR LOWER(g.gloss_text) LIKE '%(' || :en || ')%' THEN 2
+                   WHEN LOWER(g.gloss_text) LIKE :en || '%'
+                     OR LOWER(g.gloss_text) LIKE 'to ' || :en || '%' THEN 3
+                   ELSE 4
+               END AS match_rank,
+               MIN(
+                   (CASE
+                       WHEN (LOWER(g.gloss_text) = :en
+                             OR LOWER(g.gloss_text) LIKE :en || ' (%'
+                             OR LOWER(g.gloss_text) = 'to ' || :en
+                             OR LOWER(g.gloss_text) LIKE 'to ' || :en || ' (%')
+                            AND s.id = fs.first_sense_id THEN 0
+                       WHEN LOWER(g.gloss_text) = :en
+                         OR LOWER(g.gloss_text) LIKE :en || ' (%'
+                         OR LOWER(g.gloss_text) = 'to ' || :en
+                         OR LOWER(g.gloss_text) LIKE 'to ' || :en || ' (%' THEN 1
+                       WHEN (' ' || LOWER(g.gloss_text) || ' ') LIKE '% ' || :en || ' %'
+                         OR LOWER(g.gloss_text) LIKE :en || ',%'
+                         OR LOWER(g.gloss_text) LIKE :en || ';%'
+                         OR LOWER(g.gloss_text) LIKE '% ' || :en || ',%'
+                         OR LOWER(g.gloss_text) LIKE '% ' || :en || ';%'
+                         OR LOWER(g.gloss_text) LIKE '%(' || :en || ')%' THEN 2
+                       WHEN LOWER(g.gloss_text) LIKE :en || '%'
+                         OR LOWER(g.gloss_text) LIKE 'to ' || :en || '%' THEN 3
+                       ELSE 4
+                   END) * 10000000 + s.id
+               ) AS best_sense_key
+        FROM vocab_sense_gloss g
+        INNER JOIN vocab_sense s ON g.sense_id = s.id
+        INNER JOIN first_senses fs ON fs.entry_id = s.entry_id
+        WHERE :searchEn = 1
+          AND (
+              (:allowEnSubstring = 1 AND LOWER(g.gloss_text) LIKE '%' || :en || '%')
+              OR (
+                  :allowEnSubstring = 0 AND (
+                      LOWER(g.gloss_text) = :en
+                      OR LOWER(g.gloss_text) LIKE :en || ' (%'
+                      OR LOWER(g.gloss_text) = 'to ' || :en
+                      OR LOWER(g.gloss_text) LIKE 'to ' || :en || ' (%'
+                      OR (' ' || LOWER(g.gloss_text) || ' ') LIKE '% ' || :en || ' %'
+                  )
+              )
+          )
+        GROUP BY s.entry_id
+    ),
+    gloss_kanji AS (
+        SELECT k.entry_id, k.element_id, k.reading, k.priority, 0 AS isKana, gh.matched_sense_id, gh.match_rank, LENGTH(k.reading) AS reading_len
+        FROM vocab_kanji_element k
+        INNER JOIN gloss_hits gh ON gh.entry_id = k.entry_id
+    ),
+    gloss_kana AS (
+        SELECT ke.entry_id, ke.element_id, ke.reading, ke.priority, 1 AS isKana, gh.matched_sense_id, gh.match_rank, LENGTH(ke.reading) AS reading_len
+        FROM vocab_kana_element ke
+        INNER JOIN gloss_hits gh ON gh.entry_id = ke.entry_id
+    ),
+    all_m AS (
+        SELECT * FROM kanji_m
+        UNION ALL
+        SELECT * FROM kana_m
+        UNION ALL
+        SELECT * FROM gloss_kanji
+        UNION ALL
+        SELECT * FROM gloss_kana
+    ),
+    dedup AS (
+        SELECT entry_id, element_id, reading, priority, isKana, matched_sense_id, match_rank, reading_len,
+               MIN(
+                   match_rank * 10000000000
+                   + COALESCE(priority, 9999999) * 1000
+                   + (CASE WHEN reading_len > 99 THEN 99 ELSE reading_len END) * 10
+                   + isKana
+               ) AS sort_key
+        FROM all_m
+        GROUP BY entry_id
+    )
+SELECT entry_id, element_id, reading, priority, isKana, matched_sense_id
+FROM dedup
+ORDER BY match_rank ASC, priority IS NULL, priority ASC, reading_len ASC, isKana ASC, element_id ASC
 LIMIT :offset, :limit;
 
 findVocabElementsByIdOrReading:

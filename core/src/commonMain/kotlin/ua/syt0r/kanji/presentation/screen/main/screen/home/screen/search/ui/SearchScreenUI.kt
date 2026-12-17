@@ -7,6 +7,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,11 +28,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -39,6 +46,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -57,9 +65,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -68,15 +83,19 @@ import kotlinx.coroutines.launch
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.CollapsibleContainer
 import ua.syt0r.kanji.presentation.common.CollapsibleContainerState
+import ua.syt0r.kanji.presentation.common.FuriganaWordHeadline
 import ua.syt0r.kanji.presentation.common.JapaneseWordUI
+import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.isNearListEnd
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.trackItemPosition
+import ua.syt0r.kanji.presentation.common.ui.buildHighlightedAnnotatedString
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.SearchScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.SearchScreenContract.ScreenState
+import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.ExactCharacterMatch
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchState
 
 @Composable
@@ -89,7 +108,11 @@ fun SearchScreenUI(
     onCharacterClick: (String) -> Unit,
     onWordClick: (JapaneseWord) -> Unit,
     onScrolledToEnd: () -> Unit,
-    onWordFeedback: (JapaneseWord) -> Unit
+    onWordFeedback: (JapaneseWord) -> Unit,
+    historyState: State<List<String>> = remember { mutableStateOf(emptyList()) },
+    onSubmitQuery: (String) -> Unit = onSubmitInput,
+    onRemoveHistoryItem: (String) -> Unit = {},
+    onClearHistory: () -> Unit = {}
 ) {
 
     val coroutineScope = rememberCoroutineScope()
@@ -98,13 +121,13 @@ fun SearchScreenUI(
     val inputState = rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
     }
-    val selectedRadicalsState = rememberSaveable() {
+    val selectedRadicalsState = rememberSaveable {
         mutableStateOf(emptySet<String>())
     }
 
     LaunchedEffect(Unit) {
-        snapshotFlow { inputState.value }
-            .onEach { onSubmitInput(it.text) }
+        snapshotFlow { inputState.value.text }
+            .onEach { onSubmitInput(it) }
             .launchIn(this)
         snapshotFlow { selectedRadicalsState.value }
             .onEach { onRadicalsSelected(it) }
@@ -120,9 +143,10 @@ fun SearchScreenUI(
                     selectedRadicals = selectedRadicalsState,
                     onCharacterClick = {
                         inputState.value = inputState.value.run {
+                            val newText = text + it
                             TextFieldValue(
-                                text = text + it,
-                                selection = TextRange(text.length + 1)
+                                text = newText,
+                                selection = TextRange(newText.length)
                             )
                         }
                     }
@@ -140,6 +164,7 @@ fun SearchScreenUI(
             CollapsibleContainer(searchContainerState) {
                 InputSection(
                     inputState = inputState,
+                    onSubmitQuery = onSubmitQuery,
                     onOpenRadicalSearch = {
                         coroutineScope.launch {
                             sheetState.show()
@@ -169,13 +194,28 @@ fun SearchScreenUI(
                 }
             }
 
-            ListContent(
-                screenState = state.value,
-                searchContainerState = searchContainerState,
-                onCharacterClick = onCharacterClick,
-                onWordClick = onWordClick,
-                onScrolledToEnd = onScrolledToEnd
-            )
+            if (inputState.value.text.isBlank()) {
+                SearchHistoryOrPrompt(
+                    history = historyState.value,
+                    onHistoryItemClick = { query ->
+                        inputState.value = TextFieldValue(
+                            text = query,
+                            selection = TextRange(query.length)
+                        )
+                        onSubmitQuery(query)
+                    },
+                    onRemoveHistoryItem = onRemoveHistoryItem,
+                    onClearHistory = onClearHistory
+                )
+            } else {
+                ListContent(
+                    screenState = state.value,
+                    searchContainerState = searchContainerState,
+                    onCharacterClick = onCharacterClick,
+                    onWordClick = onWordClick,
+                    onScrolledToEnd = onScrolledToEnd
+                )
+            }
 
         }
 
@@ -186,6 +226,7 @@ fun SearchScreenUI(
 @Composable
 private fun InputSection(
     inputState: MutableState<TextFieldValue>,
+    onSubmitQuery: (String) -> Unit,
     onOpenRadicalSearch: () -> Unit,
     modifier: Modifier
 ) {
@@ -193,9 +234,10 @@ private fun InputSection(
     var enteredText by inputState
     val interactionSource = remember { MutableInteractionSource() }
     val isInputFocused = remember { mutableStateOf(false) }
+    val keyboardController = LocalSoftwareKeyboardController.current
 
     val isHintVisible = remember {
-        derivedStateOf { !isInputFocused.value && enteredText.text.isEmpty() }
+        derivedStateOf { enteredText.text.isEmpty() }
     }
     val color = MaterialTheme.colorScheme.onSurfaceVariant
 
@@ -221,6 +263,13 @@ private fun InputSection(
                     .onFocusChanged { isInputFocused.value = it.isFocused },
                 maxLines = 1,
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(
+                    onSearch = {
+                        onSubmitQuery(enteredText.text)
+                        keyboardController?.hide()
+                    }
+                ),
                 interactionSource = interactionSource,
                 cursorBrush = SolidColor(color),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color)
@@ -234,18 +283,119 @@ private fun InputSection(
                 Text(
                     text = resolveString { search.inputHint },
                     style = MaterialTheme.typography.titleMedium,
-                    color = color.copy(alpha = 0.7f)
+                    color = color.copy(alpha = 0.7f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
-        IconButton(
-            onClick = { enteredText = TextFieldValue() }
+        AnimatedVisibility(
+            visible = enteredText.text.isNotEmpty(),
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
-            Icon(Icons.Default.Close, null)
+            IconButton(
+                onClick = { enteredText = TextFieldValue() }
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = resolveString { search.clearInputContentDescription }
+                )
+            }
         }
 
     }
 
+}
+
+@Composable
+private fun SearchHistoryOrPrompt(
+    history: List<String>,
+    onHistoryItemClick: (String) -> Unit,
+    onRemoveHistoryItem: (String) -> Unit,
+    onClearHistory: () -> Unit
+) {
+    if (history.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(32.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(48.dp)
+                )
+                Text(
+                    text = resolveString { search.emptyInputMessage },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    } else {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = resolveString { search.recentSearchesTitle },
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(onClick = onClearHistory) {
+                        Text(text = resolveString { search.clearHistory })
+                    }
+                }
+            }
+            items(history, key = { it }) { item ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onHistoryItemClick(item) }
+                        .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.History,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = item,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    IconButton(onClick = { onRemoveHistoryItem(item) }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = resolveString { search.removeHistoryItemContentDescription },
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -260,12 +410,56 @@ private fun ListContent(
 
     val listState = rememberLazyListState()
 
+    LaunchedEffect(screenState.query) {
+        listState.scrollToItem(0)
+    }
+
+    val currentWordsState = screenState.words.value
+    val isEmptyResult = !screenState.isLoading &&
+        screenState.query.isNotEmpty() &&
+        screenState.exactCharacter == null &&
+        screenState.characters.isEmpty() &&
+        currentWordsState.totalCount == 0
+
+    if (isEmptyResult) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(32.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.SearchOff,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(48.dp)
+                )
+                Text(
+                    text = resolveString { search.noResultsTitle },
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = resolveString { search.noResultsSubtitle(screenState.query) },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+        return
+    }
+
     val canLoadMoreWords = remember(screenState) {
         derivedStateOf { screenState.words.value.canLoadMore }
     }
 
     if (canLoadMoreWords.value) {
-        LaunchedEffect(Unit) {
+        LaunchedEffect(screenState.query) {
             snapshotFlow { listState.layoutInfo }
                 .map { it.isNearListEnd(SearchScreenContract.LoadMoreWordsFromEndThreshold) }
                 .filter { it }
@@ -296,51 +490,68 @@ private fun ListContent(
                 .nestedScroll(searchContainerState.nestedScrollConnection)
         ) {
 
-            item {
-                SearchHeader(
-                    text = resolveString { search.charactersTitle(screenState.characters.size) }
-                )
+            screenState.exactCharacter?.let { exact ->
+                item(key = "exact_${exact.character}") {
+                    ExactCharacterCard(
+                        match = exact,
+                        highlightTerms = screenState.highlightTerms,
+                        onClick = { onCharacterClick(exact.character) }
+                    )
+                }
             }
 
-            if (screenState.characters.isNotEmpty()) item {
-
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    item { Spacer(modifier = Modifier.width(20.dp)) }
-                    items(screenState.characters) {
-                        HighlightedLetter(
-                            letter = it,
-                            onClick = onCharacterClick,
-                            aspectRatioConstraintOrientation = Orientation.Vertical
-                        )
-                    }
-                    item { Spacer(modifier = Modifier.width(20.dp)) }
+            if (screenState.characters.isNotEmpty()) {
+                item(key = "characters_header") {
+                    SearchHeader(
+                        text = resolveString { search.charactersTitle(screenState.characters.size) }
+                    )
                 }
 
+                item(key = "characters_row") {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        item { Spacer(modifier = Modifier.width(12.dp)) }
+                        items(screenState.characters) {
+                            HighlightedLetter(
+                                letter = it,
+                                onClick = onCharacterClick,
+                                aspectRatioConstraintOrientation = Orientation.Vertical
+                            )
+                        }
+                        item { Spacer(modifier = Modifier.width(12.dp)) }
+                    }
+                }
             }
 
-            val currentWordsState = screenState.words.value
+            if (currentWordsState.totalCount > 0) {
+                stickyHeader(key = "words_header") {
+                    SearchHeader(
+                        text = resolveString { search.wordsTitle(currentWordsState.totalCount) }
+                    )
+                }
 
-            stickyHeader {
-                SearchHeader(
-                    text = resolveString { search.wordsTitle(currentWordsState.totalCount) }
-                )
-            }
+                item { Spacer(Modifier.height(8.dp)) }
 
-            item { Spacer(Modifier.height(8.dp)) }
-
-            itemsIndexed(currentWordsState.items) { index, word ->
-                JapaneseWordUI(
-                    index = index,
-                    word = word,
-                    onClick = { onWordClick(word) },
-                    onFuriganaClick = onCharacterClick,
-                    addWordToVocabDeckClick = { wordToAddToVocabDeck = word }
-                )
+                itemsIndexed(currentWordsState.items) { index, word ->
+                    JapaneseWordUI(
+                        index = index,
+                        word = word,
+                        onClick = { onWordClick(word) },
+                        addWordToVocabDeckClick = { wordToAddToVocabDeck = word },
+                        headline = {
+                            FuriganaWordHeadline(
+                                reading = word.reading,
+                                glossary = word.combinedGlossary(),
+                                onFuriganaClick = onCharacterClick,
+                                highlightTerms = screenState.highlightTerms
+                            )
+                        }
+                    )
+                }
             }
 
             item { Spacer(modifier = Modifier.height(contentBottomPadding.value + 16.dp)) }
@@ -368,6 +579,113 @@ private fun ListContent(
 
     }
 
+}
+
+@Composable
+private fun ExactCharacterCard(
+    match: ExactCharacterMatch,
+    highlightTerms: List<String>,
+    onClick: () -> Unit
+) {
+    val highlightStyle = SpanStyle(
+        background = MaterialTheme.colorScheme.primaryContainer,
+        color = MaterialTheme.colorScheme.onPrimaryContainer,
+        fontWeight = FontWeight.SemiBold
+    )
+
+    Surface(
+        onClick = onClick,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(72.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(MaterialTheme.colorScheme.surface),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = match.character,
+                    fontSize = 44.sp,
+                    style = MaterialTheme.typography.headlineLarge.copyCentered(),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = resolveString { search.exactMatchTitle },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                if (match.isKana) {
+                    val kanaLabel = if (match.isHiragana) {
+                        resolveString { hiragana }
+                    } else {
+                        resolveString { katakana }
+                    }
+                    Text(
+                        text = kanaLabel,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    match.romaji?.let { romaji ->
+                        Text(
+                            text = buildHighlightedAnnotatedString(romaji, highlightTerms, highlightStyle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                } else {
+                    if (match.meanings.isNotEmpty()) {
+                        val meaningsText = match.meanings.take(4).joinToString(", ")
+                        Text(
+                            text = buildHighlightedAnnotatedString(meaningsText, highlightTerms, highlightStyle),
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (match.onReadings.isNotEmpty()) {
+                        val onLabel = resolveString { onyomi }
+                        val onText = "$onLabel: ${match.onReadings.take(4).joinToString("、")}"
+                        Text(
+                            text = buildHighlightedAnnotatedString(onText, highlightTerms, highlightStyle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (match.kunReadings.isNotEmpty()) {
+                        val kunLabel = resolveString { kunyomi }
+                        val kunText = "$kunLabel: ${match.kunReadings.take(4).joinToString("、")}"
+                        Text(
+                            text = buildHighlightedAnnotatedString(kunText, highlightTerms, highlightStyle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

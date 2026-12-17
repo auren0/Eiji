@@ -42,6 +42,39 @@ interface AppDataRepository {
         limit: Int = Int.MAX_VALUE
     ): List<JapaneseWord>
 
+    suspend fun searchKanjiByReading(
+        hiragana: String,
+        katakana: String,
+        limit: Int = 30
+    ): List<String>
+
+    suspend fun searchKanjiByMeaning(
+        query: String,
+        limit: Int = 30
+    ): List<String>
+
+    suspend fun searchWordsCount(
+        query: String,
+        hiragana: String,
+        katakana: String,
+        english: String,
+        searchJapanese: Boolean,
+        searchEnglish: Boolean,
+        allowEnglishSubstring: Boolean
+    ): Int
+
+    suspend fun searchWords(
+        query: String,
+        hiragana: String,
+        katakana: String,
+        english: String,
+        searchJapanese: Boolean,
+        searchEnglish: Boolean,
+        allowEnglishSubstring: Boolean,
+        offset: Int = 0,
+        limit: Int = Int.MAX_VALUE
+    ): List<JapaneseWord>
+
     suspend fun getWordExamples(letter: String): List<JapaneseWord>
 
     suspend fun getWord(id: Long, kanjiReading: String?, kanaReading: String): JapaneseWord?
