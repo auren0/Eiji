@@ -52,7 +52,7 @@ import ua.syt0r.kanji.presentation.common.AppCheckBox
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
 import ua.syt0r.kanji.presentation.common.AppDropdownMenuItem
 import ua.syt0r.kanji.presentation.common.AppListItem
-import ua.syt0r.kanji.presentation.common.AppTextField
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.pressScale
@@ -127,10 +127,7 @@ private fun ScreenUI(
         ScreenContent(it, screenState) { screenState ->
 
             val labelStyle = MaterialTheme.typography.labelMedium
-            val textFieldModifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(Dimens.RadiusMedium))
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            val textFieldModifier = Modifier.fillMaxWidth()
 
             EijiCard(
                 modifier = Modifier
@@ -148,10 +145,12 @@ private fun ScreenUI(
                         checked = screenState.kanjiEnabled
                     )
 
-                    AppTextField(
+                    EijiTextField(
                         value = screenState.kanji.value,
                         onValueChange = { screenState.kanji.value = it },
                         readOnly = screenState.kanjiEnabled.value.not(),
+                        singleLine = false,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         trailingContent = {
                             ReadingSuggestionButton(
                                 fieldValue = screenState.kanji,
@@ -169,9 +168,11 @@ private fun ScreenUI(
                         modifier = Modifier.padding(top = Dimens.SpacingSmall)
                     )
 
-                    AppTextField(
+                    EijiTextField(
                         value = screenState.kana.value,
                         onValueChange = { screenState.kana.value = it },
+                        singleLine = false,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         trailingContent = {
                             ReadingSuggestionButton(
                                 fieldValue = screenState.kana,
@@ -191,10 +192,12 @@ private fun ScreenUI(
 
                     val meaning = screenState.meaningData.selectedMeaning
                     val readOnly = screenState.meaningData.useDictionaryMeaning.value
-                    AppTextField(
+                    EijiTextField(
                         value = meaning.value,
                         onValueChange = { meaning.value = it },
                         readOnly = readOnly,
+                        singleLine = false,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         trailingContent = {
                             MeaningSuggestionButton(
                                 fieldValue = meaning,

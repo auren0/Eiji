@@ -108,6 +108,7 @@ import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.trackList
 import ua.syt0r.kanji.presentation.common.trackOverlay
 import ua.syt0r.kanji.presentation.common.ui.EijiCard
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.ui.buildHighlightedAnnotatedString
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
@@ -280,44 +281,29 @@ private fun InputSection(
     var enteredText by inputState
     val interactionSource = remember { MutableInteractionSource() }
     val radicalInteractionSource = remember { MutableInteractionSource() }
-    val isInputFocused = remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
     val reducedMotion = LocalReducedMotion.current
 
-    val isHintVisible = remember {
-        derivedStateOf { enteredText.text.isEmpty() }
-    }
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val borderColor by animateColorAsState(
-        targetValue = if (isInputFocused.value) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
-        },
-        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
-        label = "searchInputBorder"
-    )
-
-    Surface(
+    EijiTextField(
+        value = enteredText,
+        onValueChange = { enteredText = it },
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 12.dp, horizontal = Dimens.ContentPadding),
+        placeholder = resolveString { search.inputHint },
         shape = RoundedCornerShape(Dimens.RadiusCard),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(Dimens.DividerThickness, borderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
+        interactionSource = interactionSource,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(
+            onSearch = {
+                onSubmitQuery(enteredText.text)
+                keyboardController?.hide()
+            }
+        ),
+        leadingContent = {
             Box(
                 modifier = Modifier
-                    .padding(start = 2.dp)
-                    .size(38.dp)
+                    .size(40.dp)
                     .pressScale(radicalInteractionSource, pressedScale = 0.94f)
                     .clip(RoundedCornerShape(Dimens.RadiusMedium))
                     .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
@@ -334,45 +320,8 @@ private fun InputSection(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp)
-            ) {
-                BasicTextField(
-                    value = enteredText,
-                    onValueChange = { enteredText = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { isInputFocused.value = it.isFocused },
-                    maxLines = 1,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(
-                        onSearch = {
-                            onSubmitQuery(enteredText.text)
-                            keyboardController?.hide()
-                        }
-                    ),
-                    interactionSource = interactionSource,
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor)
-                )
-
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = isHintVisible.value,
-                    enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
-                    exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
-                ) {
-                    Text(
-                        text = resolveString { search.inputHint },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = hintColor.copy(alpha = 0.75f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
+        },
+        trailingContent = {
             androidx.compose.animation.AnimatedVisibility(
                 visible = enteredText.text.isNotEmpty(),
                 enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
@@ -388,7 +337,7 @@ private fun InputSection(
                 }
             }
         }
-    }
+    )
 
 }
 

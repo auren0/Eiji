@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Dismiss
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -57,34 +58,20 @@ fun SaveDeckDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(text = strings.saveTitle) },
         content = {
-            TextField(
+            EijiTextField(
                 value = title.value,
                 onValueChange = { title.value = it },
                 singleLine = true,
-                modifier = Modifier.clip(MaterialTheme.shapes.small)
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth(),
                 isError = title.value.isEmpty(),
-                trailingIcon = {
+                label = strings.saveInputHint,
+                trailingContent = {
                     IconButton(
                         onClick = { title.value = "" }
                     ) {
                         Icon(Icons.Regular.Dismiss, null)
                     }
-                },
-                label = { Text(strings.saveInputHint) },
-                colors = TextFieldDefaults.colors(
-                    cursorColor = MaterialTheme.colorScheme.onSurface,
-                    errorCursorColor = MaterialTheme.colorScheme.onSurface,
-                    focusedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurface,
-                    disabledLabelColor = MaterialTheme.colorScheme.onSurface,
-                    errorLabelColor = MaterialTheme.colorScheme.onSurface,
-                    focusedIndicatorColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedIndicatorColor = MaterialTheme.colorScheme.surfaceVariant,
-                    disabledIndicatorColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+                }
             )
         },
         buttons = {

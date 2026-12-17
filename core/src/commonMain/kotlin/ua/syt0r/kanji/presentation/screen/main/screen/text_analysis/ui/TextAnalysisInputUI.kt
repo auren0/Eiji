@@ -31,7 +31,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
-import ua.syt0r.kanji.presentation.common.AppTextField
+import androidx.compose.ui.graphics.Color
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.clickable
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.theme.Dimens
@@ -124,20 +125,18 @@ fun TextAnalysisInputUI(
             }
         }
 
-        AppTextField(
+        EijiTextField(
             value = input,
             readOnly = !canEdit,
             onValueChange = {
                 inputState as TextAnalysisInputState.Typing
                 inputState.input.value = it
             },
+            singleLine = false,
             maxLines = 4,
-            placeholderText = stringResource(Res.string.text_analysis_input_placeholder),
-            decorationPaddings = PaddingValues(
-                top = Dimens.ContentPadding,
-                start = Dimens.ContentPadding,
-                end = Dimens.ContentPadding
-            ),
+            placeholder = stringResource(Res.string.text_analysis_input_placeholder),
+            containerColor = Color.Transparent,
+            showBorder = false,
             modifier = Modifier.fillMaxWidth()
         )
 

@@ -75,7 +75,7 @@ import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.ui.EijiCard
-import ua.syt0r.kanji.presentation.common.ui.FilledTextField
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 
@@ -135,16 +135,11 @@ fun DeckDashboardListState.addMergeItems(
                     fontWeight = FontWeight.SemiBold
                 )
 
-                FilledTextField(
+                EijiTextField(
                     value = title,
                     onValueChange = { title = it },
                     modifier = Modifier.fillMaxWidth(),
-                    hintContent = {
-                        Text(
-                            text = strings.mergeTitleHint,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    },
+                    placeholder = strings.mergeTitleHint
                 )
 
                 Row(

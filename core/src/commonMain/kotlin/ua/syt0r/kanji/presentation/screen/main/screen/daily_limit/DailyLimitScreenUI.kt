@@ -73,6 +73,7 @@ import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.theme.snapToBiggerSizeTransform
 import ua.syt0r.kanji.presentation.common.ui.EijiCard
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.SectionHeader
 import ua.syt0r.kanji.presentation.screen.main.screen.daily_limit.DailyLimitScreenContract.ScreenState
@@ -480,33 +481,15 @@ private fun LimitInputRow(
             modifier = Modifier.weight(1f)
         )
 
-        val borderColor = when (validatedValue.value) {
-            null -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
-        }
-
-        Surface(
-            modifier = Modifier.width(108.dp),
-            shape = RoundedCornerShape(Dimens.RadiusMedium),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = BorderStroke(1.5.dp, borderColor)
-        ) {
-            BasicTextField(
-                value = input.value,
-                onValueChange = { input.value = it },
-                maxLines = 1,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                textStyle = LocalTextStyle.current.copy(
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface,
-                ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-            )
-        }
+        EijiTextField(
+            value = input.value,
+            onValueChange = { input.value = it },
+            isError = validatedValue.value == null,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            textAlign = TextAlign.Center,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.width(108.dp)
+        )
 
     }
 }

@@ -58,6 +58,7 @@ import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.theme.presetColorOrNull
 import ua.syt0r.kanji.presentation.common.theme.toHexRgb
 import ua.syt0r.kanji.presentation.common.theme.toHsl
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.ui.SettingsRow
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.SettingsScreenContract
@@ -367,7 +368,7 @@ private fun AccentColorPickerDialog(
                         }
                     }
 
-                    OutlinedTextField(
+                    EijiTextField(
                         value = hexInput,
                         onValueChange = { value ->
                             val filtered = value.take(7)
@@ -380,7 +381,7 @@ private fun AccentColorPickerDialog(
                                 selectedAccent = PreferencesAccentColor.Custom
                             }
                         },
-                        label = { Text(resolveString { settings.accentColorHexLabel }) },
+                        label = resolveString { settings.accentColorHexLabel },
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )

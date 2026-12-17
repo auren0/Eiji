@@ -111,7 +111,7 @@ import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
 import ua.syt0r.kanji.presentation.common.ui.EijiCard
-import ua.syt0r.kanji.presentation.common.ui.FilledTextField
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import kotlin.math.roundToInt
 import kotlin.time.Duration
 
@@ -346,16 +346,16 @@ fun PracticeConfigurationItemsSelector(
 
     Row(
         modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
 
         Text(
             text = resolveString { commonPractice.configurationSelectedItemsLabel },
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.alignByBaseline()
+            style = MaterialTheme.typography.titleMedium
         )
 
-        FilledTextField(
+        EijiTextField(
             value = state.selectedCountTextState.value,
             onValueChange = { textValue ->
                 state.selectedCountTextState.value = textValue
@@ -364,7 +364,7 @@ fun PracticeConfigurationItemsSelector(
                     ?.also { state.selectedCountFloatState.value = it }
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.widthIn(min = 80.dp).alignByBaseline()
+            modifier = Modifier.widthIn(min = 80.dp, max = 120.dp)
         )
 
     }

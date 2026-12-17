@@ -42,7 +42,7 @@ import ua.syt0r.kanji.core.user_data.database.VocabPracticeRepository
 import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
-import ua.syt0r.kanji.presentation.common.ui.FilledTextField
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.save_word_dialog_button_add
 import ua.syt0r.kanji.save_word_dialog_button_cancel
 import ua.syt0r.kanji.save_word_dialog_completed_state_message
@@ -174,16 +174,11 @@ private fun DialogContent(
         is AddingState.CreateNewDeck -> {
             AppListItem(
                 headlineContent = {
-                    FilledTextField(
+                    EijiTextField(
                         value = state.title.value,
                         onValueChange = { state.title.value = it },
                         modifier = Modifier.fillMaxWidth(),
-                        hintContent = {
-                            Text(
-                                text = stringResource(Res.string.save_word_dialog_create_deck_title_hint),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                            )
-                        }
+                        placeholder = stringResource(Res.string.save_word_dialog_create_deck_title_hint)
                     )
                 }
             )

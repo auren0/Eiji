@@ -52,6 +52,7 @@ import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.theme.neutralColors
 import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.ui.EijiCard
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 
 private const val MaxFeedbackMessageLength = 400
 
@@ -167,32 +168,26 @@ fun FeedbackScreenUI(
                         modifier = Modifier.fillMaxSize().padding(Dimens.CardPadding),
                         verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
                     ) {
-                        TextField(
+                        EijiTextField(
                             value = topicString,
                             onValueChange = { },
                             enabled = false,
-                            maxLines = 1,
-                            label = { Text(strings.topicTitle) },
-                            shape = RoundedCornerShape(Dimens.RadiusMedium),
-                            colors = TextFieldDefaults.neutralColors(),
+                            singleLine = true,
+                            label = strings.topicTitle,
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        TextField(
+                        EijiTextField(
                             value = message.value,
                             onValueChange = { message.value = it },
+                            singleLine = false,
                             isError = isMessageError.value,
-                            label = { Text(text = strings.messageLabel) },
-                            supportingText = {
-                                Text(
-                                    text = strings.messageSupportingText(
-                                        message.value.length,
-                                        MaxFeedbackMessageLength
-                                    )
-                                )
-                            },
-                            shape = RoundedCornerShape(Dimens.RadiusMedium),
-                            colors = TextFieldDefaults.neutralColors(),
+                            label = strings.messageLabel,
+                            supportingText = strings.messageSupportingText(
+                                message.value.length,
+                                MaxFeedbackMessageLength
+                            ),
+                            expandHeight = true,
                             modifier = Modifier.weight(1f).fillMaxWidth()
                         )
                     }

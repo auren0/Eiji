@@ -28,6 +28,7 @@ import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Dismiss
 import io.github.composefluent.icons.regular.DeveloperBoard
 import io.github.composefluent.icons.regular.Search
+import ua.syt0r.kanji.presentation.common.ui.EijiTextField
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -193,78 +194,31 @@ private fun CharacterInputField(
         softwareKeyboardController?.hide()
     }
 
-    var isInputFocused by remember { mutableStateOf(false) }
-    val reducedMotion = LocalReducedMotion.current
-    val borderColor by animateColorAsState(
-        targetValue = if (isInputFocused) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
-        },
-        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
-        label = "deckEditInputBorder"
-    )
-
-    val textColor = MaterialTheme.colorScheme.onSurface
-    Surface(
+    EijiTextField(
+        value = enteredText,
+        onValueChange = { enteredText = it },
         modifier = Modifier.fillMaxWidth(),
+        placeholder = resolveString { deckEdit.searchHint },
         shape = RoundedCornerShape(Dimens.RadiusCard),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(Dimens.DividerThickness, borderColor)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-
+        interactionSource = interactionSource,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions { handleSubmit() },
+        leadingContent = {
             IconButton(
                 onClick = { enteredText = "" }
             ) {
                 Icon(Icons.Regular.Dismiss, null)
             }
-
-            Box(modifier = Modifier.weight(1f)) {
-
-                BasicTextField(
-                    value = enteredText,
-                    onValueChange = { enteredText = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .onFocusChanged { isInputFocused = it.isFocused },
-                    maxLines = 1,
-                    singleLine = true,
-                    interactionSource = interactionSource,
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions { handleSubmit() }
-                )
-
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = !isInputFocused && enteredText.isEmpty(),
-                    enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
-                    exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
-                ) {
-                    Text(
-                        text = resolveString { deckEdit.searchHint },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                    )
-                }
-
-            }
-
+        },
+        trailingContent = {
             IconButton(
                 onClick = handleSubmit,
                 enabled = isEnabled
             ) {
                 Icon(Icons.Regular.Search, null, tint = MaterialTheme.colorScheme.primary)
             }
-
         }
-    }
+    )
 
 }
 
