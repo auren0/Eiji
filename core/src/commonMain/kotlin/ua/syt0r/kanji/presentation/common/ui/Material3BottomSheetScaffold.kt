@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -55,7 +56,7 @@ fun Material3BottomSheetScaffold(
                 sheetContent()
             }
         },
-        modifier = modifier
+        modifier = modifier.clipToBounds()
     ) {
 
         Surface {

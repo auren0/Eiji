@@ -68,6 +68,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
@@ -102,7 +103,10 @@ import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.pressScale
-import ua.syt0r.kanji.presentation.common.trackItemPosition
+import ua.syt0r.kanji.presentation.common.ExtraSpacer
+import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
+import ua.syt0r.kanji.presentation.common.trackList
+import ua.syt0r.kanji.presentation.common.trackOverlay
 import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.buildHighlightedAnnotatedString
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
@@ -161,6 +165,7 @@ fun SearchScreenUI(
 
     ModalBottomSheetLayout(
         sheetState = sheetState,
+        modifier = Modifier.fillMaxSize().clipToBounds(),
         sheetShape = RoundedCornerShape(
             topStart = Dimens.RadiusDialog,
             topEnd = Dimens.RadiusDialog
@@ -600,12 +605,13 @@ private fun ListContent(
 
     Box {
 
-        val contentBottomPadding = remember { mutableStateOf(0.dp) }
+        val extraListSpacerState = rememberExtraListSpacerState()
 
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
+                .trackList(extraListSpacerState)
                 .nestedScroll(searchContainerState.nestedScrollConnection)
         ) {
 
@@ -673,7 +679,7 @@ private fun ListContent(
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(contentBottomPadding.value + 16.dp)) }
+            extraListSpacerState.ExtraSpacer(this)
 
         }
 
@@ -688,7 +694,7 @@ private fun ListContent(
             ),
             modifier = Modifier.align(Alignment.BottomEnd)
                 .padding(bottom = 16.dp, end = 16.dp)
-                .trackItemPosition { contentBottomPadding.value = it.heightFromScreenBottom }
+                .trackOverlay(extraListSpacerState)
         ) {
             val coroutineScope = rememberCoroutineScope()
             val fabInteractionSource = remember { MutableInteractionSource() }
