@@ -1,10 +1,10 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -30,6 +31,7 @@ import io.github.composefluent.icons.regular.Search
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +56,9 @@ import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditItemActionIndicator
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenContract.ScreenState
@@ -96,9 +101,13 @@ fun LetterDeckEditingUI(
                     )
                 )
 
+                val reducedMotion = LocalReducedMotion.current
                 AnimatedContent(
                     targetState = deckEditingMode.value,
-                    transitionSpec = { fadeIn() togetherWith fadeOut() },
+                    transitionSpec = {
+                        Motion.fadeTransition(ms = Motion.FastDurationMs, reducedMotion = reducedMotion)
+                    },
+                    label = "LetterDeckEditMode",
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     when (it) {
@@ -182,63 +191,77 @@ private fun CharacterInputField(
         softwareKeyboardController?.hide()
     }
 
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = MaterialTheme.shapes.small
-            ),
-        verticalAlignment = Alignment.CenterVertically
+    var isInputFocused by remember { mutableStateOf(false) }
+    val reducedMotion = LocalReducedMotion.current
+    val borderColor by animateColorAsState(
+        targetValue = if (isInputFocused) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+        },
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "deckEditInputBorder"
+    )
+
+    val textColor = MaterialTheme.colorScheme.onSurface
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(Dimens.RadiusCard),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(Dimens.DividerThickness, borderColor)
     ) {
-
-        IconButton(
-            onClick = { enteredText = "" }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Regular.Dismiss, null)
-        }
 
-        Box(modifier = Modifier.weight(1f)) {
-
-            var isInputFocused by remember { mutableStateOf(false) }
-
-            BasicTextField(
-                value = enteredText,
-                onValueChange = { enteredText = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { isInputFocused = it.isFocused },
-                maxLines = 1,
-                singleLine = true,
-                interactionSource = interactionSource,
-                cursorBrush = SolidColor(color),
-                textStyle = MaterialTheme.typography.bodyMedium.copy(color),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions { handleSubmit() }
-            )
-
-            androidx.compose.animation.AnimatedVisibility(
-                visible = !isInputFocused && enteredText.isEmpty(),
-                enter = fadeIn(),
-                exit = fadeOut()
+            IconButton(
+                onClick = { enteredText = "" }
             ) {
-                Text(
-                    text = resolveString { deckEdit.searchHint },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                Icon(Icons.Regular.Dismiss, null)
+            }
+
+            Box(modifier = Modifier.weight(1f)) {
+
+                BasicTextField(
+                    value = enteredText,
+                    onValueChange = { enteredText = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { isInputFocused = it.isFocused },
+                    maxLines = 1,
+                    singleLine = true,
+                    interactionSource = interactionSource,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions { handleSubmit() }
                 )
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = !isInputFocused && enteredText.isEmpty(),
+                    enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
+                    exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
+                ) {
+                    Text(
+                        text = resolveString { deckEdit.searchHint },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                    )
+                }
+
+            }
+
+            IconButton(
+                onClick = handleSubmit,
+                enabled = isEnabled
+            ) {
+                Icon(Icons.Regular.Search, null, tint = MaterialTheme.colorScheme.primary)
             }
 
         }
-
-        IconButton(
-            onClick = handleSubmit,
-            enabled = isEnabled
-        ) {
-            Icon(Icons.Regular.Search, null)
-        }
-
     }
 
 }

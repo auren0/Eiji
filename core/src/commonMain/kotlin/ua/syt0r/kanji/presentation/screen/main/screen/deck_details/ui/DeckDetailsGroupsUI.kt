@@ -1,15 +1,19 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.deck_details.ui
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -20,10 +24,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.presentation.common.CollapsibleContainer
@@ -35,6 +40,9 @@ import io.github.composefluent.icons.filled.RadioButton
 import io.github.composefluent.icons.regular.Circle
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.DeckDetailsConfigurationRow
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsConfiguration
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsListItem
@@ -63,13 +71,23 @@ fun DeckDetailsGroupsUI(
                 onConfigurationUpdate = onConfigurationUpdate
             )
 
-            Text(
-                text = resolveString { deckDetails.emptyListMessage },
-                modifier = Modifier.padding(horizontal = 20.dp)
+            Box(
+                modifier = Modifier
+                    .padding(Dimens.ContentPadding)
                     .weight(1f)
-                    .fillMaxWidth()
-                    .wrapContentSize()
-            )
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                EijiCard(modifier = Modifier.widthIn(max = Dimens.ScreenWidth)) {
+                    Text(
+                        text = resolveString { deckDetails.emptyListMessage },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(Dimens.ContentPadding)
+                    )
+                }
+            }
         }
         return
     }
@@ -91,11 +109,12 @@ fun DeckDetailsGroupsUI(
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(160.dp),
+            contentPadding = PaddingValues(top = Dimens.SpacingMid, bottom = Dimens.SpacingMid),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = Dimens.ContentPadding)
                 .wrapContentSize(Alignment.TopCenter)
                 .nestedScroll(collapsibleConfigurationContainerState.nestedScrollConnection)
         ) {
@@ -119,7 +138,7 @@ fun DeckDetailsGroupsUI(
                             selectGroup(group)
                         }
                     },
-                    modifier = Modifier
+                    modifier = Modifier.animateItem()
                 )
 
             }
@@ -140,44 +159,65 @@ private fun WordItem(
     modifier: Modifier = Modifier,
 ) {
 
-    Row(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isSelected = state == GroupItemState.Selected
 
-        Box(
-            modifier = Modifier
-                .padding(end = 8.dp)
-                .background(group.reviewState.toColor(), CircleShape)
-                .size(8.dp)
-        )
-
-        Text(
-            text = resolveString {
-                deckDetails.listGroupTitle(
-                    group.index,
-                    group.items.joinToString("") { it.character }
-                )
-            },
-            style = MaterialTheme.typography.bodyLarge.copyCentered(),
-            maxLines = 1,
-            modifier = Modifier.weight(1f),
-            overflow = TextOverflow.Ellipsis,
-        )
-
-        if (state != GroupItemState.Default) {
-            Icon(
-                imageVector = if (state == GroupItemState.Selected) Icons.Filled.RadioButton
-                else Icons.Regular.Circle,
-                contentDescription = null,
-                modifier = Modifier.padding(start = 4.dp)
-            )
+    EijiCard(
+        modifier = modifier.pressScale(interactionSource, pressedScale = 0.97f),
+        containerColor = if (isSelected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
+        borderColor = if (isSelected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
         }
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = onClick
+                )
+                .padding(horizontal = 14.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
+            Box(
+                modifier = Modifier
+                    .padding(end = 10.dp)
+                    .background(group.reviewState.toColor(), CircleShape)
+                    .size(9.dp)
+            )
+
+            Text(
+                text = resolveString {
+                    deckDetails.listGroupTitle(
+                        group.index,
+                        group.items.joinToString("") { it.character }
+                    )
+                },
+                style = MaterialTheme.typography.bodyLarge.copyCentered(),
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            if (state != GroupItemState.Default) {
+                Icon(
+                    imageVector = if (isSelected) Icons.Filled.RadioButton
+                    else Icons.Regular.Circle,
+                    contentDescription = null,
+                    tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 6.dp)
+                )
+            }
+
+        }
     }
 
 }

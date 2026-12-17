@@ -1,7 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.deck_details
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,6 +10,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,8 +60,10 @@ import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.DeckDetailsScreenContract.ScreenState
@@ -194,11 +196,12 @@ private fun ScreenContent(
 ) {
 
     val extraListSpacerState = rememberExtraListSpacerState()
+    val reducedMotion = LocalReducedMotion.current
 
     val transition = updateTransition(targetState = state.value, label = "State Transition")
     transition.AnimatedContent(
         contentKey = { it::class },
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
         modifier = modifier.onGloballyPositioned { extraListSpacerState.updateList(it) }
     ) { screenState ->
 
@@ -228,7 +231,14 @@ private fun ScreenContent(
     }
 
     transition.AnimatedContent(
-        transitionSpec = { scaleIn() togetherWith scaleOut() },
+        transitionSpec = {
+            if (reducedMotion) {
+                Motion.fadeTransition(reducedMotion = true)
+            } else {
+                scaleIn(Motion.tweenSpec(Motion.FastDurationMs, Motion.EmphasizedDecelerate, false)) togetherWith
+                    scaleOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false))
+            }
+        },
         modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.BottomEnd),
         contentAlignment = Alignment.BottomEnd
     ) { screenState ->
@@ -266,13 +276,15 @@ private fun ScreenLoadedState(
     onCardClick: (DeckDetailsListItem.Vocab) -> Unit
 ) {
 
+    val reducedMotion = LocalReducedMotion.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
 
         AnimatedContent(
             targetState = screenState.visibleDataState.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
+            label = "DeckDetailsVisibleData",
             modifier = Modifier.fillMaxSize()
         ) { visibleData ->
 
@@ -342,6 +354,9 @@ private fun FAB(
     startSelectionMode: () -> Unit,
 ) {
 
+    val reducedMotion = LocalReducedMotion.current
+    val fabInteractionSource = remember { MutableInteractionSource() }
+
     FloatingActionButton(
         onClick = {
             if (screenState.isSelectionModeEnabled.value) {
@@ -350,7 +365,11 @@ private fun FAB(
                 startSelectionMode()
             }
         },
-        modifier = Modifier.padding(16.dp)
+        interactionSource = fabInteractionSource,
+        shape = RoundedCornerShape(Dimens.RadiusCard),
+        modifier = Modifier
+            .padding(16.dp)
+            .pressScale(fabInteractionSource, pressedScale = 0.94f)
             .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer
@@ -359,8 +378,9 @@ private fun FAB(
         AnimatedContent(
             targetState = screenState.isSelectionModeEnabled.value,
             transitionSpec = {
-                fadeIn(tween(150, 150)) togetherWith fadeOut(tween(150))
-            }
+                Motion.fadeTransition(ms = Motion.FastDurationMs, reducedMotion = reducedMotion)
+            },
+            label = "DeckDetailsFabIcon"
         ) {
             if (it) {
                 Icon(

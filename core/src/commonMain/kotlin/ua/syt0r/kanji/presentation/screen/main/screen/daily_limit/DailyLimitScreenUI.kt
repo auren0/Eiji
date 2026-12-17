@@ -1,17 +1,16 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.daily_limit
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -23,10 +22,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -36,13 +37,13 @@ import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.regular.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -58,18 +59,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import ua.syt0r.kanji.presentation.common.getBottomLineShape
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.theme.snapToBiggerSizeTransform
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.common.ui.SectionHeader
 import ua.syt0r.kanji.presentation.screen.main.screen.daily_limit.DailyLimitScreenContract.ScreenState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -95,51 +100,62 @@ fun DailyLimitScreenUI(
             )
         },
         loadingStateContent = { FancyLoading(Modifier.fillMaxSize().wrapContentSize()) },
-        loadedStateContent = { screenState, containerColor ->
+        loadedStateContent = { screenState ->
 
-            ListItem(
-                headlineContent = {
-                    Text(text = strings.enableSwitchTitle)
-                },
-                modifier = Modifier
-                    .clip(MaterialTheme.shapes.medium)
-                    .clickable { screenState.enabled.run { value = !value } },
-                supportingContent = {
-                    Text(text = strings.enableSwitchDescription)
-                },
-                trailingContent = {
+            EijiCard(modifier = Modifier.fillMaxWidth()) {
+                val toggleInteraction = remember { MutableInteractionSource() }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pressScale(toggleInteraction, pressedScale = 0.985f)
+                        .clickable(
+                            interactionSource = toggleInteraction,
+                            indication = LocalIndication.current,
+                            onClick = { screenState.enabled.run { value = !value } }
+                        )
+                        .padding(Dimens.CardPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = strings.enableSwitchTitle,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Text(
+                            text = strings.enableSwitchDescription,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Switch(
                         checked = screenState.enabled.value,
                         onCheckedChange = { screenState.enabled.value = it }
                     )
-                },
-                colors = ListItemDefaults.colors(containerColor = containerColor)
-            )
+                }
+            }
 
             CategoryContainer(
                 title = strings.lettersSectionTitle,
                 combinedLimit = screenState.isLetterLimitCombined,
-                containerColor = containerColor
             ) { selectedCombinedLimit ->
 
                 when {
                     selectedCombinedLimit -> {
-
                         InputColumn(
                             limitItem = screenState.letterCombined
                         )
-
                     }
 
                     else -> {
-
                         screenState.letterSeparate.forEach { (practiceType, limitItem) ->
-
                             InputColumn(
                                 title = resolveString(practiceType.titleResolver),
                                 limitItem = limitItem
                             )
-
                         }
                     }
                 }
@@ -149,7 +165,6 @@ fun DailyLimitScreenUI(
             CategoryContainer(
                 title = strings.vocabSectionTitle,
                 combinedLimit = screenState.isVocabLimitCombined,
-                containerColor = containerColor
             ) { selectedCombinedLimit ->
 
                 when {
@@ -171,8 +186,12 @@ fun DailyLimitScreenUI(
             }
         },
         loadedStateFabContent = {
+            val fabInteractionSource = remember { MutableInteractionSource() }
             ExtendedFloatingActionButton(
                 onClick = saveChanges,
+                interactionSource = fabInteractionSource,
+                shape = RoundedCornerShape(Dimens.RadiusCard),
+                modifier = Modifier.pressScale(fabInteractionSource, pressedScale = 0.95f),
                 text = { Text(text = strings.button) },
                 icon = { Icon(Icons.Regular.Save, null) }
             )
@@ -212,13 +231,14 @@ private fun ScreenLayout(
     state: State<ScreenState>,
     topBarContent: @Composable () -> Unit,
     loadingStateContent: @Composable () -> Unit,
-    loadedStateContent: @Composable ColumnScope.(ScreenState.Loaded, Color) -> Unit,
+    loadedStateContent: @Composable ColumnScope.(ScreenState.Loaded) -> Unit,
     loadedStateFabContent: @Composable (ScreenState.Loaded) -> Unit,
     savingStateContent: @Composable () -> Unit,
     doneStateContent: @Composable () -> Unit,
 ) {
 
     val extraListSpacerState = rememberExtraListSpacerState()
+    val reducedMotion = LocalReducedMotion.current
 
     Scaffold(
         topBar = { topBarContent() },
@@ -226,9 +246,7 @@ private fun ScreenLayout(
             FabContainer(
                 state = state,
                 modifier = Modifier.onGloballyPositioned {
-                    extraListSpacerState.updateOverlay(
-                        it
-                    )
+                    extraListSpacerState.updateOverlay(it)
                 },
                 content = loadedStateFabContent
             )
@@ -237,7 +255,10 @@ private fun ScreenLayout(
 
         AnimatedContent(
             targetState = state.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() },
+            transitionSpec = {
+                Motion.fadeTransition(reducedMotion = reducedMotion) using snapSizeTransform()
+            },
+            label = "DailyLimitState",
             modifier = Modifier.padding(paddingValues)
         ) { screenState ->
 
@@ -245,45 +266,19 @@ private fun ScreenLayout(
                 ScreenState.Loading -> loadingStateContent()
                 is ScreenState.Loaded -> {
 
-                    BoxWithConstraints {
-
-                        val isWide = maxWidth > 500.dp
-
-                        Column(
-                            modifier = Modifier.fillMaxSize()
-                                .onGloballyPositioned { extraListSpacerState.updateList(it) }
-                                .verticalScroll(rememberScrollState())
-                        ) {
-
-                            val containerColor: Color
-                            val columnModifier: Modifier
-
-                            if (isWide) {
-                                containerColor = MaterialTheme.colorScheme.surfaceVariant
-                                columnModifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentWidth()
-                                    .width(400.dp)
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .background(containerColor)
-                                    .padding(20.dp)
-                            } else {
-                                containerColor = MaterialTheme.colorScheme.surface
-                                columnModifier = Modifier.fillMaxWidth()
-                                    .padding(horizontal = 20.dp)
-                            }
-
-                            Column(
-                                modifier = columnModifier,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                loadedStateContent(screenState, containerColor)
-                            }
-
-                            extraListSpacerState.ExtraSpacer()
-
-                        }
-
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .onGloballyPositioned { extraListSpacerState.updateList(it) }
+                            .verticalScroll(rememberScrollState())
+                            .wrapContentWidth()
+                            .widthIn(max = Dimens.CompactContentWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingBig),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSection)
+                    ) {
+                        loadedStateContent(screenState)
+                        extraListSpacerState.ExtraSpacer()
                     }
 
                 }
@@ -329,9 +324,19 @@ private fun FabContainer(
         }
     }
 
+    val reducedMotion = LocalReducedMotion.current
     AnimatedContent(
         targetState = fabState.value,
-        transitionSpec = { scaleIn() togetherWith scaleOut() using snapToBiggerSizeTransform() },
+        transitionSpec = {
+            if (reducedMotion) {
+                Motion.fadeTransition(reducedMotion = true) using snapToBiggerSizeTransform()
+            } else {
+                scaleIn(Motion.tweenSpec(Motion.FastDurationMs, Motion.EmphasizedDecelerate, false)) togetherWith
+                    scaleOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)) using
+                    snapToBiggerSizeTransform()
+            }
+        },
+        label = "DailyLimitFab",
         modifier = modifier
     ) {
         if (it == null || !it.second) return@AnimatedContent
@@ -344,55 +349,69 @@ private fun FabContainer(
 private fun CategoryContainer(
     title: String,
     combinedLimit: MutableState<Boolean>,
-    containerColor: Color,
     content: @Composable (ColumnScope.(isCombinedLimit: Boolean) -> Unit)
 ) {
+    val reducedMotion = LocalReducedMotion.current
 
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SectionHeader(title = title)
 
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 16.dp)
-        )
+        EijiCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                val switchInteraction = remember { MutableInteractionSource() }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pressScale(switchInteraction, pressedScale = 0.985f)
+                        .clickable(
+                            interactionSource = switchInteraction,
+                            indication = LocalIndication.current,
+                            onClick = { combinedLimit.run { value = !value } }
+                        )
+                        .padding(Dimens.CardPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = resolveString { dailyLimit.combinedLimitSwitchTitle },
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Text(
+                            text = resolveString { dailyLimit.combinedLimitSwitchDescription },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(
+                        checked = combinedLimit.value,
+                        onCheckedChange = { combinedLimit.value = it }
+                    )
+                }
 
-        ListItem(
-            headlineContent = {
-                Text(text = resolveString { dailyLimit.combinedLimitSwitchTitle })
-            },
-            modifier = Modifier
-                .clip(MaterialTheme.shapes.medium)
-                .clickable { combinedLimit.run { value = !value } },
-            supportingContent = {
-                Text(text = resolveString { dailyLimit.combinedLimitSwitchDescription })
-            },
-            trailingContent = {
-                Switch(
-                    checked = combinedLimit.value,
-                    onCheckedChange = { combinedLimit.value = it }
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = Dimens.CardPadding),
+                    thickness = Dimens.DividerThickness,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                 )
-            },
-            colors = ListItemDefaults.colors(containerColor = containerColor)
-        )
 
-        AnimatedContent(
-            targetState = combinedLimit.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() }
-        ) {
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 20.dp)
-            ) {
-                content(it)
+                AnimatedContent(
+                    targetState = combinedLimit.value,
+                    transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
+                    label = "DailyLimitCombined"
+                ) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge),
+                        modifier = Modifier.padding(Dimens.CardPadding)
+                    ) {
+                        content(it)
+                    }
+                }
             }
-
         }
-
     }
 }
 
@@ -403,14 +422,15 @@ private fun InputColumn(
 ) {
 
     Column(
-        modifier = Modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
     ) {
 
         title?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
             )
         }
 
@@ -440,44 +460,53 @@ private fun LimitInputRow(
     validatedValue: State<Int?>
 ) {
     Row(
-        modifier = Modifier.height(IntrinsicSize.Max),
-        verticalAlignment = Alignment.CenterVertically
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
     ) {
 
         Box(
-            modifier = Modifier.fillMaxHeight(0.8f).width(4.dp)
-                .clip(MaterialTheme.shapes.medium)
+            modifier = Modifier
+                .fillMaxHeight(0.75f)
+                .width(4.dp)
+                .clip(RoundedCornerShape(4.dp))
                 .background(indicatorColor)
         )
 
         Text(
             text = label,
-            modifier = Modifier
-                .weight(1f)
-                .alignByBaseline()
-                .padding(start = 12.dp, end = 20.dp)
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
         )
 
         val borderColor = when (validatedValue.value) {
             null -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.outline
+            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)
         }
 
-        BasicTextField(
-            value = input.value,
-            onValueChange = { input.value = it },
-            maxLines = 1,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            textStyle = LocalTextStyle.current.copy(
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.onSurfaceVariant),
-            modifier = Modifier.weight(1f)
-                .border(2.dp, borderColor, getBottomLineShape(2.dp))
-                .alignByBaseline()
-                .padding(8.dp)
-        )
+        Surface(
+            modifier = Modifier.width(108.dp),
+            shape = RoundedCornerShape(Dimens.RadiusMedium),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = BorderStroke(1.5.dp, borderColor)
+        ) {
+            BasicTextField(
+                value = input.value,
+                onValueChange = { input.value = it },
+                maxLines = 1,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                textStyle = LocalTextStyle.current.copy(
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            )
+        }
 
     }
 }

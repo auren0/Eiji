@@ -2,14 +2,16 @@ package ua.syt0r.kanji.presentation.screen.main.screen.deck_edit
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -24,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowLeft
 import io.github.composefluent.icons.regular.Add
@@ -63,7 +66,12 @@ import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.ui.DeckEditLeaveConfirmationDialog
@@ -141,6 +149,7 @@ fun DeckEditScreenUI(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) { paddingValues ->
 
+        val reducedMotion = LocalReducedMotion.current
         val transition = updateTransition(
             targetState = state.value,
             label = "State Update Transition"
@@ -149,7 +158,7 @@ fun DeckEditScreenUI(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues),
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
             contentKey = { it::class }
         ) { screenState ->
 
@@ -331,15 +340,25 @@ private fun LoadedState(
             }
         }
 
+        val reducedMotion = LocalReducedMotion.current
         AnimatedVisibility(
             visible = shouldShow.value,
-            enter = scaleIn(),
-            exit = scaleOut(),
+            enter = if (reducedMotion) fadeIn(Motion.tweenSpec(reducedMotion = true)) else scaleIn(
+                Motion.tweenSpec(Motion.FastDurationMs, Motion.EmphasizedDecelerate, false)
+            ),
+            exit = if (reducedMotion) fadeOut(Motion.tweenSpec(reducedMotion = true)) else scaleOut(
+                Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)
+            ),
             modifier = Modifier.align(Alignment.BottomEnd)
         ) {
+            val fabInteractionSource = remember { MutableInteractionSource() }
             FloatingActionButton(
-                modifier = Modifier.padding(20.dp)
+                modifier = Modifier
+                    .padding(Dimens.ContentPadding)
+                    .pressScale(fabInteractionSource, pressedScale = 0.94f)
                     .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
+                interactionSource = fabInteractionSource,
+                shape = RoundedCornerShape(Dimens.RadiusCard),
                 onClick = { showTitleInputDialog = true },
                 content = { Icon(Icons.Regular.Save, null) }
             )
@@ -360,35 +379,56 @@ fun <T : DeckEditingMode> DeckEditingModeSelector(
     availableOptions: List<T>
 ) {
 
-    Row(
-        modifier = Modifier.fillMaxWidth()
+    EijiCard(
+        modifier = Modifier
+            .fillMaxWidth()
             .wrapContentWidth(align = Alignment.Start)
-            .height(IntrinsicSize.Min)
-            .width(IntrinsicSize.Min)
-            .clip(MaterialTheme.shapes.large)
-            .padding(2.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-        verticalAlignment = Alignment.CenterVertically
     ) {
-        availableOptions.forEach {
-            Row(
-                modifier = Modifier.weight(1f)
-                    .fillMaxHeight()
-                    .clip(MaterialTheme.shapes.large)
-                    .background(
-                        color = when {
-                            selectedMode.value != it -> MaterialTheme.colorScheme.surface
-                            else -> MaterialTheme.colorScheme.surfaceVariant
-                        }
+        Row(
+            modifier = Modifier
+                .height(IntrinsicSize.Min)
+                .width(IntrinsicSize.Min)
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            availableOptions.forEach {
+                val isSelected = selectedMode.value == it
+                val interactionSource = remember { MutableInteractionSource() }
+                val bgColor by animateColorAsState(
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+                    animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+                    label = "deckEditModeBg"
+                )
+                val contentColor by animateColorAsState(
+                    targetValue = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+                    label = "deckEditModeContent"
+                )
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .pressScale(interactionSource, pressedScale = 0.97f)
+                        .clip(RoundedCornerShape(Dimens.RadiusMedium))
+                        .background(bgColor)
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = LocalIndication.current,
+                            onClick = { selectedMode.value = it }
+                        )
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                        .wrapContentSize(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(it.icon, null, tint = contentColor)
+                    Text(
+                        text = resolveString(it.titleResolver),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = contentColor
                     )
-                    .clickable { selectedMode.value = it }
-                    .padding(12.dp)
-                    .wrapContentSize(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(it.icon, null)
-                Text(text = resolveString(it.titleResolver))
+                }
             }
         }
     }
