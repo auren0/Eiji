@@ -23,10 +23,6 @@ datastore-preferences-core = "1.1.1"
 datastore-preferences = "1.1.1"
 media3-exoplayer = "1.4.1"
 
-firebase = "33.7.0"
-billing = "7.1.1"
-review-ktx = "2.0.1"
-
 build-config = "5.4.0"
 
 javacv-platform = "1.5.11"
@@ -95,15 +91,7 @@ wanakana-core = { module = "dev.esnault.wanakana:wanakana-core", version.ref = "
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 
-firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase" }
-firebase-analytics-ktx = { module = "com.google.firebase:firebase-analytics-ktx" }
-firebase-crashlytics-ktx = { module = "com.google.firebase:firebase-crashlytics-ktx" }
-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "review-ktx" }
 compose-reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 
 javacv-platform = { module = "org.bytedeco:javacv-platform", version.ref = "javacv-platform" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
-
-[bundles]
-firebase-bom = ["firebase-analytics-ktx", "firebase-crashlytics-ktx"]

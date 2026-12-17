@@ -4,12 +4,8 @@ plugins {
     kotlin("kapt")
     kotlin("plugin.parcelize")
     kotlin("plugin.compose")
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
     id("com.mikepenz.aboutlibraries.plugin")
 }
-
-adjustFlavorTasks()
 
 kotlin {
     jvmToolchain(17)
@@ -21,7 +17,7 @@ android {
 
     compileSdk = 36
     defaultConfig {
-        applicationId = "ua.syt0r.kanji"
+        applicationId = "io.github.auren0.eiji"
         minSdk = 26
         targetSdk = 36
         versionCode = AppVersion.versionCode
@@ -41,19 +37,6 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-        }
-    }
-
-    flavorDimensions += "version"
-
-    productFlavors {
-        create("googlePlay") {
-            dimension = "version"
-        }
-
-        create("fdroid") {
-            dimension = "version"
-            applicationIdSuffix = ".fdroid"
         }
     }
 
@@ -89,35 +72,9 @@ android {
 
 dependencies {
     implementation(project(":core"))
-
-    "googlePlayImplementation"(platform(libs.firebase.bom))
-    "googlePlayImplementation"(libs.firebase.analytics.ktx)
-    "googlePlayImplementation"(libs.firebase.crashlytics.ktx)
-    "googlePlayImplementation"(libs.billing.ktx)
-    "googlePlayImplementation"(libs.review.ktx)
 }
 
 aboutLibraries {
     configPath = "core/credits"
     excludeFields = arrayOf("generated")
-}
-
-fun adjustFlavorTasks() {
-    project.gradle.taskGraph.whenReady {
-        allTasks.forEach { task ->
-
-            val isFdroid = task.name.contains("fdroid", ignoreCase = true)
-
-            val isGoogleTask = task.name.contains("GoogleServices", ignoreCase = true) ||
-                    task.name.contains("Crashlytics", ignoreCase = true)
-
-            val isArtProfileTask = task.name.contains("ArtProfile", ignoreCase = true)
-
-            if (isFdroid && (isGoogleTask || isArtProfileTask)) {
-                println("Disabling f-droid task: ${task.name}")
-                task.enabled = false
-            }
-
-        }
-    }
 }

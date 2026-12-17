@@ -40,7 +40,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
 
-            packageName = "Kanji Dojo"
+            packageName = "Eiji"
             packageVersion = AppVersion.desktopAppVersion
             vendor = "syt0r"
 
@@ -54,7 +54,7 @@ compose.desktop {
             }
 
             macOS {
-                bundleID = "ua.syt0r.kanji-dojo"
+                bundleID = "io.github.auren0.eiji"
                 iconFile.set(File("mac_icon.icns"))
             }
 
