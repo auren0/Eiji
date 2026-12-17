@@ -59,6 +59,7 @@ import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditItemActionIndicator
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditListItem
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_edit.DeckEditScreenContract.ScreenState
@@ -105,7 +106,8 @@ fun LetterDeckEditingUI(
                 AnimatedContent(
                     targetState = deckEditingMode.value,
                     transitionSpec = {
-                        Motion.fadeTransition(ms = Motion.FastDurationMs, reducedMotion = reducedMotion)
+                        Motion.fadeTransition(ms = Motion.FastDurationMs, reducedMotion = reducedMotion) using
+                            snapSizeTransform()
                     },
                     label = "LetterDeckEditMode",
                     modifier = Modifier.fillMaxWidth()
@@ -119,7 +121,7 @@ fun LetterDeckEditingUI(
                         }
 
                         LetterDeckEditingMode.Removal,
-                        LetterDeckEditingMode.ResetSrs -> Box(Modifier) // To avoid expand animation
+                        LetterDeckEditingMode.ResetSrs -> Box(Modifier.fillMaxWidth()) // To avoid expand animation
                     }
                 }
 

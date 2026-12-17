@@ -61,7 +61,7 @@ fun CollapsibleContainer(
             .clipToBounds(),
         measurePolicy = { measurables, constraints ->
             val placeable = measurables.firstOrNull()
-                ?.measure(constraints.copy(minWidth = 0, maxHeight = Constraints.Infinity))
+                ?.measure(constraints.copy(maxHeight = Constraints.Infinity))
                 ?: return@Layout layout(constraints.minWidth, constraints.minHeight) {}
 
             state.containerHeight.value = placeable.height

@@ -191,32 +191,35 @@ fun SearchScreenUI(
         }
     ) {
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .wrapContentWidth()
-                .widthIn(max = Dimens.WideContentWidth)
-                .fillMaxWidth()
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
         ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = Dimens.WideContentWidth)
+                    .fillMaxSize()
+            ) {
 
-            val searchContainerState = rememberCollapsibleContainerState()
-            val reducedMotion = LocalReducedMotion.current
+                val searchContainerState = rememberCollapsibleContainerState()
+                val reducedMotion = LocalReducedMotion.current
 
-            CollapsibleContainer(searchContainerState) {
-                InputSection(
-                    inputState = inputState,
-                    onSubmitQuery = onSubmitQuery,
-                    onOpenRadicalSearch = {
-                        onRadicalsSectionExpanded()
-                        coroutineScope.launch {
-                            sheetState.show()
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.CenterHorizontally)
-                )
-            }
+                CollapsibleContainer(
+                    state = searchContainerState,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    InputSection(
+                        inputState = inputState,
+                        onSubmitQuery = onSubmitQuery,
+                        onOpenRadicalSearch = {
+                            onRadicalsSectionExpanded()
+                            coroutineScope.launch {
+                                sheetState.show()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
 
             Box(
                 modifier = Modifier
@@ -259,6 +262,7 @@ fun SearchScreenUI(
                 )
             }
 
+            }
         }
 
     }
@@ -369,7 +373,7 @@ private fun InputSection(
                     )
                 }
             }
-            AnimatedVisibility(
+            androidx.compose.animation.AnimatedVisibility(
                 visible = enteredText.text.isNotEmpty(),
                 enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
                 exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))

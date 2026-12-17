@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 @Stable
@@ -65,7 +66,7 @@ fun MultiplatformHomeNavigationContent(
         targetState = homeNavigationState.selectedTab.value,
         transitionSpec = {
             if (reducedMotion) {
-                fadeIn(snap()) togetherWith fadeOut(snap())
+                (fadeIn(snap()) togetherWith fadeOut(snap())) using snapSizeTransform()
             } else {
                 val forward = targetState.ordinal >= initialState.ordinal
                 val enterDuration = Motion.StandardDurationMs
@@ -77,8 +78,9 @@ fun MultiplatformHomeNavigationContent(
                     animationSpec = tween(exitDuration, easing = Motion.StandardEasing)
                 ) { fullWidth -> if (forward) -fullWidth / 18 else fullWidth / 18 }
 
-                (fadeIn(tween(enterDuration, easing = Motion.EmphasizedDecelerate)) + enterSlide) togetherWith
-                    (fadeOut(tween(exitDuration, easing = Motion.StandardEasing)) + exitSlide)
+                ((fadeIn(tween(enterDuration, easing = Motion.EmphasizedDecelerate)) + enterSlide) togetherWith
+                    (fadeOut(tween(exitDuration, easing = Motion.StandardEasing)) + exitSlide)) using
+                    snapSizeTransform()
             }
         },
         modifier = Modifier.fillMaxSize(),
