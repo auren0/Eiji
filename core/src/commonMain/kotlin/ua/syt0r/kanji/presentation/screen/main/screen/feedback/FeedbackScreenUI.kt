@@ -1,23 +1,23 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.feedback
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowLeft
 import io.github.composefluent.icons.regular.Send
 import io.github.composefluent.icons.regular.Checkmark
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
@@ -45,9 +45,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import ua.syt0r.kanji.presentation.common.resources.string.FeedbackStrings
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
-import ua.syt0r.kanji.presentation.common.theme.neutralButtonColors
 import ua.syt0r.kanji.presentation.common.theme.neutralColors
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 
 private const val MaxFeedbackMessageLength = 400
 
@@ -100,27 +104,39 @@ fun FeedbackScreenUI(
         }
     ) { paddingValues ->
 
+        val reducedMotion = LocalReducedMotion.current
         AnimatedContent(
             targetState = feedbackState.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            contentKey = { it == FeedbackState.Completed }
+            transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
+            contentKey = { it == FeedbackState.Completed },
+            label = "FeedbackScreenState"
         ) { feedbackState ->
 
             if (feedbackState == FeedbackState.Completed) {
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalArrangement = Arrangement.spacedBy(
-                        space = 8.dp,
-                        alignment = Alignment.CenterHorizontally
-                    ),
-                    verticalAlignment = Alignment.CenterVertically
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(paddingValues).padding(Dimens.ContentPadding),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(text = strings.successMessage)
-                    Icon(
-                        imageVector = Icons.Regular.Checkmark,
-                        contentDescription = null,
-                        tint = MaterialTheme.extraColorScheme.success
-                    )
+                    EijiCard(
+                        modifier = Modifier.widthIn(max = Dimens.ScreenWidth),
+                        borderColor = MaterialTheme.extraColorScheme.success.copy(alpha = 0.45f)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(Dimens.ContentPadding),
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.Regular.Checkmark,
+                                contentDescription = null,
+                                tint = MaterialTheme.extraColorScheme.success
+                            )
+                            Text(
+                                text = strings.successMessage,
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                        }
+                    }
                 }
                 LaunchedEffect(Unit) {
                     delay(2000)
@@ -134,48 +150,58 @@ fun FeedbackScreenUI(
                     .fillMaxSize()
                     .padding(paddingValues)
                     .wrapContentWidth()
-                    .widthIn(max = 400.dp)
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .widthIn(max = Dimens.CompactContentWidth)
+                    .fillMaxWidth()
+                    .padding(Dimens.ContentPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
             ) {
 
                 val topicString = strings.resolveTopicString(feedbackTopic)
-
-                TextField(
-                    value = topicString,
-                    onValueChange = { },
-                    enabled = false,
-                    maxLines = 1,
-                    label = { Text(strings.topicTitle) },
-                    colors = TextFieldDefaults.neutralColors(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-
                 val message = rememberSaveable { mutableStateOf("") }
                 val isMessageError = remember {
                     derivedStateOf { message.value.length > MaxFeedbackMessageLength }
                 }
 
-                TextField(
-                    value = message.value,
-                    onValueChange = { message.value = it },
-                    isError = isMessageError.value,
-                    label = { Text(text = strings.messageLabel) },
-                    supportingText = {
-                        Text(
-                            text = strings.messageSupportingText(
-                                message.value.length,
-                                MaxFeedbackMessageLength
-                            )
+                EijiCard(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(Dimens.CardPadding),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                    ) {
+                        TextField(
+                            value = topicString,
+                            onValueChange = { },
+                            enabled = false,
+                            maxLines = 1,
+                            label = { Text(strings.topicTitle) },
+                            shape = RoundedCornerShape(Dimens.RadiusMedium),
+                            colors = TextFieldDefaults.neutralColors(),
+                            modifier = Modifier.fillMaxWidth()
                         )
-                    },
-                    colors = TextFieldDefaults.neutralColors(),
-                    modifier = Modifier.weight(1f).fillMaxWidth()
-                )
+
+                        TextField(
+                            value = message.value,
+                            onValueChange = { message.value = it },
+                            isError = isMessageError.value,
+                            label = { Text(text = strings.messageLabel) },
+                            supportingText = {
+                                Text(
+                                    text = strings.messageSupportingText(
+                                        message.value.length,
+                                        MaxFeedbackMessageLength
+                                    )
+                                )
+                            },
+                            shape = RoundedCornerShape(Dimens.RadiusMedium),
+                            colors = TextFieldDefaults.neutralColors(),
+                            modifier = Modifier.weight(1f).fillMaxWidth()
+                        )
+                    }
+                }
 
                 val sendButtonEnabled = message.value.isNotEmpty() &&
                         feedbackState != FeedbackState.Sending
                         && !isMessageError.value
+                val sendInteraction = remember { MutableInteractionSource() }
 
                 Button(
                     onClick = {
@@ -187,12 +213,16 @@ fun FeedbackScreenUI(
                         )
                     },
                     enabled = sendButtonEnabled,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.small,
-                    colors = ButtonDefaults.neutralButtonColors()
+                    interactionSource = sendInteraction,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .pressScale(sendInteraction, pressedScale = 0.98f),
+                    shape = RoundedCornerShape(Dimens.RadiusMedium)
                 ) {
                     Text(
                         text = strings.button,
+                        style = MaterialTheme.typography.titleSmall,
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
                     Icon(Icons.Regular.Send, null)

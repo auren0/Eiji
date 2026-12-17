@@ -48,6 +48,10 @@ import ua.syt0r.kanji.core.format
 import ua.syt0r.kanji.core.toLocalDateTime
 import ua.syt0r.kanji.presentation.common.CommonDateFormat
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.sponsor_recent_donations_error
 import ua.syt0r.kanji.sponsor_recent_donations_messages
 import ua.syt0r.kanji.sponsor_recent_donations_title
@@ -77,9 +81,10 @@ fun SponsorScreenUI(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .wrapContentWidth()
-                .padding(20.dp)
-                .widthIn(max = 400.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .widthIn(max = Dimens.CompactContentWidth)
+                .fillMaxWidth()
+                .padding(Dimens.ContentPadding),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
         ) {
 
             SponsorScreenDefaultContent()
@@ -100,15 +105,13 @@ fun ColumnScope.SponsorScreenDefaultContent() {
         style = MaterialTheme.typography.headlineLarge
     )
 
-    Box(
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceDim)
-            .padding(20.dp)
-    ) {
+    EijiCard(modifier = Modifier.fillMaxWidth()) {
         Text(
             text = resolveString { sponsor.message },
-            textAlign = TextAlign.Justify
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.padding(Dimens.ContentPadding)
         )
     }
 
@@ -161,62 +164,72 @@ private fun RecentDonations() {
             }
     }
 
-    Column(
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceDim)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
-    ) {
-
-        Text(
-            text = stringResource(Res.string.sponsor_recent_donations_title),
-            style = MaterialTheme.typography.titleMedium
-        )
-
-        val composeState = sectionState.collectAsState()
-
-        AnimatedContent(
-            targetState = composeState.value,
-            modifier = Modifier.fillMaxWidth()
+    val reducedMotion = LocalReducedMotion.current
+    EijiCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.ContentPadding),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
         ) {
-            when (it) {
-                DonationsSectionState.Loading -> CircularProgressIndicator(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentWidth()
-                )
 
-                is DonationsSectionState.Error -> {
-                    Text(stringResource(Res.string.sponsor_recent_donations_error, it.message))
-                }
+            Text(
+                text = stringResource(Res.string.sponsor_recent_donations_title),
+                style = MaterialTheme.typography.titleMedium
+            )
 
-                is DonationsSectionState.Loaded -> {
-                    LazyColumn(
+            val composeState = sectionState.collectAsState()
+
+            AnimatedContent(
+                targetState = composeState.value,
+                transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
+                label = "SponsorRecentDonations",
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                when (it) {
+                    DonationsSectionState.Loading -> CircularProgressIndicator(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 200.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(it.items) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Text(
-                                    text = it.date.format(CommonDateFormat),
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                                Text(
-                                    text = it.message,
-                                    style = MaterialTheme.typography.labelSmall
-                                )
+                            .wrapContentWidth()
+                    )
+
+                    is DonationsSectionState.Error -> {
+                        Text(
+                            text = stringResource(Res.string.sponsor_recent_donations_error, it.message),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    is DonationsSectionState.Loaded -> {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 200.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(it.items) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = it.date.format(CommonDateFormat),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = it.message,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
+        }
     }
 
 }

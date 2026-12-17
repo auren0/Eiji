@@ -1,14 +1,25 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.credits
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.CircularProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,13 +31,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.ChevronRight
 import org.koin.compose.koinInject
-import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
@@ -104,7 +121,7 @@ fun CreditsScreen(
                         Icon(Icons.Regular.ArrowLeft, null)
                     }
                 },
-                title = {}
+                title = { Text(resolveString { about.creditsTitle }) }
             )
         }
     ) { paddingValues ->
@@ -148,20 +165,68 @@ fun CreditsScreen(
 
         Crossfade(
             targetState = entriesState.value,
+            animationSpec = Motion.tweenSpec(),
+            label = "CreditsListState",
             modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) { entries ->
             when (entries) {
                 null -> CircularProgressIndicator(Modifier.fillMaxSize().wrapContentSize())
                 else -> {
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize()
+                        contentPadding = PaddingValues(
+                            horizontal = Dimens.ContentPadding,
+                            vertical = Dimens.SpacingBig
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .wrapContentWidth()
+                            .widthIn(max = Dimens.CompactContentWidth)
+                            .fillMaxWidth()
                     ) {
-                        items(entries) { entry ->
-                            AppListItem(
-                                onClick = { selectedEntry = entry },
-                                headlineContent = { Text(entry.name) },
-                                supportingContent = { Text(text = entry.licenseSummary) }
-                            )
+                        items(entries, key = { it.name }) { entry ->
+                            val interactionSource = remember { MutableInteractionSource() }
+                            EijiCard(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .pressScale(interactionSource, pressedScale = 0.985f)
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable(
+                                            interactionSource = interactionSource,
+                                            indication = LocalIndication.current,
+                                            onClick = { selectedEntry = entry }
+                                        )
+                                        .padding(Dimens.CardPadding),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                                    ) {
+                                        Text(
+                                            text = entry.name,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        if (entry.licenseSummary.isNotBlank()) {
+                                            Text(
+                                                text = entry.licenseSummary,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                    }
+                                    Icon(
+                                        imageVector = Icons.Regular.ChevronRight,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
                 }
