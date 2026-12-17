@@ -50,9 +50,9 @@ fun StatsYearCalendar(
     val initialScrollDp = calendarWidth * (today.dayOfYear / totalDays.toFloat()) - 200.dp
     val initialScrollPx = with(LocalDensity.current) { initialScrollDp.roundToPx() }
 
-    val defaultColor = MaterialTheme.colorScheme.surfaceVariant
+    val defaultColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val practicedColor = MaterialTheme.colorScheme.primary
-    val todayColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val todayColor = MaterialTheme.colorScheme.onPrimary
 
     Canvas(
         modifier = Modifier.horizontalScroll(rememberScrollState(initialScrollPx))

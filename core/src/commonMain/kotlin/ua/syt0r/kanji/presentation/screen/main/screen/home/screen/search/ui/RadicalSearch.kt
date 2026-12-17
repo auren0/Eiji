@@ -2,11 +2,9 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.with
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +27,7 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Dismiss
 import androidx.compose.material3.BottomSheetDefaults
@@ -58,6 +57,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.data.RadicalSearchListItem
@@ -98,8 +100,9 @@ fun RadicalSearch(
 
                 Text(
                     text = resolveString { search.radicalsFoundCharacters },
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingMid)
                 )
 
                 CharactersLine(
@@ -107,13 +110,14 @@ fun RadicalSearch(
                     onClick = onCharacterClick,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 20.dp)
+                        .padding(start = Dimens.ContentPadding)
                 )
 
                 Text(
                     text = resolveString { search.radicalSheetRadicalsSectionTitle },
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingMid)
                 )
 
                 CharactersGrid(
@@ -166,8 +170,8 @@ fun RadicalSearch(
                 Box(
                     modifier = Modifier
                         .fillMaxHeight()
-                        .width(1.dp)
-                        .background(MaterialTheme.colorScheme.outline)
+                        .width(Dimens.DividerThickness)
+                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 )
 
 
@@ -197,17 +201,19 @@ fun RadicalSearch(
     }
 }
 
-@OptIn(ExperimentalAnimationApi::class)
 @Composable
 private fun Header(selectedRadicalsState: MutableState<Set<String>>) {
 
+    val reducedMotion = LocalReducedMotion.current
     val transition = updateTransition(
         targetState = selectedRadicalsState.value,
         label = "Selected Radicals Visibility Transition"
     )
     transition.AnimatedContent(
         contentKey = { it.isEmpty() },
-        transitionSpec = { fadeIn() with fadeOut() }
+        transitionSpec = {
+            Motion.fadeTransition(ms = Motion.FastDurationMs, reducedMotion = reducedMotion)
+        }
     ) { radicals ->
 
         Row(
@@ -263,6 +269,7 @@ private fun Header(selectedRadicalsState: MutableState<Set<String>>) {
 
 @Composable
 private fun LoadingIndicator(loadingState: State<Boolean>) {
+    val reducedMotion = LocalReducedMotion.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -270,8 +277,8 @@ private fun LoadingIndicator(loadingState: State<Boolean>) {
     ) {
         AnimatedVisibility(
             visible = loadingState.value,
-            enter = fadeIn(),
-            exit = fadeOut()
+            enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
+            exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
         ) {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxSize(),
@@ -372,10 +379,11 @@ private fun CharactersGrid(
                     Text(
                         text = it.count.toString(),
                         fontSize = TextSize,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
                             .aspectRatio(1f)
-                            .clip(MaterialTheme.shapes.small)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clip(RoundedCornerShape(Dimens.RadiusSmall))
+                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f))
                             .wrapContentSize()
                     )
                 }

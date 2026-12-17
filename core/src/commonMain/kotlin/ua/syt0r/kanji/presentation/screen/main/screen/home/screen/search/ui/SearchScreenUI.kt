@@ -1,11 +1,14 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.search.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -21,7 +24,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -40,6 +45,7 @@ import io.github.composefluent.icons.regular.Search
 import io.github.composefluent.icons.regular.SearchInfo
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -93,8 +99,11 @@ import ua.syt0r.kanji.presentation.common.isNearListEnd
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.trackItemPosition
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.buildHighlightedAnnotatedString
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
@@ -178,10 +187,15 @@ fun SearchScreenUI(
     ) {
 
         Column(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .wrapContentWidth()
+                .widthIn(max = Dimens.WideContentWidth)
+                .fillMaxWidth()
         ) {
 
             val searchContainerState = rememberCollapsibleContainerState()
+            val reducedMotion = LocalReducedMotion.current
 
             CollapsibleContainer(searchContainerState) {
                 InputSection(
@@ -193,7 +207,8 @@ fun SearchScreenUI(
                             sheetState.show()
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
                         .align(Alignment.CenterHorizontally)
                 )
             }
@@ -206,8 +221,8 @@ fun SearchScreenUI(
                 val isProgressVisible = remember { derivedStateOf { state.value.isLoading } }
                 androidx.compose.animation.AnimatedVisibility(
                     visible = isProgressVisible.value,
-                    enter = fadeIn(),
-                    exit = fadeOut()
+                    enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
+                    exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
                 ) {
                     LinearProgressIndicator(
                         modifier = Modifier.fillMaxSize(),
@@ -255,77 +270,115 @@ private fun InputSection(
 
     var enteredText by inputState
     val interactionSource = remember { MutableInteractionSource() }
+    val radicalInteractionSource = remember { MutableInteractionSource() }
     val isInputFocused = remember { mutableStateOf(false) }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val reducedMotion = LocalReducedMotion.current
 
     val isHintVisible = remember {
         derivedStateOf { enteredText.text.isEmpty() }
     }
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val borderColor by animateColorAsState(
+        targetValue = if (isInputFocused.value) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+        },
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "searchInputBorder"
+    )
 
-    Row(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp, horizontal = 20.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(vertical = 12.dp, horizontal = Dimens.ContentPadding),
+        shape = RoundedCornerShape(Dimens.RadiusCard),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(Dimens.DividerThickness, borderColor)
     ) {
-        IconButton(
-            onClick = onOpenRadicalSearch
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(text = "部")
-        }
-        Box(modifier = Modifier.weight(1f)) {
-            BasicTextField(
-                value = enteredText,
-                onValueChange = { enteredText = it },
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .onFocusChanged { isInputFocused.value = it.isFocused },
-                maxLines = 1,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        onSubmitQuery(enteredText.text)
-                        keyboardController?.hide()
-                    }
-                ),
-                interactionSource = interactionSource,
-                cursorBrush = SolidColor(color),
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color)
-            )
-
-            androidx.compose.animation.AnimatedVisibility(
-                visible = isHintVisible.value,
-                enter = fadeIn(),
-                exit = fadeOut()
+                    .padding(start = 2.dp)
+                    .size(38.dp)
+                    .pressScale(radicalInteractionSource, pressedScale = 0.94f)
+                    .clip(RoundedCornerShape(Dimens.RadiusMedium))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f))
+                    .clickable(
+                        interactionSource = radicalInteractionSource,
+                        indication = LocalIndication.current,
+                        onClick = onOpenRadicalSearch
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = resolveString { search.inputHint },
+                    text = "部",
                     style = MaterialTheme.typography.titleMedium,
-                    color = color.copy(alpha = 0.7f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    color = MaterialTheme.colorScheme.primary
                 )
             }
-        }
-        AnimatedVisibility(
-            visible = enteredText.text.isNotEmpty(),
-            enter = fadeIn(),
-            exit = fadeOut()
-        ) {
-            IconButton(
-                onClick = { enteredText = TextFieldValue() }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Regular.Dismiss,
-                    contentDescription = resolveString { search.clearInputContentDescription }
+                BasicTextField(
+                    value = enteredText,
+                    onValueChange = { enteredText = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { isInputFocused.value = it.isFocused },
+                    maxLines = 1,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            onSubmitQuery(enteredText.text)
+                            keyboardController?.hide()
+                        }
+                    ),
+                    interactionSource = interactionSource,
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = textColor)
                 )
+
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = isHintVisible.value,
+                    enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
+                    exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
+                ) {
+                    Text(
+                        text = resolveString { search.inputHint },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = hintColor.copy(alpha = 0.75f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            AnimatedVisibility(
+                visible = enteredText.text.isNotEmpty(),
+                enter = fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)),
+                exit = fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
+            ) {
+                IconButton(
+                    onClick = { enteredText = TextFieldValue() }
+                ) {
+                    Icon(
+                        imageVector = Icons.Regular.Dismiss,
+                        contentDescription = resolveString { search.clearInputContentDescription }
+                    )
+                }
             }
         }
-
     }
 
 }
@@ -341,81 +394,114 @@ private fun SearchHistoryOrPrompt(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(32.dp),
+                .padding(Dimens.ContentPadding),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Regular.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    modifier = Modifier.size(48.dp)
-                )
-                Text(
-                    text = resolveString { search.emptyInputMessage },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
+            EijiCard(modifier = Modifier.widthIn(max = Dimens.ScreenWidth)) {
+                Column(
+                    modifier = Modifier.padding(Dimens.ContentPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(Dimens.RadiusCard))
+                            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Regular.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    Text(
+                        text = resolveString { search.emptyInputMessage },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     } else {
         LazyColumn(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = Dimens.ContentPadding)
         ) {
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                        .padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = resolveString { search.recentSearchesTitle },
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
                     )
                     TextButton(onClick = onClearHistory) {
                         Text(text = resolveString { search.clearHistory })
                     }
                 }
             }
-            items(history, key = { it }) { item ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onHistoryItemClick(item) }
-                        .padding(start = 20.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Regular.History,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Text(
-                        text = item,
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    IconButton(onClick = { onRemoveHistoryItem(item) }) {
-                        Icon(
-                            imageVector = Icons.Regular.Dismiss,
-                            contentDescription = resolveString { search.removeHistoryItemContentDescription },
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp)
-                        )
+            item {
+                EijiCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        history.forEachIndexed { index, item ->
+                            if (index > 0) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(horizontal = Dimens.CardPadding),
+                                    thickness = Dimens.DividerThickness,
+                                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                                )
+                            }
+                            val interactionSource = remember { MutableInteractionSource() }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .pressScale(interactionSource, pressedScale = 0.985f)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = LocalIndication.current,
+                                        onClick = { onHistoryItemClick(item) }
+                                    )
+                                    .padding(start = Dimens.CardPadding, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Regular.History,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = item,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                IconButton(onClick = { onRemoveHistoryItem(item) }) {
+                                    Icon(
+                                        imageVector = Icons.Regular.Dismiss,
+                                        contentDescription = resolveString { search.removeHistoryItemContentDescription },
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
+            item { Spacer(Modifier.height(Dimens.ContentPadding)) }
         }
     }
 }
@@ -447,30 +533,41 @@ private fun ListContent(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(32.dp),
+                .padding(Dimens.ContentPadding),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Regular.SearchInfo,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    modifier = Modifier.size(48.dp)
-                )
-                Text(
-                    text = resolveString { search.noResultsTitle },
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = resolveString { search.noResultsSubtitle(screenState.query) },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
+            EijiCard(modifier = Modifier.widthIn(max = Dimens.ScreenWidth)) {
+                Column(
+                    modifier = Modifier.padding(Dimens.ContentPadding),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(Dimens.RadiusCard))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Regular.SearchInfo,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(28.dp)
+                        )
+                    }
+                    Text(
+                        text = resolveString { search.noResultsTitle },
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = resolveString { search.noResultsSubtitle(screenState.query) },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
         return
@@ -580,20 +677,29 @@ private fun ListContent(
 
         }
 
+        val reducedMotion = LocalReducedMotion.current
         AnimatedVisibility(
             visible = shouldShowScrollUpButton.value,
-            enter = scaleIn(),
-            exit = scaleOut(),
+            enter = if (reducedMotion) fadeIn(Motion.tweenSpec(reducedMotion = true)) else scaleIn(
+                Motion.tweenSpec(Motion.FastDurationMs, Motion.EmphasizedDecelerate, false)
+            ),
+            exit = if (reducedMotion) fadeOut(Motion.tweenSpec(reducedMotion = true)) else scaleOut(
+                Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)
+            ),
             modifier = Modifier.align(Alignment.BottomEnd)
                 .padding(bottom = 16.dp, end = 16.dp)
                 .trackItemPosition { contentBottomPadding.value = it.heightFromScreenBottom }
         ) {
             val coroutineScope = rememberCoroutineScope()
+            val fabInteractionSource = remember { MutableInteractionSource() }
             FloatingActionButton(
                 onClick = {
                     coroutineScope.launch { listState.scrollToItem(0) }
                     coroutineScope.launch { searchContainerState.expand() }
-                }
+                },
+                interactionSource = fabInteractionSource,
+                shape = RoundedCornerShape(Dimens.RadiusCard),
+                modifier = Modifier.pressScale(fabInteractionSource, pressedScale = 0.94f)
             ) {
                 Icon(Icons.Regular.ChevronUp, null)
             }
@@ -614,27 +720,32 @@ private fun ExactCharacterCard(
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         fontWeight = FontWeight.SemiBold
     )
+    val interactionSource = remember { MutableInteractionSource() }
 
-    Surface(
-        onClick = onClick,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = MaterialTheme.shapes.large,
+    EijiCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingBig)
+            .pressScale(interactionSource, pressedScale = 0.985f),
+        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = onClick
+                )
+                .padding(Dimens.CardPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
         ) {
             Box(
                 modifier = Modifier
                     .size(72.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.surface),
+                    .clip(RoundedCornerShape(Dimens.RadiusMedium))
+                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -712,13 +823,23 @@ private fun ExactCharacterCard(
 
 @Composable
 private fun SearchHeader(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMedium,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = 20.dp, vertical = 10.dp)
-            .wrapContentSize(Alignment.CenterStart)
-    )
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ContentPadding, vertical = 10.dp)
+                .wrapContentSize(Alignment.CenterStart)
+        )
+        HorizontalDivider(
+            thickness = Dimens.DividerThickness,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        )
+    }
 }

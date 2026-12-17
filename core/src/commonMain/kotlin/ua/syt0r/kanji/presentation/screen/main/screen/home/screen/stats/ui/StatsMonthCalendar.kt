@@ -95,23 +95,24 @@ fun StatsMonthCalendar(
     ) {
 
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DayLabels.forEach {
                 Text(
                     text = it,
                     modifier = Modifier.weight(1f)
                         .wrapContentWidth()
-                        .size(45.dp)
+                        .size(40.dp)
                         .wrapContentSize(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontSize = 22.textDp
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 18.textDp
                 )
             }
         }
 
         gridItems.chunked(7).forEach { weekDays ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.height(IntrinsicSize.Min)
             ) {
                 weekDays.forEach { MonthCalendarDay(it) }
@@ -130,9 +131,9 @@ private fun RowScope.MonthCalendarDay(item: MonthCalendarItem) {
 
     when (item) {
         is MonthCalendarItem.DayFromOtherMonth -> {
-            bgColor = MaterialTheme.colorScheme.surface
-            textColor = MaterialTheme.colorScheme.onSurface.copy(0.5f)
-            todayIndicatorColor = bgColor
+            bgColor = Color.Transparent
+            textColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+            todayIndicatorColor = Color.Transparent
         }
 
         is MonthCalendarItem.DayFromCurrentMonth -> {
@@ -140,13 +141,13 @@ private fun RowScope.MonthCalendarDay(item: MonthCalendarItem) {
                 bgColor = MaterialTheme.colorScheme.primary
                 textColor = MaterialTheme.colorScheme.onPrimary
             } else {
-                bgColor = MaterialTheme.colorScheme.surface
+                bgColor = Color.Transparent
                 textColor = MaterialTheme.colorScheme.onSurface
             }
 
             todayIndicatorColor = when {
                 !item.isToday -> Color.Transparent
-                else -> textColor
+                else -> if (item.isPracticed) textColor else MaterialTheme.colorScheme.primary
             }
         }
     }

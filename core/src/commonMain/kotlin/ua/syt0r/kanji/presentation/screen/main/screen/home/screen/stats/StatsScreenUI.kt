@@ -2,7 +2,6 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -23,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ChevronLeft
 import io.github.composefluent.icons.regular.ChevronRight
-import androidx.compose.material3.Card
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -50,15 +48,20 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.ui.AutoSizeText
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
+import ua.syt0r.kanji.presentation.common.ui.SectionHeader
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.StatsScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.StatsMonthCalendar
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui.StatsYearCalendar
 
-private val StatsCardHeight = 128.dp
+private val StatsCardHeight = 124.dp
 private val StatsGridSpacing = 12.dp
 private const val CalendarTransitionDurationMs = 240
 
@@ -66,10 +69,11 @@ private const val CalendarTransitionDurationMs = 240
 fun StatsScreenUI(
     state: State<ScreenState>
 ) {
-
+    val reducedMotion = LocalReducedMotion.current
     AnimatedContent(
         targetState = state.value,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
+        label = "StatsScreenState",
         modifier = Modifier.fillMaxSize()
     ) {
 
@@ -94,7 +98,8 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
     val strings = resolveString { stats }
 
     val orientation = LocalOrientation.current
-    val maxContentWidth = if (orientation == Orientation.Landscape) 560.dp else 440.dp
+    val reducedMotion = LocalReducedMotion.current
+    val maxContentWidth = if (orientation == Orientation.Landscape) Dimens.CompactContentWidth else 460.dp
 
     val monthStats = screenState.stats.monthStats
     val selectedMonth = monthStats.selectedTimePeriodState.value
@@ -125,15 +130,15 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
         modifier = Modifier.fillMaxSize()
             .wrapContentWidth()
             .widthIn(max = maxContentWidth)
-            .padding(horizontal = 20.dp)
+            .padding(horizontal = Dimens.ContentPadding)
     ) {
 
-        if (orientation == Orientation.Landscape) {
-            item { Spacer(Modifier.height(20.dp)) }
+        item {
+            Spacer(Modifier.height(if (orientation == Orientation.Landscape) Dimens.SpacingMid else 0.dp))
         }
 
         item {
-            Header(text = strings.todayTitle)
+            SectionHeader(title = strings.todayTitle)
         }
 
         item {
@@ -141,104 +146,101 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
                 firstTitle = strings.formattedDuration(statsData.todayStats.timeSpent),
                 firstSubtitle = strings.timeSpentTitle,
                 secondTitle = statsData.todayStats.reviews.toString(),
-                secondSubtitle = strings.reviewsCountTitle
+                secondSubtitle = strings.reviewsCountTitle,
+                accentFirst = true
             )
         }
 
         item {
-            Row(
+            EijiCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .horizontalSwipe(
-                        onSwipeLeft = goToNextMonth,
-                        onSwipeRight = goToPreviousMonth
-                    ),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(top = Dimens.SpacingSmall)
             ) {
-                val text = when {
-                    monthStats.currentTimePeriod == selectedMonth -> {
-                        strings.monthTitle
-                    }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Dimens.CardPadding),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalSwipe(
+                                onSwipeLeft = goToNextMonth,
+                                onSwipeRight = goToPreviousMonth
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val text = when {
+                            monthStats.currentTimePeriod == selectedMonth -> {
+                                strings.monthTitle
+                            }
 
-                    else -> {
-                        strings.monthLabel(selectedMonth.monthStart)
-                    }
-                }
-                Text(
-                    text = text,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                IconButton(onClick = goToPreviousMonth) {
-                    Icon(Icons.Regular.ChevronLeft, null)
-                }
-                IconButton(onClick = goToNextMonth) {
-                    Icon(Icons.Regular.ChevronRight, null)
-                }
-            }
-        }
-
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalSwipe(
-                        onSwipeLeft = goToNextMonth,
-                        onSwipeRight = goToPreviousMonth
-                    )
-            ) {
-                AnimatedContent(
-                    targetState = selectedMonth,
-                    transitionSpec = {
-                        val direction = if (targetState.monthStart >= initialState.monthStart) {
-                            AnimatedContentTransitionScope.SlideDirection.Left
-                        } else {
-                            AnimatedContentTransitionScope.SlideDirection.Right
+                            else -> {
+                                strings.monthLabel(selectedMonth.monthStart)
+                            }
                         }
-                        (slideIntoContainer(
-                            towards = direction,
-                            animationSpec = tween(CalendarTransitionDurationMs)
-                        ) + fadeIn(tween(CalendarTransitionDurationMs))) togetherWith
-                                (slideOutOfContainer(
-                                    towards = direction,
-                                    animationSpec = tween(CalendarTransitionDurationMs)
-                                ) + fadeOut(tween(CalendarTransitionDurationMs)))
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) { targetMonth ->
-                    StatsMonthCalendar(
-                        today = statsData.todayStats.date,
-                        monthStats = monthStats,
-                        yearMonth = targetMonth
-                    )
-                }
-            }
-        }
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(onClick = goToPreviousMonth) {
+                            Icon(Icons.Regular.ChevronLeft, null)
+                        }
+                        IconButton(onClick = goToNextMonth) {
+                            Icon(Icons.Regular.ChevronRight, null)
+                        }
+                    }
 
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-                    .horizontalSwipe(
-                        onSwipeLeft = goToNextYear,
-                        onSwipeRight = goToPreviousYear
-                    ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                val text = when {
-                    screenState.stats.todayStats.date.year == selectedYear -> strings.yearTitle
-                    else -> selectedYear.toString()
-                }
-                Header(text = text)
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = goToPreviousYear) {
-                    Icon(Icons.Regular.ChevronLeft, null)
-                }
-                IconButton(onClick = goToNextYear) {
-                    Icon(Icons.Regular.ChevronRight, null)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalSwipe(
+                                onSwipeLeft = goToNextMonth,
+                                onSwipeRight = goToPreviousMonth
+                            )
+                    ) {
+                        AnimatedContent(
+                            targetState = selectedMonth,
+                            transitionSpec = {
+                                if (reducedMotion) {
+                                    Motion.fadeTransition(reducedMotion = true)
+                                } else {
+                                    val direction = if (targetState.monthStart >= initialState.monthStart) {
+                                        AnimatedContentTransitionScope.SlideDirection.Left
+                                    } else {
+                                        AnimatedContentTransitionScope.SlideDirection.Right
+                                    }
+                                    (slideIntoContainer(
+                                        towards = direction,
+                                        animationSpec = Motion.tweenSpec(
+                                            ms = CalendarTransitionDurationMs,
+                                            easing = Motion.EmphasizedDecelerate,
+                                            reducedMotion = false
+                                        )
+                                    ) + fadeIn(Motion.tweenSpec(CalendarTransitionDurationMs, reducedMotion = false))) togetherWith
+                                            (slideOutOfContainer(
+                                                towards = direction,
+                                                animationSpec = Motion.tweenSpec(
+                                                    ms = CalendarTransitionDurationMs,
+                                                    reducedMotion = false
+                                                )
+                                            ) + fadeOut(Motion.tweenSpec(CalendarTransitionDurationMs, reducedMotion = false)))
+                                }
+                            },
+                            label = "MonthCalendarSwipe",
+                            modifier = Modifier.fillMaxWidth()
+                        ) { targetMonth ->
+                            StatsMonthCalendar(
+                                today = statsData.todayStats.date,
+                                monthStats = monthStats,
+                                yearMonth = targetMonth
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -248,61 +250,109 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
                 onSwipeLeft = goToNextYear,
                 onSwipeRight = goToPreviousYear
             )
-            Column(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Box(
+            EijiCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .nestedScroll(yearSwipeConnection)
+                        .padding(Dimens.CardPadding)
                 ) {
-                    AnimatedContent(
-                        targetState = selectedYear,
-                        transitionSpec = {
-                            val direction = if (targetState >= initialState) {
-                                AnimatedContentTransitionScope.SlideDirection.Left
-                            } else {
-                                AnimatedContentTransitionScope.SlideDirection.Right
-                            }
-                            (slideIntoContainer(
-                                towards = direction,
-                                animationSpec = tween(CalendarTransitionDurationMs)
-                            ) + fadeIn(tween(CalendarTransitionDurationMs))) togetherWith
-                                    (slideOutOfContainer(
-                                        towards = direction,
-                                        animationSpec = tween(CalendarTransitionDurationMs)
-                                    ) + fadeOut(tween(CalendarTransitionDurationMs)))
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) { targetYear ->
-                        StatsYearCalendar(
-                            today = statsData.todayStats.date,
-                            stats = statsData.yearStats,
-                            selectedYear = targetYear
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalSwipe(
+                                onSwipeLeft = goToNextYear,
+                                onSwipeRight = goToPreviousYear
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val text = when {
+                            screenState.stats.todayStats.date.year == selectedYear -> strings.yearTitle
+                            else -> selectedYear.toString()
+                        }
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
                         )
+                        IconButton(onClick = goToPreviousYear) {
+                            Icon(Icons.Regular.ChevronLeft, null)
+                        }
+                        IconButton(onClick = goToNextYear) {
+                            Icon(Icons.Regular.ChevronRight, null)
+                        }
                     }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .nestedScroll(yearSwipeConnection)
+                    ) {
+                        AnimatedContent(
+                            targetState = selectedYear,
+                            transitionSpec = {
+                                if (reducedMotion) {
+                                    Motion.fadeTransition(reducedMotion = true)
+                                } else {
+                                    val direction = if (targetState >= initialState) {
+                                        AnimatedContentTransitionScope.SlideDirection.Left
+                                    } else {
+                                        AnimatedContentTransitionScope.SlideDirection.Right
+                                    }
+                                    (slideIntoContainer(
+                                        towards = direction,
+                                        animationSpec = Motion.tweenSpec(
+                                            ms = CalendarTransitionDurationMs,
+                                            easing = Motion.EmphasizedDecelerate,
+                                            reducedMotion = false
+                                        )
+                                    ) + fadeIn(Motion.tweenSpec(CalendarTransitionDurationMs, reducedMotion = false))) togetherWith
+                                            (slideOutOfContainer(
+                                                towards = direction,
+                                                animationSpec = Motion.tweenSpec(
+                                                    ms = CalendarTransitionDurationMs,
+                                                    reducedMotion = false
+                                                )
+                                            ) + fadeOut(Motion.tweenSpec(CalendarTransitionDurationMs, reducedMotion = false)))
+                                }
+                            },
+                            label = "YearCalendarSwipe",
+                            modifier = Modifier.fillMaxWidth()
+                        ) { targetYear ->
+                            StatsYearCalendar(
+                                today = statsData.todayStats.date,
+                                stats = statsData.yearStats,
+                                selectedYear = targetYear
+                            )
+                        }
+                    }
+                    val yearDaysCount = LocalDate(selectedYear + 1, 1, 1)
+                        .minus(1, DateTimeUnit.DAY)
+                        .dayOfYear
+                    Text(
+                        text = strings.yearDaysPracticedLabel(
+                            yearStats.statsState.value.dateToReviewsMap.size,
+                            yearDaysCount
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalSwipe(
+                                onSwipeLeft = goToNextYear,
+                                onSwipeRight = goToPreviousYear
+                            )
+                    )
                 }
-                val yearDaysCount = LocalDate(selectedYear + 1, 1, 1)
-                    .minus(1, DateTimeUnit.DAY)
-                    .dayOfYear
-                Text(
-                    text = strings.yearDaysPracticedLabel(
-                        yearStats.statsState.value.dateToReviewsMap.size,
-                        yearDaysCount
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalSwipe(
-                            onSwipeLeft = goToNextYear,
-                            onSwipeRight = goToPreviousYear
-                        )
-                )
             }
         }
 
         item {
-            Header(text = strings.totalTitle)
+            SectionHeader(
+                title = strings.totalTitle,
+                modifier = Modifier.padding(top = Dimens.SpacingSmall)
+            )
         }
 
         item {
@@ -324,7 +374,7 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
         }
 
         item {
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(Dimens.ContentPadding))
         }
 
     }
@@ -335,7 +385,8 @@ private fun InfoCardRow(
     firstTitle: String,
     firstSubtitle: String,
     secondTitle: String,
-    secondSubtitle: String
+    secondSubtitle: String,
+    accentFirst: Boolean = false
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -344,45 +395,42 @@ private fun InfoCardRow(
         InfoCard(
             title = firstTitle,
             subtitle = firstSubtitle,
+            accent = accentFirst,
             modifier = Modifier.weight(1f).height(StatsCardHeight)
         )
         InfoCard(
             title = secondTitle,
             subtitle = secondSubtitle,
+            accent = accentFirst,
             modifier = Modifier.weight(1f).height(StatsCardHeight)
         )
     }
 }
 
 @Composable
-private fun Header(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.headlineSmall,
-        fontWeight = FontWeight.Bold
-    )
-}
-
-@Composable
 private fun InfoCard(
     title: String,
     subtitle: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    accent: Boolean = false
 ) {
-    Card(modifier = modifier) {
+    EijiCard(modifier = modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(Dimens.CardPadding),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             AutoSizeText(
                 text = title,
-                style = MaterialTheme.typography.displayMedium
+                style = MaterialTheme.typography.displayMedium.copy(
+                    color = if (accent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                )
             )
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
