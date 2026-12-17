@@ -1,10 +1,11 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,28 +15,32 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowDownload
+import io.github.composefluent.icons.regular.BookSearch
 import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.MoreVertical
 import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.QuestionCircle
 import io.github.composefluent.icons.regular.ReOrderDotsVertical
 import io.github.composefluent.icons.regular.Edit
 import io.github.composefluent.icons.regular.Clock
 import io.github.composefluent.icons.regular.HatGraduation
 import io.github.composefluent.icons.regular.Settings
-import androidx.compose.material3.HorizontalDivider
+import io.github.composefluent.icons.regular.Share
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -94,10 +99,16 @@ import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
+import ua.syt0r.kanji.presentation.common.ui.SettingsRow
+import ua.syt0r.kanji.presentation.common.ui.SettingsRowDivider
 import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.ui.TutorialDialog
@@ -140,8 +151,6 @@ fun GeneralDashboardScreenUI(
 
         Header(screenState)
 
-        ScreenDivider()
-
         StudyTargets(
             state = screenState,
             showEditDialog = { showStudyTargetsEditDialog = true },
@@ -156,37 +165,32 @@ fun GeneralDashboardScreenUI(
             }
         )
 
-        ScreenDivider()
-
-        AppListItem(
-            onClick = textAnalysisClick,
-            headlineContent = { Text(stringResource(Res.string.general_dashboard_text_analysis)) },
-            trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
-        )
-
-        SocialButton(
-            selected = socialClick
-        )
-
-        AppListItem(
-            onClick = downloadsClick,
-            headlineContent = { Text(stringResource(Res.string.general_dashboard_downloads)) },
-            trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
-        )
-
-        AppListItem(
-            onClick = { showTutorialDialog = true },
-            headlineContent = { Text(stringResource(Res.string.general_dashboard_tutorial)) },
-            trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
-        )
+        EijiCard(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                SettingsRow(
+                    title = stringResource(Res.string.general_dashboard_text_analysis),
+                    icon = Icons.Regular.BookSearch,
+                    onClick = textAnalysisClick
+                )
+                SettingsRowDivider()
+                SocialButton(selected = socialClick)
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(Res.string.general_dashboard_downloads),
+                    icon = Icons.Regular.ArrowDownload,
+                    onClick = downloadsClick
+                )
+                SettingsRowDivider()
+                SettingsRow(
+                    title = stringResource(Res.string.general_dashboard_tutorial),
+                    icon = Icons.Regular.QuestionCircle,
+                    onClick = { showTutorialDialog = true }
+                )
+            }
+        }
 
     }
 
-}
-
-@Composable
-private fun ScreenDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
 }
 
 @Composable
@@ -258,23 +262,28 @@ private fun StudyTargetsEditDialog(
 private fun SocialButton(selected: (SocialButton) -> Unit) {
     var showDropdown by rememberSaveable { mutableStateOf(false) }
 
-    AppListItem(
+    SettingsRow(
+        title = stringResource(Res.string.general_dashboard_social),
+        icon = Icons.Regular.Share,
         onClick = { showDropdown = true },
-        headlineContent = { Text(stringResource(Res.string.general_dashboard_social)) },
         trailingContent = {
-            Icon(Icons.Regular.ChevronRight, null)
-            AppDropdownMenu(
-                expanded = showDropdown,
-                onDismissRequest = { showDropdown = false }
-            ) {
-                SocialButton.entries.forEach {
-                    AppDropdownMenuItem(
-                        onClick = { selected(it) },
-                        content = {
-                            Icon(painterResource(it.icon), null)
-                            Text(stringResource(it.title))
-                        }
-                    )
+            Box {
+                AppDropdownMenu(
+                    expanded = showDropdown,
+                    onDismissRequest = { showDropdown = false }
+                ) {
+                    SocialButton.entries.forEach {
+                        AppDropdownMenuItem(
+                            onClick = {
+                                showDropdown = false
+                                selected(it)
+                            },
+                            content = {
+                                Icon(painterResource(it.icon), null)
+                                Text(stringResource(it.title))
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -293,16 +302,19 @@ private fun StudyTargets(
     notifyNothingLeftToStudy: () -> Unit
 ) {
 
-    Column {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+    ) {
 
         Row(
-            modifier = Modifier.padding(start = 24.dp, end = 16.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
 
             Text(
                 text = stringResource(Res.string.general_dashboard_study_target_title),
-                style = MaterialTheme.typography.titleLarge.copyCentered()
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
             )
             var showPopup by remember { mutableStateOf(false) }
 
@@ -348,59 +360,77 @@ private fun StudyTargets(
         val displayList = state.studyTargets.value.filter { it.enabled }
 
         if (displayList.isEmpty()) {
-            AppListItem(
-                onClick = showEditDialog,
-                headlineContent = {
+            val interactionSource = remember { MutableInteractionSource() }
+            EijiCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pressScale(interactionSource, pressedScale = 0.985f)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = LocalIndication.current,
+                            onClick = showEditDialog
+                        )
+                        .padding(Dimens.CardPadding),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                ) {
                     Text(
                         text = stringResource(Res.string.general_dashboard_study_target_empty),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
                     )
-                },
-                trailingContent = {
                     Icon(
                         imageVector = Icons.Regular.ChevronRight,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
+                }
+            }
         } else {
-            displayList.forEach {
-                StudyTargetItem(
-                    studyTargetState = it,
-                    createDeck = {
-                        when (it.studyTarget.practiceType) {
-                            is LetterPracticeType -> navigateToCreateLetterDeck()
-                            is VocabPracticeType -> navigateToCreateVocabDeck()
-                        }
-                    },
-                    startPractice = { cards ->
-                        if (cards.isEmpty()) {
-                            notifyNothingLeftToStudy()
-                            return@StudyTargetItem
-                        }
-                        when (val practiceType = it.studyTarget.practiceType) {
-                            is LetterPracticeType -> {
-                                val configuration = LetterPracticeScreenConfiguration(
-                                    cards = cards as List<LetterPracticeScreenConfiguration.Card>,
-                                    practiceType = ScreenLetterPracticeType.from(practiceType)
-                                )
-                                val destination = MainDestination.LetterPractice(configuration)
-                                navigateToLetterPractice(destination)
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+            ) {
+                displayList.forEach {
+                    StudyTargetItem(
+                        studyTargetState = it,
+                        createDeck = {
+                            when (it.studyTarget.practiceType) {
+                                is LetterPracticeType -> navigateToCreateLetterDeck()
+                                is VocabPracticeType -> navigateToCreateVocabDeck()
                             }
+                        },
+                        startPractice = { cards ->
+                            if (cards.isEmpty()) {
+                                notifyNothingLeftToStudy()
+                                return@StudyTargetItem
+                            }
+                            when (val practiceType = it.studyTarget.practiceType) {
+                                is LetterPracticeType -> {
+                                    val configuration = LetterPracticeScreenConfiguration(
+                                        cards = cards as List<LetterPracticeScreenConfiguration.Card>,
+                                        practiceType = ScreenLetterPracticeType.from(practiceType)
+                                    )
+                                    val destination = MainDestination.LetterPractice(configuration)
+                                    navigateToLetterPractice(destination)
+                                }
 
-                            is VocabPracticeType -> {
-                                val configuration = VocabPracticeScreenConfiguration(
-                                    cards = cards as List<VocabPracticeScreenConfiguration.Card>,
-                                    practiceType = ScreenVocabPracticeType.from(practiceType)
-                                )
-                                val destination = MainDestination.VocabPractice(configuration)
-                                navigateToVocabPractice(destination)
+                                is VocabPracticeType -> {
+                                    val configuration = VocabPracticeScreenConfiguration(
+                                        cards = cards as List<VocabPracticeScreenConfiguration.Card>,
+                                        practiceType = ScreenVocabPracticeType.from(practiceType)
+                                    )
+                                    val destination = MainDestination.VocabPractice(configuration)
+                                    navigateToVocabPractice(destination)
+                                }
                             }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
 
@@ -418,45 +448,63 @@ fun StudyTargetItem(
 
     val studyTarget = studyTargetState.studyTarget
     val studyProgress = studyTargetState.progress
+    val interactionSource = remember { MutableInteractionSource() }
 
-    AppListItem(
-        onClick = {
-            when (studyProgress) {
-                StudyTargetProgress.NoDecks -> createDeck()
-                is StudyTargetProgress.WithDecks -> {
-                    startPractice(studyProgress.options.combinedCards)
-                }
-            }
-        },
-        headlineContent = {
-            Text(
-                stringResource(studyTarget.categoryTitle) + "・" + stringResource(studyTarget.typeTitleRes)
-            )
-        },
-        trailingContent = {
-            Icon(
-                imageVector = Icons.Regular.ChevronRight,
-                contentDescription = null
-            )
-        },
-        supportingContent = {
-            if (studyProgress is StudyTargetProgress.NoDecks) {
-                Text(stringResource(Res.string.general_dashboard_study_target_no_decks))
-                return@AppListItem
-            }
-
-            studyProgress as StudyTargetProgress.WithDecks
-
-            Column(
-                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingTiny)
+    EijiCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale(interactionSource, pressedScale = 0.985f)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = {
+                        when (studyProgress) {
+                            StudyTargetProgress.NoDecks -> createDeck()
+                            is StudyTargetProgress.WithDecks -> {
+                                startPractice(studyProgress.options.combinedCards)
+                            }
+                        }
+                    }
+                )
+                .padding(Dimens.CardPadding),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
             ) {
+                Text(
+                    text = stringResource(studyTarget.categoryTitle) + " · " + stringResource(studyTarget.typeTitleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    imageVector = Icons.Regular.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            if (studyProgress is StudyTargetProgress.NoDecks) {
+                Text(
+                    text = stringResource(Res.string.general_dashboard_study_target_no_decks),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                studyProgress as StudyTargetProgress.WithDecks
 
                 FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .offset(-Dimens.SpacingMid)
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
                 ) {
-
                     ClickableStudyRow(
                         imageVector = Icons.Regular.HatGraduation,
                         title = stringResource(Res.string.srs_status_new),
@@ -470,34 +518,42 @@ fun StudyTargetItem(
                         count = studyProgress.options.dueCards.size,
                         onClick = { startPractice(studyProgress.options.dueCards) }
                     )
-
                 }
+
+                val animatedProgress by animateFloatAsState(
+                    targetValue = studyProgress.totalProgress.coerceIn(0f, 1f),
+                    animationSpec = Motion.tweenSpec(
+                        ms = Motion.ProgressDurationMs,
+                        easing = Motion.EmphasizedDecelerate
+                    ),
+                    label = "studyTargetProgress"
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
                 ) {
-
                     LinearProgressIndicator(
-                        progress = studyProgress.totalProgress,
+                        progress = animatedProgress,
                         modifier = Modifier
                             .weight(1f)
-                            .height(6.dp),
+                            .height(7.dp)
+                            .clip(RoundedCornerShape(4.dp)),
                         color = MaterialTheme.colorScheme.primary,
-                        backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
+                        backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         strokeCap = StrokeCap.Round
                     )
 
                     Text(
                         text = studyProgress.totalProgress.times(100).roundToInt().toString() + "%",
-                        style = LocalTextStyle.current.copyCentered()
+                        style = MaterialTheme.typography.labelMedium.copyCentered(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-
                 }
             }
         }
-    )
+    }
 }
 
 @Composable
@@ -507,26 +563,47 @@ private fun ClickableStudyRow(
     count: Int,
     onClick: () -> Unit
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val chipShape = RoundedCornerShape(Dimens.RadiusSmall)
+    val containerColor = if (count > 0) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (count > 0) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
     Row(
         modifier = Modifier
-            .clip(MaterialTheme.shapes.extraSmall)
-            .clickable(onClick = onClick)
-            .padding(horizontal = Dimens.SpacingMid, vertical = Dimens.SpacingSmall),
+            .pressScale(interactionSource, pressedScale = 0.96f)
+            .clip(chipShape)
+            .background(containerColor)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick
+            )
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         val iconSize = 18.dp
         Icon(
             imageVector = imageVector,
             contentDescription = null,
+            tint = contentColor,
             modifier = Modifier.size(iconSize)
         )
 
-        val textStyle = LocalTextStyle.current.copyCentered()
+        val textStyle = MaterialTheme.typography.labelMedium.copyCentered()
 
         Text(
             text = title,
-            style = textStyle
+            style = textStyle,
+            color = contentColor
         )
 
         if (count == 0) {
@@ -539,31 +616,27 @@ private fun ClickableStudyRow(
         } else {
             Text(
                 text = count.toString(),
-                style = textStyle
+                style = MaterialTheme.typography.labelLarge.copyCentered(),
+                color = MaterialTheme.colorScheme.primary
             )
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Header(state: ScreenState.Loaded) {
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(
-                horizontal = 20.dp,
-                vertical = 4.dp
-            )
-            .padding(AppListItemDefaults.ExtraPaddings)
             .height(IntrinsicSize.Max),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
     ) {
         fun Int.numberOrDash(): String = if (this == 0) "-" else toString()
         HeaderStatItem(
             title = stringResource(Res.string.general_dashboard_header_streak_current),
             text = state.stats.currentStreak.numberOrDash(),
+            highlight = state.stats.currentStreak > 0,
             modifier = Modifier.weight(1f)
         )
         HeaderStatItem(
@@ -574,36 +647,42 @@ private fun Header(state: ScreenState.Loaded) {
         HeaderStatItem(
             title = stringResource(Res.string.general_dashboard_header_reviews),
             text = state.stats.reviewsToday.numberOrDash(),
+            highlight = state.stats.reviewsToday > 0,
             modifier = Modifier.weight(1f)
         )
     }
 }
 
 @Composable
-private fun HeaderStatItem(title: String, text: String, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.height(IntrinsicSize.Max),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+private fun HeaderStatItem(
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    highlight: Boolean = false
+) {
+    EijiCard(
+        modifier = modifier.fillMaxHeight()
     ) {
-
         Column(
-            modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = Dimens.SpacingBig, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall,
+                text = text,
+                style = MaterialTheme.typography.headlineSmall,
+                color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = text,
-                style = MaterialTheme.typography.titleLarge,
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
-
     }
 }
 
@@ -615,11 +694,15 @@ private fun ScreenLayout(
 ) {
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val reducedMotion = LocalReducedMotion.current
 
-    Box {
+    Box(modifier = Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = state.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() }
+            transitionSpec = {
+                Motion.fadeTransition(reducedMotion = reducedMotion) using snapSizeTransform()
+            },
+            label = "GeneralDashboardState"
         ) { screenState ->
 
             when (screenState) {
@@ -628,20 +711,20 @@ private fun ScreenLayout(
                 }
 
                 is ScreenState.Loaded -> Column(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                         .wrapContentWidth()
-                        .width(400.dp)
+                        .widthIn(max = Dimens.CompactContentWidth)
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = Dimens.ContentPadding,
+                            vertical = if (LocalOrientation.current == Orientation.Landscape) Dimens.ContentPadding else Dimens.SpacingBig
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSection)
                 ) {
-
-                    if (LocalOrientation.current == Orientation.Landscape) {
-                        Spacer(Modifier.height(20.dp))
-                    }
-
                     content(screenState, snackbarHostState)
-
-                    Spacer(Modifier.height(20.dp))
-
+                    Spacer(Modifier.height(Dimens.SpacingMid))
                 }
 
             }
@@ -654,7 +737,7 @@ private fun ScreenLayout(
             snackbar = {
                 Snackbar(
                     snackbarData = it,
-                    containerColor = MaterialTheme.colorScheme.surfaceDim,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     actionContentColor = MaterialTheme.colorScheme.primary,
                     dismissActionContentColor = MaterialTheme.colorScheme.onSurface

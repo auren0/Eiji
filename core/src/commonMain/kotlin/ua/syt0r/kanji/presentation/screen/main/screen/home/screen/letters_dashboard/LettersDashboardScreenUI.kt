@@ -1,9 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentSize
@@ -18,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.DeckDashboardEmptyState
@@ -48,10 +47,14 @@ fun LettersDashboardScreenUI(
     Box {
 
         val extraListSpacerState = rememberExtraListSpacerState()
+        val reducedMotion = LocalReducedMotion.current
 
         AnimatedContent(
             targetState = state.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() using snapSizeTransform() },
+            transitionSpec = {
+                Motion.fadeTransition(reducedMotion = reducedMotion) using snapSizeTransform()
+            },
+            label = "LettersDashboardState"
         ) { screenState ->
             when (screenState) {
                 ScreenState.Loading -> {
@@ -151,7 +154,8 @@ private fun DeckDashboardListState.addBrowseItems(
             studyProgress = studyProgress.value,
             onDetailsClick = { navigateToDetails(item) },
             onEditClick = { navigateToEdit(item) },
-            navigateToPractice = { navigateToPractice(item, practiceType.value, it) }
+            navigateToPractice = { navigateToPractice(item, practiceType.value, it) },
+            modifier = Modifier.animateItem()
         )
     }
 

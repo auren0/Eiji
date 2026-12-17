@@ -3,10 +3,14 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_com
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.BookInformation
@@ -32,6 +37,7 @@ import io.github.composefluent.icons.regular.ChevronDown
 import io.github.composefluent.icons.regular.MoreVertical
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -70,7 +76,12 @@ import ua.syt0r.kanji.presentation.common.AppDropdownMenu
 import ua.syt0r.kanji.presentation.common.AppDropdownMenuItem
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.textDp
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import kotlin.time.Duration
 
 const val DeckDashboardListItemHeaderButtonTestTag = "item_header"
@@ -84,54 +95,93 @@ fun <T> DeckDashboardListItem(
     studyProgress: DeckStudyProgress<T>,
     onDetailsClick: () -> Unit,
     onEditClick: () -> Unit,
-    navigateToPractice: (List<T>) -> Unit
+    navigateToPractice: (List<T>) -> Unit,
+    modifier: Modifier = Modifier
 ) {
 
     var expanded by rememberSaveable(itemKey) { mutableStateOf(false) }
+    val reducedMotion = LocalReducedMotion.current
+    val headerInteractionSource = remember { MutableInteractionSource() }
 
-    Column(
-        modifier = Modifier.clip(MaterialTheme.shapes.large)
-            .padding(horizontal = 20.dp)
+    EijiCard(
+        modifier = modifier
+            .padding(horizontal = Dimens.ContentPadding)
+            .fillMaxWidth()
     ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
 
-        Row(
-            modifier = Modifier
-                .clip(MaterialTheme.shapes.large)
-                .clickable(onClick = { expanded = !expanded })
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .testTag(DeckDashboardListItemHeaderButtonTestTag),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-
-            DeckDashboardListItemHeader(
-                title = title,
-                expanded = expanded,
-                elapsedSinceLastReview = elapsedSinceLastReview,
-                onDetailsClick = onDetailsClick,
-                onEditClick = onEditClick,
-                indicatorContent = {
-                    PendingReviewsCountIndicator(
-                        showNewIndicator = showNewIndicator,
-                        new = studyProgress.dailyNew.size,
-                        due = studyProgress.dailyDue.size
+            Row(
+                modifier = Modifier
+                    .pressScale(headerInteractionSource, pressedScale = 0.985f)
+                    .clickable(
+                        interactionSource = headerInteractionSource,
+                        indication = LocalIndication.current,
+                        onClick = { expanded = !expanded }
                     )
-                },
-            )
-        }
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
+                    .padding(vertical = Dimens.SpacingSmall)
+                    .testTag(DeckDashboardListItemHeaderButtonTestTag),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+            ) {
 
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(),
-            exit = shrinkVertically()
-        ) {
-            DeckDashboardListItemDetails(
-                studyProgress = studyProgress,
-                navigateToPractice = navigateToPractice
-            )
-        }
+                DeckDashboardListItemHeader(
+                    title = title,
+                    expanded = expanded,
+                    elapsedSinceLastReview = elapsedSinceLastReview,
+                    onDetailsClick = onDetailsClick,
+                    onEditClick = onEditClick,
+                    indicatorContent = {
+                        PendingReviewsCountIndicator(
+                            showNewIndicator = showNewIndicator,
+                            new = studyProgress.dailyNew.size,
+                            due = studyProgress.dailyDue.size
+                        )
+                    },
+                )
+            }
 
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(
+                    animationSpec = Motion.tweenSpec(
+                        ms = Motion.StandardDurationMs,
+                        easing = Motion.EmphasizedDecelerate,
+                        reducedMotion = reducedMotion
+                    )
+                ) + fadeIn(
+                    animationSpec = Motion.tweenSpec(
+                        ms = Motion.StandardDurationMs,
+                        reducedMotion = reducedMotion
+                    )
+                ),
+                exit = shrinkVertically(
+                    animationSpec = Motion.tweenSpec(
+                        ms = Motion.FastDurationMs,
+                        reducedMotion = reducedMotion
+                    )
+                ) + fadeOut(
+                    animationSpec = Motion.tweenSpec(
+                        ms = Motion.FastDurationMs,
+                        reducedMotion = reducedMotion
+                    )
+                )
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = Dimens.CardPadding),
+                        thickness = Dimens.DividerThickness,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                    )
+                    DeckDashboardListItemDetails(
+                        studyProgress = studyProgress,
+                        navigateToPractice = navigateToPractice
+                    )
+                }
+            }
+
+        }
     }
 
 }
@@ -148,27 +198,38 @@ fun RowScope.DeckDashboardListItemHeader(
 
     Box(
         modifier = Modifier
-            .padding(start = 16.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, CircleShape)
-            .padding(2.dp)
-            .size(20.dp)
+            .padding(start = Dimens.CardPadding)
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)),
+        contentAlignment = Alignment.Center
     ) {
-        val rotation = animateFloatAsState(if (expanded) -180f else 0f)
+        val rotation by animateFloatAsState(
+            targetValue = if (expanded) -180f else 0f,
+            animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+            label = "deckExpandChevron"
+        )
         Icon(
             imageVector = Icons.Regular.ChevronDown,
             contentDescription = null,
-            modifier = Modifier.graphicsLayer { rotationZ = rotation.value }
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .size(18.dp)
+                .graphicsLayer { rotationZ = rotation }
         )
     }
 
     Column(
-        modifier = Modifier.weight(1f)
+        modifier = Modifier
+            .weight(1f)
             .padding(vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
 
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
         )
 
         Text(
@@ -176,6 +237,7 @@ fun RowScope.DeckDashboardListItemHeader(
                 commonDashboard.itemTimeMessage(elapsedSinceLastReview)
             },
             style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
     }
@@ -185,7 +247,8 @@ fun RowScope.DeckDashboardListItemHeader(
     var showDropdown by remember { mutableStateOf(false) }
 
     IconButton(
-        onClick = { showDropdown = true }
+        onClick = { showDropdown = true },
+        modifier = Modifier.padding(end = 4.dp)
     ) {
 
         Icon(Icons.Regular.MoreVertical, null)
@@ -196,7 +259,10 @@ fun RowScope.DeckDashboardListItemHeader(
         ) {
 
             AppDropdownMenuItem(
-                onClick = onDetailsClick,
+                onClick = {
+                    showDropdown = false
+                    onDetailsClick()
+                },
                 content = {
                     Icon(Icons.Regular.BookInformation, null)
                     Text(stringResource(Res.string.common_dashboard_deck_details))
@@ -204,7 +270,10 @@ fun RowScope.DeckDashboardListItemHeader(
             )
 
             AppDropdownMenuItem(
-                onClick = onEditClick,
+                onClick = {
+                    showDropdown = false
+                    onEditClick()
+                },
                 content = {
                     Icon(Icons.Regular.Edit, null)
                     Text(stringResource(Res.string.common_dashboard_deck_edit))
@@ -230,18 +299,22 @@ private fun PendingReviewsCountIndicator(
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.height(IntrinsicSize.Min)
-            .widthIn(30.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.small)
-            .padding(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .height(IntrinsicSize.Min)
+            .widthIn(32.dp)
+            .background(
+                MaterialTheme.colorScheme.surfaceContainerHigh,
+                RoundedCornerShape(Dimens.RadiusSmall)
+            )
+            .padding(horizontal = 8.dp, vertical = 6.dp)
             .wrapContentSize()
     ) {
 
         CompositionLocalProvider(
             LocalTextStyle provides MaterialTheme.typography.labelSmall.copy(
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurface
             )
         ) {
             if (showNew) {
@@ -264,23 +337,22 @@ fun <T> DeckDashboardListItemDetails(
 ) {
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.padding(horizontal = 10.dp).padding(top = 10.dp)
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig),
+        modifier = Modifier.padding(Dimens.CardPadding)
     ) {
 
         val strings = resolveString { commonDashboard }
 
         Row(
             modifier = Modifier.height(IntrinsicSize.Min),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(20.dp)
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
         ) {
 
             Column(
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-
-                Spacer(Modifier.weight(1f))
 
                 IndicatorTextRow(
                     color = MaterialTheme.colorScheme.outline,
@@ -310,25 +382,34 @@ fun <T> DeckDashboardListItemDetails(
                     onClick = navigateToPractice
                 )
 
-                Spacer(Modifier.weight(1f))
-
-                Text(
-                    text = strings.dailyPracticeTitle,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(start = 6.dp, top = 10.dp)
-                )
-
             }
 
             Box(
-                modifier = Modifier.padding(end = 6.dp).size(120.dp)
+                modifier = Modifier.size(116.dp)
             ) {
+
+                val progressAnimSpec = Motion.tweenSpec<Float>(
+                    ms = Motion.ProgressDurationMs,
+                    easing = Motion.EmphasizedDecelerate
+                )
 
                 PieIndicator(
                     max = studyProgress.all.size.toFloat(),
-                    known = animateFloatAsState(targetValue = studyProgress.completed.size.toFloat()),
-                    review = animateFloatAsState(targetValue = studyProgress.due.size.toFloat()),
-                    new = animateFloatAsState(targetValue = studyProgress.new.size.toFloat()),
+                    known = animateFloatAsState(
+                        targetValue = studyProgress.completed.size.toFloat(),
+                        animationSpec = progressAnimSpec,
+                        label = "pieKnown"
+                    ),
+                    review = animateFloatAsState(
+                        targetValue = studyProgress.due.size.toFloat(),
+                        animationSpec = progressAnimSpec,
+                        label = "pieReview"
+                    ),
+                    new = animateFloatAsState(
+                        targetValue = studyProgress.new.size.toFloat(),
+                        animationSpec = progressAnimSpec,
+                        label = "pieNew"
+                    ),
                     modifier = Modifier.fillMaxSize()
                 )
 
@@ -336,16 +417,17 @@ fun <T> DeckDashboardListItemDetails(
                     text = buildAnnotatedString {
                         withStyle(
                             SpanStyle(
-                                fontWeight = FontWeight.Light,
-                                fontSize = 14.textDp,
+                                fontWeight = FontWeight.Normal,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 12.textDp,
                             )
                         ) { append(strings.itemGraphProgressTitle) }
                         append("\n")
                         withStyle(
                             SpanStyle(
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 22.textDp
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 20.textDp
                             )
                         ) {
                             append(strings.itemGraphProgressValue(studyProgress.completionPercentage()))
@@ -359,24 +441,31 @@ fun <T> DeckDashboardListItemDetails(
 
         }
 
-        Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
-                .padding(horizontal = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-
-            QuickPracticeButton(
-                enabled = studyProgress.dailyNew.isNotEmpty(),
-                text = strings.dailyPracticeNew(studyProgress.dailyNew.size),
-                onClick = { navigateToPractice(studyProgress.dailyNew) }
+        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)) {
+            Text(
+                text = strings.dailyPracticeTitle,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
             )
 
-            QuickPracticeButton(
-                enabled = studyProgress.dailyDue.isNotEmpty(),
-                text = strings.dailyPracticeDue(studyProgress.dailyDue.size),
-                onClick = { navigateToPractice(studyProgress.dailyDue) }
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+            ) {
 
+                QuickPracticeButton(
+                    enabled = studyProgress.dailyNew.isNotEmpty(),
+                    text = strings.dailyPracticeNew(studyProgress.dailyNew.size),
+                    onClick = { navigateToPractice(studyProgress.dailyNew) }
+                )
+
+                QuickPracticeButton(
+                    enabled = studyProgress.dailyDue.isNotEmpty(),
+                    text = strings.dailyPracticeDue(studyProgress.dailyDue.size),
+                    onClick = { navigateToPractice(studyProgress.dailyDue) }
+                )
+
+            }
         }
 
     }
@@ -391,14 +480,22 @@ private fun <T> ColumnScope.IndicatorTextRow(
     onClick: (List<T>) -> Unit
 ) {
 
+    val interactionSource = remember { MutableInteractionSource() }
+
     Row(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(enabled = items.isNotEmpty(), onClick = { onClick(items) })
-            .padding(start = 10.dp, end = 4.dp)
+            .pressScale(interactionSource, pressedScale = 0.98f)
+            .clip(RoundedCornerShape(Dimens.RadiusSmall))
+            .clickable(
+                enabled = items.isNotEmpty(),
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = { onClick(items) }
+            )
+            .padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
 
         Box(
@@ -412,25 +509,27 @@ private fun <T> ColumnScope.IndicatorTextRow(
             text = buildAnnotatedString {
                 withStyle(
                     SpanStyle(
-                        fontWeight = FontWeight.Light,
+                        fontWeight = FontWeight.Normal,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 14.sp,
                     )
                 ) { append(label) }
                 withStyle(
                     SpanStyle(
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 22.sp
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontSize = 18.sp
                     )
                 ) { append(" ${items.size}") }
             },
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Start
         )
 
         Icon(
             imageVector = Icons.Regular.ChevronRight,
             contentDescription = null,
-            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).size(24.dp)
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).size(20.dp)
         )
 
     }
@@ -449,6 +548,7 @@ private fun PieIndicator(
     val knownColor = MaterialTheme.extraColorScheme.success
     val newColor = MaterialTheme.extraColorScheme.new
     val dueColor = MaterialTheme.extraColorScheme.due
+    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
 
     Canvas(
         modifier = modifier
@@ -461,6 +561,16 @@ private fun PieIndicator(
         )
         val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
         val arcOffset = Offset(strokeWidth, strokeWidth).div(2f)
+
+        drawArc(
+            size = arcSize,
+            topLeft = arcOffset,
+            color = trackColor,
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            style = strokeStyle
+        )
 
         if (max == 0f) {
             drawArc(
@@ -483,15 +593,17 @@ private fun PieIndicator(
 
         var accumulatedAngle = 0f
         strokeParts.forEach { (color, value) ->
-            drawArc(
-                size = arcSize,
-                topLeft = arcOffset,
-                color = color,
-                startAngle = 270f + accumulatedAngle / max * 360,
-                sweepAngle = value / max * 360,
-                useCenter = false,
-                style = strokeStyle
-            )
+            if (value > 0f) {
+                drawArc(
+                    size = arcSize,
+                    topLeft = arcOffset,
+                    color = color,
+                    startAngle = 270f + accumulatedAngle / max * 360,
+                    sweepAngle = value / max * 360,
+                    useCenter = false,
+                    style = strokeStyle
+                )
+            }
             accumulatedAngle += value
         }
 
@@ -505,17 +617,22 @@ private fun RowScope.QuickPracticeButton(
     onClick: () -> Unit
 ) {
 
+    val interactionSource = remember { MutableInteractionSource() }
+
     FilledTonalButton(
         onClick = onClick,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier
+            .weight(1f)
+            .pressScale(interactionSource, pressedScale = 0.97f),
+        interactionSource = interactionSource,
         colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
         ),
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
         enabled = enabled
     ) {
-        Text(text)
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 
 }

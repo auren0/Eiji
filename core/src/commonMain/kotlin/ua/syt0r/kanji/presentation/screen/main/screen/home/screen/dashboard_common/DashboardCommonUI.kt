@@ -1,16 +1,16 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -70,6 +70,11 @@ import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.ScreenPracticeType
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.textDp
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FilledTextField
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -84,17 +89,17 @@ fun DeckDashboardLoadedStateContainer(
     val orientation = LocalOrientation.current
 
     LazyColumn(
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig),
+        contentPadding = PaddingValues(
+            top = if (orientation == Orientation.Landscape) Dimens.ContentPadding else Dimens.SpacingBig,
+            bottom = Dimens.SpacingBig
+        ),
         modifier = Modifier
             .fillMaxSize()
             .wrapContentWidth()
-            .widthIn(max = 400.dp)
+            .widthIn(max = Dimens.CompactContentWidth)
             .onGloballyPositioned { extraListSpacerState.updateList(it) }
     ) {
-
-        if (orientation == Orientation.Landscape) {
-            item { Spacer(Modifier.height(20.dp)) }
-        }
 
         content()
 
@@ -114,51 +119,56 @@ fun DeckDashboardListState.addMergeItems(
 
     item {
 
-        Column(
-            modifier = Modifier.padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+        EijiCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ContentPadding)
         ) {
-            val strings = resolveString { commonDashboard }
-            Text(
-                text = strings.mergeTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
-
-            FilledTextField(
-                value = title,
-                onValueChange = { title = it },
-                modifier = Modifier.fillMaxWidth(),
-                hintContent = {
-                    Text(
-                        text = strings.mergeTitleHint,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                    )
-                },
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            Column(
+                modifier = Modifier.padding(Dimens.CardPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
             ) {
+                val strings = resolveString { commonDashboard }
                 Text(
-                    text = strings.mergeSelectedCount(selected.size),
-                    fontWeight = FontWeight.Light,
-                    modifier = Modifier.weight(1f)
+                    text = strings.mergeTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
                 )
-                TextButton(
-                    onClick = { selected = emptySet() },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    )
+
+                FilledTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    hintContent = {
+                        Text(
+                            text = strings.mergeTitleHint,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    },
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
                 ) {
-                    Text(strings.mergeClearSelectionButton)
-                    Icon(Icons.Regular.Dismiss, null)
+                    Text(
+                        text = strings.mergeSelectedCount(selected.size),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = { selected = emptySet() },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) {
+                        Text(strings.mergeClearSelectionButton)
+                        Icon(Icons.Regular.Dismiss, null)
+                    }
                 }
             }
-
         }
 
     }
@@ -173,24 +183,40 @@ fun DeckDashboardListState.addMergeItems(
         val onClick = {
             selected = selected.run { if (isSelected) minus(it.deckId) else plus(it.deckId) }
         }
-        Row(
+        val interactionSource = remember { MutableInteractionSource() }
+        EijiCard(
             modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .clip(MaterialTheme.shapes.large)
-                .clickable(onClick = onClick)
+                .animateItem()
+                .padding(horizontal = Dimens.ContentPadding)
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .pressScale(interactionSource, pressedScale = 0.985f),
+            containerColor = if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            }
         ) {
-            Text(
-                text = it.title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
-            RadioButton(
-                selected = isSelected,
-                onClick = onClick
-            )
+            Row(
+                modifier = Modifier
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        onClick = onClick
+                    )
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.CardPadding, vertical = Dimens.SpacingMid),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = it.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                RadioButton(
+                    selected = isSelected,
+                    onClick = onClick
+                )
+            }
         }
     }
 
@@ -206,36 +232,41 @@ fun DeckDashboardListState.addSortItems(
     var sortByReviewTime by listMode.sortByReviewTime
 
     item {
-        Text(
-            text = resolveString { commonDashboard.sortTitle },
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.fillMaxWidth()
-                .padding(horizontal = 36.dp)
-                .wrapContentSize()
-        )
-    }
-
-    item {
         val toggleSwitchValue = { sortByReviewTime = !sortByReviewTime }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        EijiCard(
             modifier = Modifier
-                .padding(horizontal = 20.dp)
-                .clip(MaterialTheme.shapes.large)
-                .clickable(onClick = toggleSwitchValue)
-                .padding(start = 16.dp, end = 8.dp)
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ContentPadding)
         ) {
-            Text(
-                text = resolveString { commonDashboard.sortByTimeTitle },
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f)
-            )
-            Switch(
-                checked = sortByReviewTime,
-                onCheckedChange = { toggleSwitchValue() }
-            )
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(Dimens.CardPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+            ) {
+                Text(
+                    text = resolveString { commonDashboard.sortTitle },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(Dimens.RadiusMedium))
+                        .clickable(onClick = toggleSwitchValue)
+                        .padding(vertical = Dimens.SpacingSmall)
+                ) {
+                    Text(
+                        text = resolveString { commonDashboard.sortByTimeTitle },
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Switch(
+                        checked = sortByReviewTime,
+                        onCheckedChange = { toggleSwitchValue() }
+                    )
+                }
+            }
         }
     }
 
@@ -246,45 +277,50 @@ fun DeckDashboardListState.addSortItems(
         items = reorderedList,
         key = { _, item -> listModeKey to item.deckId }
     ) { index, item ->
-        Row(
+        EijiCard(
             modifier = Modifier
                 .animateItem()
-                .clip(MaterialTheme.shapes.large)
+                .padding(horizontal = Dimens.ContentPadding)
                 .fillMaxWidth()
-                .padding(start = 36.dp, end = 18.dp),
-            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
-            Row {
-                IconButton(
-                    onClick = {
-                        val currentList = reorderedList
-                        if (index == currentList.size - 1) return@IconButton
-                        reorderedList = currentList.withSwappedItems(
-                            index1 = index,
-                            index2 = index + 1
-                        )
-                    },
-                    enabled = sortEnabled
-                ) {
-                    Icon(Icons.Regular.ChevronDown, null)
-                }
-                IconButton(
-                    onClick = {
-                        if (index == 0) return@IconButton
-                        val currentList = reorderedList
-                        reorderedList = currentList.withSwappedItems(
-                            index1 = index,
-                            index2 = index - 1
-                        )
-                    },
-                    enabled = sortEnabled
-                ) {
-                    Icon(Icons.Regular.ChevronUp, null)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Dimens.CardPadding, end = Dimens.SpacingMid, top = Dimens.SpacingSmall, bottom = Dimens.SpacingSmall),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                Row {
+                    IconButton(
+                        onClick = {
+                            val currentList = reorderedList
+                            if (index == currentList.size - 1) return@IconButton
+                            reorderedList = currentList.withSwappedItems(
+                                index1 = index,
+                                index2 = index + 1
+                            )
+                        },
+                        enabled = sortEnabled
+                    ) {
+                        Icon(Icons.Regular.ChevronDown, null)
+                    }
+                    IconButton(
+                        onClick = {
+                            if (index == 0) return@IconButton
+                            val currentList = reorderedList
+                            reorderedList = currentList.withSwappedItems(
+                                index1 = index,
+                                index2 = index - 1
+                            )
+                        },
+                        enabled = sortEnabled
+                    ) {
+                        Icon(Icons.Regular.ChevronUp, null)
+                    }
                 }
             }
         }
@@ -310,14 +346,22 @@ fun LazyListScope.deckDashboardListModeButtons(
     sortDecks: (DecksSortRequestData) -> Unit,
 ) = item {
 
+    val reducedMotion = LocalReducedMotion.current
+
     Row(
-        modifier = Modifier.fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .clip(MaterialTheme.shapes.large)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ContentPadding)
     ) {
         AnimatedContent(
             targetState = listState.mode.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() }
+            transitionSpec = {
+                Motion.fadeTransition(
+                    ms = Motion.FastDurationMs,
+                    reducedMotion = reducedMotion
+                )
+            },
+            label = "DeckListModeButtons"
         ) {
 
             val strings = resolveString { commonDashboard }
@@ -433,13 +477,17 @@ private fun RowScope.OptionButton(
 
         else -> throw IllegalStateException("Unsupported alignment")
     }
+    val interactionSource = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier
+            .weight(1f)
+            .pressScale(interactionSource, pressedScale = 0.97f),
+        interactionSource = interactionSource,
         shape = buttonShape,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface
         ),
         enabled = enabled
     ) {
@@ -451,7 +499,7 @@ private fun RowScope.OptionButton(
         )
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.align(Alignment.CenterVertically)
         )
     }
@@ -461,37 +509,46 @@ private const val InlineIconId = "icon"
 
 @Composable
 fun DeckDashboardEmptyState() {
-    Text(
-        text = resolveString { commonDashboard.emptyScreenMessage(InlineIconId) },
-        inlineContent = mapOf(
-            InlineIconId to InlineTextContent(
-                placeholder = Placeholder(
-                    width = 24.textDp,
-                    height = 24.textDp,
-                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center
-                ),
-                children = {
-                    Icon(
-                        imageVector = Icons.Regular.Add,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.fillMaxSize()
-                            .background(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.shapes.small
-                            )
-                            .padding(4.dp)
-                    )
-                }
-            )
-        ),
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .wrapContentSize()
-            .widthIn(max = 400.dp)
-            .padding(horizontal = 20.dp),
-        textAlign = TextAlign.Center
-    )
+            .padding(Dimens.ContentPadding),
+        contentAlignment = Alignment.Center
+    ) {
+        EijiCard(
+            modifier = Modifier.widthIn(max = Dimens.ScreenWidth)
+        ) {
+            Text(
+                text = resolveString { commonDashboard.emptyScreenMessage(InlineIconId) },
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                inlineContent = mapOf(
+                    InlineIconId to InlineTextContent(
+                        placeholder = Placeholder(
+                            width = 24.textDp,
+                            height = 24.textDp,
+                            placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                        ),
+                        children = {
+                            Icon(
+                                imageVector = Icons.Regular.Add,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                                modifier = Modifier.fillMaxSize()
+                                    .background(
+                                        MaterialTheme.colorScheme.primary,
+                                        RoundedCornerShape(6.dp)
+                                    )
+                                    .padding(4.dp)
+                            )
+                        }
+                    )
+                ),
+                modifier = Modifier.padding(Dimens.ContentPadding),
+                textAlign = TextAlign.Center
+            )
+        }
+    }
 }
 
 @Composable
