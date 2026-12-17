@@ -81,7 +81,8 @@ sealed interface VocabPracticeQueueItemDescriptor {
     data class Writing(
         override val cardId: Long,
         override val deckId: Long,
-        val showKanaReading: Boolean
+        val showKanaReading: Boolean,
+        val allowPeekingAtKanji: Boolean
     ) : VocabPracticeQueueItemDescriptor {
         override val practiceType: ScreenVocabPracticeType = ScreenVocabPracticeType.Writing
     }
@@ -151,7 +152,8 @@ sealed interface VocabPracticeItemData {
         val writerData: List<Pair<String, CharacterWriterData?>>,
         val vocabReference: InfoScreenData.Vocab,
         val kanaReading: String,
-        val showKanaReading: Boolean
+        val showKanaReading: Boolean,
+        val allowPeekingAtKanji: Boolean
     ) : VocabPracticeItemData {
 
         override fun toReviewState(
@@ -178,7 +180,8 @@ sealed interface VocabPracticeItemData {
             },
             vocabReference = vocabReference,
             kanaReading = kanaReading,
-            showKanaReading = showKanaReading
+            showKanaReading = showKanaReading,
+            allowPeekingAtKanji = allowPeekingAtKanji
         )
 
     }
@@ -232,13 +235,15 @@ sealed interface MutableVocabReviewState {
         override val meaning: String,
         override val vocabReference: InfoScreenData.Vocab,
         override val kanaReading: String,
-        override val showKanaReading: Boolean
+        override val showKanaReading: Boolean,
+        override val allowPeekingAtKanji: Boolean
     ) : MutableVocabReviewState, VocabReviewState.Writing {
         override val asImmutable: VocabReviewState.Writing = this
         override val selected: MutableState<VocabCharacterWritingData> = mutableStateOf(
             value = charactersData.firstOrNull { it is VocabCharacterWritingData.WithStrokes }
                 ?: charactersData.first()
         )
+        override val hasPeeked: MutableState<Boolean> = mutableStateOf(false)
     }
 
 }

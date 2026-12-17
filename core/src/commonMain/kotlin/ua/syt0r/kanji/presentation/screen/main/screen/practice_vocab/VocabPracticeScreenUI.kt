@@ -202,6 +202,14 @@ private fun ScreenConfiguration(
                     checked = showKanaReading,
                     onChange = { showKanaReading = it }
                 )
+
+                var allowPeekingAtKanji by screenState.writing.allowPeekingAtKanji
+                PracticeConfigurationOption(
+                    title = resolveString { letterPractice.allowPeekingTitle },
+                    subtitle = resolveString { letterPractice.allowPeekingMessage },
+                    checked = allowPeekingAtKanji,
+                    onChange = { allowPeekingAtKanji = it }
+                )
             }
         }
 

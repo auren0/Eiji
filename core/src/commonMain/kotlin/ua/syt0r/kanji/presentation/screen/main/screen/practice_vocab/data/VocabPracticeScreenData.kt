@@ -47,7 +47,8 @@ sealed interface VocabPracticeConfiguration {
     ) : VocabPracticeConfiguration
 
     data class Writing(
-        val showKanaReading: MutableState<Boolean>
+        val showKanaReading: MutableState<Boolean>,
+        val allowPeekingAtKanji: MutableState<Boolean>
     ) : VocabPracticeConfiguration
 
 }
@@ -79,6 +80,8 @@ sealed interface VocabReviewState {
         val selected: MutableState<VocabCharacterWritingData>
         val kanaReading: String
         val showKanaReading: Boolean
+        val allowPeekingAtKanji: Boolean
+        val hasPeeked: MutableState<Boolean>
     }
 
 }

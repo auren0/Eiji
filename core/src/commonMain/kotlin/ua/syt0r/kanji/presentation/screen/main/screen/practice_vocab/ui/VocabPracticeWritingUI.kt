@@ -2,9 +2,13 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,10 +32,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.filled.Eye
 import io.github.composefluent.icons.regular.ArrowUpRight
+import io.github.composefluent.icons.regular.Eye
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,12 +46,25 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,19 +79,24 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
+import ua.syt0r.kanji.presentation.common.ui.kanji.Kanji
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriter
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWriterDecorations
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWritingProgress
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.ExpandablePracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.ExpandableVocabPracticeAnswersRowState
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswerButtonsContainer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswers
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.SrsAnswerButton
+import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.ui.resolveWritingPracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabCharacterWritingData
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.data.VocabReviewState
 
@@ -87,12 +112,16 @@ fun VocabPracticeWritingUI(
     AutoSwitchSelectedItemLaunchedEffect(reviewState)
 
     val handleAnswer = { answer: PracticeAnswer ->
-        val updatedAnswer = answer.copy(
-            mistakes = reviewState.charactersData
-                .filterIsInstance<VocabCharacterWritingData.WithStrokes>()
-                .map { it.writerState.progress.value }
-                .filterIsInstance<CharacterWritingProgress.Completed>()
-                .sumOf { it.mistakes }
+        val totalMistakes = reviewState.charactersData
+            .filterIsInstance<VocabCharacterWritingData.WithStrokes>()
+            .map { it.writerState.progress.value }
+            .filterIsInstance<CharacterWritingProgress.Completed>()
+            .sumOf { it.mistakes }
+        val updatedAnswer = resolveWritingPracticeAnswer(
+            selected = answer,
+            answers = answers,
+            mistakes = totalMistakes,
+            hasPeeked = reviewState.hasPeeked.value
         )
         answerSelected(updatedAnswer)
     }
@@ -136,6 +165,8 @@ fun VocabPracticeWritingUI(
                     bottomOverlayContent = {
                         Input(
                             state = selectedReviewState,
+                            allowPeekingAtKanji = reviewState.allowPeekingAtKanji,
+                            onPeek = { reviewState.hasPeeked.value = true },
                             modifier = Modifier.fillMaxWidth()
                                 .padding(20.dp)
                                 .wrapContentSize()
@@ -170,6 +201,8 @@ fun VocabPracticeWritingUI(
 
                     Input(
                         state = selectedReviewState,
+                        allowPeekingAtKanji = reviewState.allowPeekingAtKanji,
+                        onPeek = { reviewState.hasPeeked.value = true },
                         modifier = Modifier.weight(1f)
                             .fillMaxHeight()
                             .padding(20.dp)
@@ -182,11 +215,20 @@ fun VocabPracticeWritingUI(
             }
         }
 
-        ExpandablePracticeAnswerButtonsRow(
-            state = answersRowState,
-            onClick = handleAnswer,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
+        if (reviewState.hasPeeked.value) {
+            ExpandablePeekedAnswerBar(
+                answers = answers,
+                showButton = showAnswerButtons.value,
+                onSubmit = { handleAnswer(answers.again) },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        } else {
+            ExpandablePracticeAnswerButtonsRow(
+                state = answersRowState,
+                onClick = handleAnswer,
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
 
     }
 
@@ -256,10 +298,90 @@ private fun Progress(
 }
 
 @Composable
+private fun ExpandablePeekedAnswerBar(
+    answers: PracticeAnswers,
+    showButton: Boolean,
+    onSubmit: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val offset by animateFloatAsState(
+        targetValue = if (showButton) 0f else 1f,
+        animationSpec = Motion.tweenSpec(
+            ms = Motion.StandardDurationMs,
+            easing = Motion.EmphasizedDecelerate
+        ),
+        label = "expandablePeekedAnswerOffset"
+    )
+
+    val keyboardModifier = if (showButton) {
+        val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) { focusRequester.requestFocus() }
+        Modifier
+            .focusable()
+            .focusRequester(focusRequester)
+            .onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyUp) return@onKeyEvent false
+                when (event.key) {
+                    Key.One, Key.Enter, Key.Spacebar -> {
+                        onSubmit()
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+    } else {
+        Modifier
+    }
+
+    PracticeAnswerButtonsContainer(
+        modifier = modifier
+            .graphicsLayer { translationY = size.height * offset }
+            .then(keyboardModifier)
+    ) {
+        Text(
+            text = resolveString { letterPractice.peekedMistakeNote },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 20.dp)
+        )
+        Row(
+            modifier = Modifier
+                .widthIn(max = 400.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.Center
+        ) {
+            SrsAnswerButton(
+                label = resolveString { commonPractice.againButton },
+                interval = answers.again.srsAnswer.card.interval,
+                color = MaterialTheme.colorScheme.error,
+                onClick = onSubmit
+            )
+        }
+    }
+}
+
+@Composable
 private fun Input(
     state: State<VocabCharacterWritingData>,
+    allowPeekingAtKanji: Boolean,
+    onPeek: () -> Unit,
     modifier: Modifier
 ) {
+
+    val currentCharacter = state.value
+    var isPeeking by remember(currentCharacter) { mutableStateOf(false) }
+
+    val canPeek by remember(allowPeekingAtKanji) {
+        derivedStateOf {
+            val current = state.value as? VocabCharacterWritingData.WithStrokes
+            allowPeekingAtKanji &&
+                    current != null &&
+                    current.writerState.progress.value !is CharacterWritingProgress.Completed
+        }
+    }
 
     CharacterWriterDecorations(
         modifier = modifier,
@@ -284,6 +406,58 @@ private fun Input(
                 )
             }
 
+        }
+
+        val strokesToPeek = (state.value as? VocabCharacterWritingData.WithStrokes)
+            ?.writerState?.strokes
+        if (isPeeking && canPeek && strokesToPeek != null) {
+            Kanji(
+                strokes = strokesToPeek,
+                strokeColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        if (canPeek) {
+            val peekContentDescription = resolveString { letterPractice.peekButton }
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(8.dp)
+                    .size(42.dp)
+                    .semantics { contentDescription = peekContentDescription }
+                    .pointerInput(currentCharacter) {
+                        detectTapGestures(
+                            onPress = {
+                                isPeeking = true
+                                onPeek()
+                                try {
+                                    tryAwaitRelease()
+                                } finally {
+                                    isPeeking = false
+                                }
+                            }
+                        )
+                    },
+                shape = CircleShape,
+                color = if (isPeeking) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (isPeeking) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
+                ),
+                shadowElevation = 2.dp
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = if (isPeeking) Icons.Filled.Eye else Icons.Regular.Eye,
+                        contentDescription = null,
+                        tint = if (isPeeking) MaterialTheme.colorScheme.onPrimaryContainer
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
         }
 
     }

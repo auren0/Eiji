@@ -66,6 +66,9 @@ class VocabPracticeViewModel(
                 writing = VocabPracticeConfiguration.Writing(
                     showKanaReading = mutableStateOf(
                         practicePreferences.vocabWritingShowKanaReading.get()
+                    ),
+                    allowPeekingAtKanji = mutableStateOf(
+                        practicePreferences.allowPeekingAtKanji.get()
                     )
                 )
             )
@@ -83,6 +86,7 @@ class VocabPracticeViewModel(
                 vocabReadingPickerShowMeaning.set(configurationState.readingPicker.showMeaning.value)
                 vocabFlashcardMeaningInFront.set(configurationState.flashcard.translationInFront.value)
                 vocabWritingShowKanaReading.set(configurationState.writing.showKanaReading.value)
+                allowPeekingAtKanji.set(configurationState.writing.allowPeekingAtKanji.value)
             }
 
             practiceQueue.initialize(

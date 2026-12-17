@@ -4,7 +4,6 @@ import org.koin.core.qualifier.qualifier
 import org.koin.dsl.module
 import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.AccentColorSettingItem
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.AllowPeekingSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.DefaultHomeTabSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.LanguageSettingItem
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items.ThemeSettingItem
@@ -29,8 +28,7 @@ val settingsScreenModule = module {
             AccentColorSettingItem(themeManager = get()),
             LanguageSettingItem(languageManager = get()),
             DefaultHomeTabSettingItem(appPreferences = get()),
-            DailyResetTimeSettingItem(appPreferences = get()),
-            AllowPeekingSettingItem(practicePreferences = get())
+            DailyResetTimeSettingItem(appPreferences = get())
         )
     }
 
