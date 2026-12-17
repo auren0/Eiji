@@ -1,17 +1,23 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.SelectionContainer
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowUpRight
 import ua.syt0r.kanji.presentation.common.ui.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,7 +30,10 @@ import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.core.app_data.data.FuriganaString
 import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.FlashcardPracticeAnswerButtonsRow
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -84,66 +93,100 @@ fun VocabPracticeFlashcardUI(
             )
         }
 
+        val reducedMotion = LocalReducedMotion.current
         val sentenceUI = @Composable { showTranslation: Boolean ->
             reviewState.exampleSentence?.let {
-                Spacer(Modifier.height(Dimens.SpacingBig))
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = Dimens.SpacingMid),
+                    thickness = Dimens.DividerThickness,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                )
                 SelectionContainer {
                     if (showTranslation) {
                         FuriganaText(
                             it.furigana,
                             textStyle = MaterialTheme.typography.bodyLarge.copy(textAlign = TextAlign.Center),
-                            modifier = Modifier.width(Dimens.ScreenWidth)
+                            modifier = Modifier.fillMaxWidth()
                         )
                     } else {
                         Text(
                             text = it.text,
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.width(Dimens.ScreenWidth)
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
                 if (showTranslation) {
+                    Spacer(Modifier.height(Dimens.SpacingSmall))
                     SelectionContainer {
                         Text(
                             text = it.translation,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.width(Dimens.ScreenWidth)
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
             }
         }
 
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+        EijiCard(
+            modifier = Modifier
+                .widthIn(max = Dimens.CompactContentWidth)
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingBig)
         ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ContentPadding, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+            ) {
 
-            if (reviewState.showMeaningInFront) {
+                if (reviewState.showMeaningInFront) {
 
-                meaningUI()
-
-                if (reviewState.showAnswer.value) {
-                    Spacer(Modifier.height(8.dp))
-                    wordUI(reviewState.reading)
-                    sentenceUI(true)
-                }
-
-            } else {
-
-                val text = reviewState.run { if (showAnswer.value) reading else noFuriganaReading }
-                wordUI(text)
-
-                if (reviewState.showAnswer.value) {
-                    Spacer(Modifier.height(Dimens.SpacingMid))
                     meaningUI()
-                }
 
-                sentenceUI(reviewState.showAnswer.value)
+                    AnimatedVisibility(
+                        visible = reviewState.showAnswer.value,
+                        enter = expandVertically(Motion.tweenSpec(Motion.StandardDurationMs, Motion.EmphasizedDecelerate, reducedMotion)) +
+                            fadeIn(Motion.tweenSpec(Motion.StandardDurationMs, reducedMotion = reducedMotion)),
+                        exit = shrinkVertically(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)) +
+                            fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                        ) {
+                            wordUI(reviewState.reading)
+                            sentenceUI(true)
+                        }
+                    }
+
+                } else {
+
+                    val text = reviewState.run { if (showAnswer.value) reading else noFuriganaReading }
+                    wordUI(text)
+
+                    AnimatedVisibility(
+                        visible = reviewState.showAnswer.value,
+                        enter = expandVertically(Motion.tweenSpec(Motion.StandardDurationMs, Motion.EmphasizedDecelerate, reducedMotion)) +
+                            fadeIn(Motion.tweenSpec(Motion.StandardDurationMs, reducedMotion = reducedMotion)),
+                        exit = shrinkVertically(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)) +
+                            fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
+                    ) {
+                        meaningUI()
+                    }
+
+                    sentenceUI(reviewState.showAnswer.value)
+
+                }
 
             }
-
         }
 
     }

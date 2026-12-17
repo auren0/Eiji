@@ -1,6 +1,13 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_common
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,6 +23,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +32,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import io.github.composefluent.icons.Icons
@@ -39,6 +48,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
@@ -95,9 +105,12 @@ import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
-import ua.syt0r.kanji.presentation.common.theme.neutralButtonColors
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FilledTextField
 import kotlin.math.roundToInt
 import kotlin.time.Duration
@@ -123,49 +136,76 @@ fun PracticeToolbar(
     state: State<PracticeToolbarState>,
     onUpButtonClick: () -> Unit
 ) {
-    TopAppBar(
-        navigationIcon = {
-            IconButton(onClick = onUpButtonClick) {
-                Icon(Icons.Regular.ArrowLeft, null)
-            }
-        },
-        title = {
-            AnimatedContent(
-                targetState = state.value,
-                transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec()
-            ) {
-                when (it) {
-                    PracticeToolbarState.Configuration -> {
-                        Text(
-                            text = resolveString { commonPractice.configurationTitle }
-                        )
-                    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        TopAppBar(
+            navigationIcon = {
+                IconButton(onClick = onUpButtonClick) {
+                    Icon(Icons.Regular.ArrowLeft, null)
+                }
+            },
+            title = {
+                AnimatedContent(
+                    targetState = state.value,
+                    transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
+                    label = "PracticeToolbarTitle"
+                ) {
+                    when (it) {
+                        PracticeToolbarState.Configuration -> {
+                            Text(
+                                text = resolveString { commonPractice.configurationTitle }
+                            )
+                        }
 
-                    else -> {}
+                        else -> {}
+                    }
+                }
+            },
+            actions = {
+                AnimatedContent(
+                    targetState = state.value,
+                    transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
+                    contentKey = { it is PracticeToolbarState.Review },
+                    label = "PracticeToolbarActions"
+                ) {
+                    when (it) {
+                        is PracticeToolbarState.Review -> {
+                            val progress = it.practiceQueueProgress
+                            PracticeProgressCounter(
+                                pending = progress.pending,
+                                repeat = progress.repeats,
+                                completed = progress.completed
+                            )
+                        }
+
+                        else -> {}
+                    }
                 }
             }
-        },
-        actions = {
-            AnimatedContent(
-                targetState = state.value,
-                transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
-                contentKey = { it is PracticeToolbarState.Review }
-            ) {
-                when (it) {
-                    is PracticeToolbarState.Review -> {
-                        val progress = it.practiceQueueProgress
-                        PracticeProgressCounter(
-                            pending = progress.pending,
-                            repeat = progress.repeats,
-                            completed = progress.completed
-                        )
-                    }
+        )
 
-                    else -> {}
-                }
-            }
+        val reviewState = state.value as? PracticeToolbarState.Review
+        if (reviewState != null) {
+            val total = (reviewState.practiceQueueProgress.pending +
+                reviewState.practiceQueueProgress.repeats +
+                reviewState.practiceQueueProgress.completed).coerceAtLeast(1)
+            val targetProgress = (reviewState.practiceQueueProgress.completed.toFloat() / total.toFloat())
+                .coerceIn(0f, 1f)
+            val animatedProgress by animateFloatAsState(
+                targetValue = targetProgress,
+                animationSpec = Motion.tweenSpec(
+                    ms = Motion.ProgressDurationMs,
+                    easing = Motion.EmphasizedDecelerate
+                ),
+                label = "practiceSessionProgress"
+            )
+            LinearProgressIndicator(
+                progress = { animatedProgress },
+                modifier = Modifier.fillMaxWidth().height(3.dp),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            )
         }
-    )
+    }
 }
 
 @Composable
@@ -225,38 +265,61 @@ fun PracticeConfigurationContainer(
     practiceTypeMessage: String,
     content: @Composable ColumnScope.() -> Unit
 ) {
+    val startInteraction = remember { MutableInteractionSource() }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
             .wrapContentSize()
-            .widthIn(max = 400.dp)
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 20.dp)
+            .widthIn(max = Dimens.CompactContentWidth)
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ContentPadding)
+            .padding(bottom = Dimens.ContentPadding),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
     ) {
 
         Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
         ) {
 
             Text(
                 text = practiceTypeMessage,
                 style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-                    .padding(bottom = 8.dp)
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = Dimens.SpacingSmall)
             )
 
-            content()
+            EijiCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = Dimens.SpacingMid),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
+                ) {
+                    content()
+                }
+            }
 
         }
 
         Button(
             onClick = onClick,
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.medium
+            interactionSource = startInteraction,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .pressScale(startInteraction, pressedScale = 0.98f),
+            shape = RoundedCornerShape(Dimens.RadiusMedium)
         ) {
             Text(
-                text = resolveString { commonPractice.configurationCompleteButton }
+                text = resolveString { commonPractice.configurationCompleteButton },
+                style = MaterialTheme.typography.titleSmall
             )
         }
 
@@ -414,17 +477,24 @@ fun ColumnScope.PracticeConfigurationCharactersPreview(
         }
     }
 
-    if (previewExpanded) {
+    val reducedMotion = LocalReducedMotion.current
+    AnimatedVisibility(
+        visible = previewExpanded,
+        enter = expandVertically(Motion.tweenSpec(Motion.StandardDurationMs, Motion.EmphasizedDecelerate, reducedMotion)) +
+            fadeIn(Motion.tweenSpec(Motion.StandardDurationMs, reducedMotion = reducedMotion)),
+        exit = shrinkVertically(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion)) +
+            fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = reducedMotion))
+    ) {
         Text(
             text = buildAnnotatedString {
                 append(characters.joinToString(""))
                 addStyle(
-                    style = SpanStyle(color = MaterialTheme.colorScheme.surfaceVariant),
-                    start = selectedCharactersCount.value,
+                    style = SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)),
+                    start = selectedCharactersCount.value.coerceIn(0, length),
                     end = length
                 )
             },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 30.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp),
             style = MaterialTheme.typography.titleLarge
         )
     }
@@ -575,64 +645,75 @@ fun PracticeSummaryContainer(
     content: @Composable ColumnScope.() -> Unit
 ) {
 
+    val finishInteraction = remember { MutableInteractionSource() }
+
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier
+            .fillMaxSize()
             .wrapContentSize()
-            .widthIn(max = 400.dp)
-            .padding(bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .widthIn(max = Dimens.CompactContentWidth)
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ContentPadding)
+            .padding(bottom = Dimens.ContentPadding),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
     ) {
 
         Column(
-            modifier = Modifier.weight(1f)
+            modifier = Modifier
+                .weight(1f)
                 .verticalScroll(rememberScrollState())
-                .padding(vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(vertical = Dimens.SpacingMid),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
         ) {
 
+            EijiCard(modifier = Modifier.fillMaxWidth()) {
+                FlowRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Dimens.CardPadding),
+                    horizontalArrangement = Arrangement.SpaceAround,
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                ) {
 
-            AppListItem(
-                headlineContent = {
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceAround
-                    ) {
+                    PracticeSummaryInfoLabel(
+                        title = stringResource(Res.string.practice_summary_header_time),
+                        data = resolveString {
+                            commonPractice.summaryTimeSpentValue(practiceDuration)
+                        }
+                    )
 
-                        PracticeSummaryInfoLabel(
-                            title = stringResource(Res.string.practice_summary_header_time),
-                            data = resolveString {
-                                commonPractice.summaryTimeSpentValue(practiceDuration)
-                            }
-                        )
+                    PracticeSummaryInfoLabel(
+                        title = stringResource(Res.string.practice_summary_header_reviews),
+                        data = summaryItemsCount.toString()
+                    )
 
-                        PracticeSummaryInfoLabel(
-                            title = stringResource(Res.string.practice_summary_header_reviews),
-                            data = summaryItemsCount.toString()
-                        )
+                    extraHeaderContent()
 
-                        extraHeaderContent()
-
-                    }
                 }
-            )
+            }
 
-            HorizontalDivider()
-
-            content()
-
-            HorizontalDivider()
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+            ) {
+                content()
+            }
 
         }
 
         Button(
             onClick = onFinishClick,
+            interactionSource = finishInteraction,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(AppListItemDefaults.ExtraPaddings),
-            shape = MaterialTheme.shapes.medium,
-            colors = ButtonDefaults.neutralButtonColors()
+                .height(48.dp)
+                .pressScale(finishInteraction, pressedScale = 0.98f),
+            shape = RoundedCornerShape(Dimens.RadiusMedium)
         ) {
-            Text(stringResource(Res.string.practice_summary_button))
+            Text(
+                text = stringResource(Res.string.practice_summary_button),
+                style = MaterialTheme.typography.titleSmall
+            )
         }
 
     }
@@ -642,14 +723,17 @@ fun PracticeSummaryContainer(
 @Composable
 fun PracticeSummaryEmptyList() {
 
-    Text(
-        text = stringResource(Res.string.practice_summary_empty),
-        style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 50.dp)
-            .wrapContentSize()
-    )
+    EijiCard(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(Res.string.practice_summary_empty),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 40.dp, horizontal = Dimens.ContentPadding)
+                .wrapContentSize()
+        )
+    }
 
 }
 
@@ -660,16 +744,19 @@ fun RowScope.PracticeSummaryInfoLabel(
 ) {
     Column(
         modifier = Modifier.weight(1f),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelSmall,
-            textAlign = TextAlign.Center
-        )
         Text(
             text = data,
             style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }
@@ -685,33 +772,64 @@ fun PracticeSummaryItem(
     nextInterval: Duration,
     onClick: () -> Unit
 ) {
-    AppListItem(
-        leadingContent = { Text(index.plus(1).toString()) },
-        onClick = onClick,
-        headlineContent = header,
-        supportingContent = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
+    val interactionSource = remember { MutableInteractionSource() }
+    EijiCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .pressScale(interactionSource, pressedScale = 0.985f)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = onClick
+                )
+                .padding(horizontal = Dimens.CardPadding, vertical = Dimens.SpacingBig),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+        ) {
+            Text(
+                text = index.plus(1).toString(),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.widthIn(min = 24.dp)
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Regular.DataTrending,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp)
-                )
+                header()
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Regular.DataTrending,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
 
-                Text(
-                    text = stringResource(
-                        Res.string.practice_summary_item_insights,
-                        totalReviews.getCompleted().toString(),
-                        resolveString { commonPractice.formattedSrsInterval(nextInterval) }
-                    ),
-                    fontSize = 12.sp
-                )
+                    Text(
+                        text = stringResource(
+                            Res.string.practice_summary_item_insights,
+                            totalReviews.getCompleted().toString(),
+                            resolveString { commonPractice.formattedSrsInterval(nextInterval) }
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-        },
-        trailingContent = { Icon(Icons.Regular.ChevronRight, null) }
-    )
+            Icon(
+                imageVector = Icons.Regular.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
 
 @Composable

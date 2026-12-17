@@ -5,11 +5,11 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +30,7 @@ import io.github.composefluent.icons.regular.Speaker2
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -60,6 +61,10 @@ import ua.syt0r.kanji.practice_summary_header_accuracy
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.resolveString
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeConfigurationCharactersPreview
@@ -166,6 +171,7 @@ private fun ScreenLayout(
     summary: @Composable (ScreenState.Summary) -> Unit
 ) {
 
+    val reducedMotion = LocalReducedMotion.current
     Scaffold(
         topBar = { toolbar() }
     ) { paddingValues ->
@@ -173,7 +179,10 @@ private fun ScreenLayout(
         val transition = updateTransition(targetState = state.value, label = "AnimatedContent")
         transition.AnimatedContent(
             transitionSpec = {
-                fadeIn(tween(600)) togetherWith fadeOut(tween(600))
+                Motion.fadeTransition(
+                    ms = Motion.ScreenTransitionMs,
+                    reducedMotion = reducedMotion
+                )
             },
             contentKey = { it is ScreenState.Review },
             modifier = Modifier
@@ -411,7 +420,11 @@ fun KanjiVariantsRow(
 
         val showVariants = remember { mutableStateOf(false) }
 
-        val overlayAlpha = animateFloatAsState(targetValue = if (showVariants.value) 0f else 1f)
+        val overlayAlpha = animateFloatAsState(
+            targetValue = if (showVariants.value) 0f else 1f,
+            animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+            label = "kanjiVariantsAlpha"
+        )
 
         val overlayColor = MaterialTheme.colorScheme.surfaceVariant
             .copy(alpha = overlayAlpha.value)
@@ -492,74 +505,90 @@ fun ColumnScope.KanaVoiceMenu(
 
     val coroutineScope = rememberCoroutineScope()
     val waveAnimationProgress = remember { Animatable(1f) }
+    val reducedMotion = LocalReducedMotion.current
+    val interactionSource = remember { MutableInteractionSource() }
 
-    Row(
-        modifier = modifier.align(Alignment.CenterHorizontally)
-            .height(IntrinsicSize.Max)
-            .width(200.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable(
-                enabled = clickable,
-                onClick = {
-                    onSpeakClick()
-                    coroutineScope.launch {
-                        waveAnimationProgress.snapTo(0f)
-                        waveAnimationProgress.animateTo(1f, tween())
-                    }
-                }
-            )
-            .padding(4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-
-        val (autoPlatTextColor, autoPlatContainerColor) = when {
-            autoPlayEnabled.value -> {
-                MaterialTheme.colorScheme.surface to MaterialTheme.colorScheme.onSurfaceVariant
-            }
-
-            else -> {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f) to MaterialTheme.colorScheme.surfaceVariant
-            }
-        }
-
-        Text(
-            text = "A",
-            color = autoPlatTextColor,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                lineHeightStyle = LineHeightStyle(
-                    LineHeightStyle.Alignment.Center,
-                    LineHeightStyle.Trim.Both
-                )
-            ),
-            modifier = Modifier
-                .aspectRatio(1f, true)
-                .clip(CircleShape)
-                .background(autoPlatContainerColor)
-                .clickable(enabled = clickable, onClick = onAutoPlayToggleClick)
-                .wrapContentSize(unbounded = true)
+    Surface(
+        modifier = modifier
+            .align(Alignment.CenterHorizontally)
+            .width(204.dp)
+            .pressScale(interactionSource, pressedScale = 0.97f),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(
+            Dimens.DividerThickness,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
         )
+    ) {
+        Row(
+            modifier = Modifier
+                .height(IntrinsicSize.Max)
+                .clickable(
+                    enabled = clickable,
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = {
+                        onSpeakClick()
+                        if (!reducedMotion) {
+                            coroutineScope.launch {
+                                waveAnimationProgress.snapTo(0f)
+                                waveAnimationProgress.animateTo(1f, tween(Motion.ProgressDurationMs))
+                            }
+                        }
+                    }
+                )
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
 
-        Spacer(Modifier.weight(1f))
+            val (autoPlatTextColor, autoPlatContainerColor) = when {
+                autoPlayEnabled.value -> {
+                    MaterialTheme.colorScheme.onPrimary to MaterialTheme.colorScheme.primary
+                }
 
-        WaveStrokesPhaseShifts.forEach { phaseShift ->
-            val phase = toRadians(-waveAnimationProgress.value * 360 - phaseShift)
-            val height =
-                WaveMinFraction + cos(phase).absoluteValue * (WaveMaxFraction - WaveMinFraction)
-            Box(
+                else -> {
+                    MaterialTheme.colorScheme.onSurfaceVariant to MaterialTheme.colorScheme.surfaceContainerHigh
+                }
+            }
+
+            Text(
+                text = "A",
+                color = autoPlatTextColor,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    lineHeightStyle = LineHeightStyle(
+                        LineHeightStyle.Alignment.Center,
+                        LineHeightStyle.Trim.Both
+                    )
+                ),
                 modifier = Modifier
-                    .padding(horizontal = 1.dp)
-                    .fillMaxHeight(height.toFloat())
-                    .width(3.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(0.5f))
+                    .aspectRatio(1f, true)
+                    .clip(CircleShape)
+                    .background(autoPlatContainerColor)
+                    .clickable(enabled = clickable, onClick = onAutoPlayToggleClick)
+                    .wrapContentSize(unbounded = true)
             )
+
+            Spacer(Modifier.weight(1f))
+
+            WaveStrokesPhaseShifts.forEach { phaseShift ->
+                val phase = toRadians(-waveAnimationProgress.value * 360 - phaseShift)
+                val height =
+                    WaveMinFraction + cos(phase).absoluteValue * (WaveMaxFraction - WaveMinFraction)
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 1.dp)
+                        .fillMaxHeight(height.toFloat())
+                        .width(3.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.primary.copy(0.6f))
+                )
+            }
+
+            Spacer(Modifier.weight(1f))
+
+            Icon(Icons.Regular.Speaker2, null, tint = MaterialTheme.colorScheme.primary)
+
         }
-
-        Spacer(Modifier.weight(1f))
-
-        Icon(Icons.Regular.Speaker2, null)
-
     }
 
 }

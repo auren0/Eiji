@@ -1,5 +1,9 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -10,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowUpRight
@@ -30,8 +35,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -59,34 +68,49 @@ fun VocabPracticeReadingPickerUI(
 
         val selectedAnswer by reviewState.selectedAnswer
 
-        FuriganaText(
-            furiganaString = reviewState.displayReading.value,
-            textStyle = MaterialTheme.typography.displayLarge,
-            annotationTextStyle = MaterialTheme.typography.bodyLarge,
-        )
+        EijiCard(
+            modifier = Modifier
+                .widthIn(max = Dimens.CompactContentWidth)
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingBig)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ContentPadding, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+            ) {
+                FuriganaText(
+                    furiganaString = reviewState.displayReading.value,
+                    textStyle = MaterialTheme.typography.displayLarge,
+                    annotationTextStyle = MaterialTheme.typography.bodyLarge,
+                )
 
-        if (selectedAnswer != null || reviewState.showMeaning) {
-            CenteredBoxWithSide(
-                modifier = Modifier.widthIn(max = 400.dp),
-                placeSideContentAtStart = false,
-                centerContent = {
-                    Text(
-                        text = reviewState.meaning,
-                        style = MaterialTheme.typography.displaySmall,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                if (selectedAnswer != null || reviewState.showMeaning) {
+                    CenteredBoxWithSide(
+                        modifier = Modifier.widthIn(max = 400.dp),
+                        placeSideContentAtStart = false,
+                        centerContent = {
+                            Text(
+                                text = reviewState.meaning,
+                                style = MaterialTheme.typography.displaySmall,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        sideContent = {
+                            IconButton(
+                                enabled = selectedAnswer != null,
+                                onClick = onInfoClick
+                            ) {
+                                Icon(Icons.Regular.ArrowUpRight, null)
+                            }
+                        }
                     )
-                },
-                sideContent = {
-                    IconButton(
-                        enabled = selectedAnswer != null,
-                        onClick = onInfoClick
-                    ) {
-                        Icon(Icons.Regular.ArrowUpRight, null)
-                    }
                 }
-            )
+            }
         }
 
         Spacer(modifier = Modifier.weight(1f))
@@ -98,12 +122,17 @@ fun VocabPracticeReadingPickerUI(
         val answerRows = reviewState.answers.chunked(maxItemsInEachRow)
 
         Column(
-            modifier = Modifier.width(IntrinsicSize.Max)
+            modifier = Modifier
+                .widthIn(max = Dimens.CompactContentWidth)
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingBig),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
         ) {
             answerRows.forEach { rowAnswers ->
 
                 Row(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
                 ) {
 
                     rowAnswers.forEach { answer ->
@@ -112,7 +141,7 @@ fun VocabPracticeReadingPickerUI(
                             selectedAnswer = selectedAnswer,
                             enabled = selectedAnswer == null,
                             onClick = { onAnswerSelected(answer) },
-                            modifier = Modifier.weight(1f).padding(horizontal = 2.dp)
+                            modifier = Modifier.weight(1f)
                         )
                     }
 
@@ -158,24 +187,48 @@ private fun ReadingAnswerButton(
     modifier: Modifier = Modifier
 ) {
 
-    val (textColor, containerColor) = MaterialTheme.run {
+    val (targetTextColor, targetContainerColor, targetBorderColor) = MaterialTheme.run {
         when {
             answer == selectedAnswer?.correct -> {
-                colorScheme.surface to extraColorScheme.success
+                Triple(colorScheme.surface, extraColorScheme.success, extraColorScheme.success)
             }
 
             answer == selectedAnswer?.selected && !selectedAnswer.isCorrect -> {
-                colorScheme.surface to colorScheme.error
+                Triple(colorScheme.surface, colorScheme.error, colorScheme.error)
             }
 
             else -> {
-                colorScheme.onSurface to colorScheme.surface
+                Triple(
+                    colorScheme.onSurface,
+                    colorScheme.surfaceContainerLow,
+                    colorScheme.outlineVariant.copy(alpha = 0.65f)
+                )
             }
         }
     }
 
+    val textColor by animateColorAsState(
+        targetValue = targetTextColor,
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "readingAnswerText"
+    )
+    val containerColor by animateColorAsState(
+        targetValue = targetContainerColor,
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "readingAnswerBg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = targetBorderColor,
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "readingAnswerBorder"
+    )
+    val interactionSource = remember { MutableInteractionSource() }
+
     Button(
         onClick = onClick,
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
+        border = BorderStroke(Dimens.DividerThickness, borderColor),
         colors = ButtonDefaults.buttonColors(
             contentColor = textColor,
             disabledContentColor = textColor,
@@ -183,8 +236,12 @@ private fun ReadingAnswerButton(
             disabledContainerColor = containerColor
         ),
         enabled = enabled,
-        modifier = modifier
+        modifier = modifier.pressScale(interactionSource, pressedScale = 0.96f)
     ) {
-        Text(text = answer, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = answer,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(vertical = 4.dp)
+        )
     }
 }

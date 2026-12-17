@@ -6,7 +6,10 @@ import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.clickable as foundationClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -30,7 +33,9 @@ import androidx.compose.material.rememberBottomSheetScaffoldState
 import androidx.compose.material.rememberBottomSheetState
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -69,7 +74,9 @@ import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.trackItemPosition
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.ui.Material3BottomSheetScaffold
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWritingProgress
@@ -316,11 +323,22 @@ private fun AnswerButtons(
     modifier: Modifier
 ) {
 
-    val buttonsTransition = updateTransition(letterWritingButtonsState.value)
+    val reducedMotion = LocalReducedMotion.current
+    val buttonsTransition = updateTransition(letterWritingButtonsState.value, label = "LetterWritingAnswerButtons")
     buttonsTransition.AnimatedContent(
         transitionSpec = {
-            slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Up) + fadeIn() togetherWith
-                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Down) + fadeOut()
+            if (reducedMotion) {
+                Motion.fadeTransition(reducedMotion = true)
+            } else {
+                (slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Up,
+                    animationSpec = Motion.tweenSpec(Motion.StandardDurationMs, Motion.EmphasizedDecelerate, false)
+                ) + fadeIn(Motion.tweenSpec(Motion.StandardDurationMs, reducedMotion = false))) togetherWith
+                    (slideOutOfContainer(
+                        towards = AnimatedContentTransitionScope.SlideDirection.Down,
+                        animationSpec = Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)
+                    ) + fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)))
+            }
         },
         contentKey = { it !is LetterWritingButtonsState.Hidden },
         modifier = modifier
@@ -338,32 +356,45 @@ private fun AnswerButtons(
                 }
 
                 LetterWritingButtonsState.StudyButtons -> {
+                    val studyInteraction = remember { MutableInteractionSource() }
                     PracticeAnswerButtonsContainer {
-                        Row(
+                        Surface(
                             modifier = Modifier
-                                .padding(AppListItemDefaults.ListItemDefaultPaddings)
-                                .clip(MaterialTheme.shapes.medium)
-                                .clickable(studyCompleted)
-                                .width(400.dp)
-                                .padding(Dimens.SpacingBig),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                                .widthIn(max = 420.dp)
+                                .fillMaxWidth()
+                                .padding(horizontal = Dimens.ContentPadding)
+                                .pressScale(studyInteraction, pressedScale = 0.97f),
+                            shape = RoundedCornerShape(Dimens.RadiusCard),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                         ) {
-                            Spacer(Modifier.weight(1f))
-                            Text(
-                                text = resolveString { letterPractice.studyFinishedButton },
-                                modifier = Modifier,
-                                style = MaterialTheme.typography.bodyLarge.copyCentered(),
-                                textAlign = TextAlign.Center
-                            )
-                            Icon(
-                                imageVector = Icons.Regular.ChevronRight,
-                                contentDescription = null,
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .defaultMinSize(24.dp, 24.dp)
-                                    .wrapContentSize(Alignment.CenterStart)
-                            )
+                                    .fillMaxWidth()
+                                    .foundationClickable(
+                                        interactionSource = studyInteraction,
+                                        indication = LocalIndication.current,
+                                        onClick = studyCompleted
+                                    )
+                                    .padding(horizontal = Dimens.CardPadding, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                            ) {
+                                Spacer(Modifier.weight(1f))
+                                Text(
+                                    text = resolveString { letterPractice.studyFinishedButton },
+                                    style = MaterialTheme.typography.titleMedium.copyCentered(),
+                                    textAlign = TextAlign.Center
+                                )
+                                Icon(
+                                    imageVector = Icons.Regular.ChevronRight,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(24.dp, 24.dp)
+                                        .wrapContentSize(Alignment.CenterStart)
+                                )
+                            }
                         }
                     }
                 }

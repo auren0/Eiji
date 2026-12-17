@@ -19,7 +19,9 @@ import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
-import ua.syt0r.kanji.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.snapSizeTransform
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.PracticeAnswer
@@ -85,9 +87,16 @@ fun VocabPracticeScreenUI(
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
 
+        val reducedMotion = LocalReducedMotion.current
         AnimatedContent(
             targetState = state.value,
-            transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec(),
+            transitionSpec = {
+                Motion.fadeTransition(
+                    ms = Motion.ScreenTransitionMs,
+                    reducedMotion = reducedMotion
+                ) using snapSizeTransform()
+            },
+            label = "VocabPracticeScreenState",
             modifier = Modifier.fillMaxSize().padding(paddingValues)
         ) {
 
@@ -210,40 +219,54 @@ private fun ScreenReview(
     onFeedbackClick: (JapaneseWord) -> Unit
 ) {
 
+    val reducedMotion = LocalReducedMotion.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
         val reviewState = screenState.state.value
-        when (val currentState = reviewState.reviewState) {
-            is VocabReviewState.Flashcard -> {
-                VocabPracticeFlashcardUI(
-                    reviewState = currentState,
-                    answers = reviewState.answers,
-                    onRevealAnswerClick = onFlashcardAnswerRevealClick,
-                    onNextClick = onNextClick,
-                    onInfoClick = { onInfoClick(currentState) },
+        AnimatedContent(
+            targetState = reviewState,
+            transitionSpec = {
+                Motion.fadeTransition(
+                    ms = Motion.FastDurationMs,
+                    reducedMotion = reducedMotion
                 )
-            }
+            },
+            contentKey = { it.reviewState },
+            label = "VocabPracticeCardChange",
+            modifier = Modifier.fillMaxSize()
+        ) { animatedReviewState ->
+            when (val currentState = animatedReviewState.reviewState) {
+                is VocabReviewState.Flashcard -> {
+                    VocabPracticeFlashcardUI(
+                        reviewState = currentState,
+                        answers = animatedReviewState.answers,
+                        onRevealAnswerClick = onFlashcardAnswerRevealClick,
+                        onNextClick = onNextClick,
+                        onInfoClick = { onInfoClick(currentState) },
+                    )
+                }
 
-            is VocabReviewState.Reading -> {
-                VocabPracticeReadingPickerUI(
-                    reviewState = currentState,
-                    answers = reviewState.answers,
-                    onAnswerSelected = onAnswerSelected,
-                    onNextClick = onNextClick,
-                    onInfoClick = { onInfoClick(currentState) },
-                    onFeedbackClick = onFeedbackClick
-                )
-            }
+                is VocabReviewState.Reading -> {
+                    VocabPracticeReadingPickerUI(
+                        reviewState = currentState,
+                        answers = animatedReviewState.answers,
+                        onAnswerSelected = onAnswerSelected,
+                        onNextClick = onNextClick,
+                        onInfoClick = { onInfoClick(currentState) },
+                        onFeedbackClick = onFeedbackClick
+                    )
+                }
 
-            is VocabReviewState.Writing -> {
-                VocabPracticeWritingUI(
-                    reviewState = currentState,
-                    answers = reviewState.answers,
-                    answerSelected = onNextClick,
-                    onInfoClick = { onInfoClick(currentState) },
-                    onFeedbackClick = onFeedbackClick
-                )
+                is VocabReviewState.Writing -> {
+                    VocabPracticeWritingUI(
+                        reviewState = currentState,
+                        answers = animatedReviewState.answers,
+                        answerSelected = onNextClick,
+                        onInfoClick = { onInfoClick(currentState) },
+                        onFeedbackClick = onFeedbackClick
+                    )
+                }
             }
         }
 

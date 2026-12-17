@@ -6,10 +6,13 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,8 +28,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +54,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.core.srs.SrsAnswer
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import kotlin.time.Duration
 
 data class PracticeAnswers(
@@ -73,11 +81,14 @@ fun PracticeAnswerButtonsContainer(
     Column(
         modifier = modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(bottom = 20.dp),
+            .padding(bottom = Dimens.ContentPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
     ) {
-        HorizontalDivider()
+        HorizontalDivider(
+            thickness = Dimens.DividerThickness,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        )
         content()
     }
 
@@ -119,10 +130,10 @@ fun PracticeAnswerButtonsRow(
     ) {
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState())
-                .widthIn(min = 400.dp)
-                .padding(horizontal = 20.dp)
+                .widthIn(min = 360.dp)
+                .padding(horizontal = Dimens.ContentPadding)
                 .width(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
             verticalAlignment = Alignment.Top
         ) {
             SrsAnswerButton(
@@ -173,7 +184,14 @@ fun ExpandablePracticeAnswerButtonsRow(
         modifier = modifier
     ) { data ->
 
-        val offset = animateFloatAsState(if (data.showButton) 0f else 1f)
+        val offset = animateFloatAsState(
+            targetValue = if (data.showButton) 0f else 1f,
+            animationSpec = Motion.tweenSpec(
+                ms = Motion.StandardDurationMs,
+                easing = Motion.EmphasizedDecelerate
+            ),
+            label = "expandableAnswerButtonsOffset"
+        )
 
         PracticeAnswerButtonsRow(
             answers = data.answers,
@@ -253,28 +271,41 @@ fun RowScope.SrsAnswerButton(
     color: Color,
     onClick: () -> Unit
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(0.dp),
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
         modifier = Modifier
             .weight(1f)
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .pressScale(interactionSource, pressedScale = 0.95f),
+        shape = RoundedCornerShape(Dimens.RadiusMedium),
+        color = color.copy(alpha = 0.12f),
+        border = BorderStroke(Dimens.DividerThickness, color.copy(alpha = 0.28f))
     ) {
-        Text(
-            text = resolveString { commonPractice.formattedSrsInterval(interval) },
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = TextAlign.Center,
-            color = color,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleMedium.copy(
-                shadow = Shadow(color = color, blurRadius = SrsAnswerButtonTextBlurRadius)
-            ),
-            color = color
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = onClick
+                )
+                .padding(horizontal = 12.dp, vertical = 10.dp)
+        ) {
+            Text(
+                text = resolveString { commonPractice.formattedSrsInterval(interval) },
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+                color = color,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    shadow = Shadow(color = color, blurRadius = SrsAnswerButtonTextBlurRadius)
+                ),
+                color = color
+            )
+        }
     }
 
 }
@@ -285,22 +316,36 @@ private fun SrsWholeRowButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
 
     PracticeAnswerButtonsContainer(modifier = modifier) {
 
-        Text(
-            text = text,
-            style = MaterialTheme.typography.titleMedium,
+        Surface(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .wrapContentWidth()
-                .width(400.dp)
-                .padding(horizontal = 20.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 16.dp)
-                .wrapContentSize()
-        )
+                .widthIn(max = 420.dp)
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ContentPadding)
+                .pressScale(interactionSource, pressedScale = 0.97f),
+            shape = RoundedCornerShape(Dimens.RadiusCard),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        onClick = onClick
+                    )
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+            )
+        }
 
     }
 

@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.ui
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -57,6 +59,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.presentation.common.AutopaddedScrollableColumn
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.CenteredBoxWithSide
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
@@ -267,7 +271,9 @@ private fun Input(
     ) {
 
         Crossfade(
-            targetState = state.value
+            targetState = state.value,
+            animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+            label = "vocabWritingCharacterCrossfade"
         ) {
 
             when (it) {
@@ -312,19 +318,33 @@ private fun CharacterStateIndicator(
         }
     }
 
-    val borderColor = when (state) {
+    val targetBorderColor = when (state) {
         CharacterWritingDisplayState.NoWritingData,
-        CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.surfaceVariant
+        CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
 
         CharacterWritingDisplayState.Failed -> MaterialTheme.colorScheme.error
         CharacterWritingDisplayState.Correct -> MaterialTheme.extraColorScheme.success
     }
+    val borderColor by animateColorAsState(
+        targetValue = targetBorderColor,
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "vocabCharIndicatorBorder"
+    )
+    val underlineColor by animateColorAsState(
+        targetValue = if (characterData == selectedState.value) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "vocabCharIndicatorUnderline"
+    )
 
     val textColor = when (state) {
         CharacterWritingDisplayState.NoWritingData -> MaterialTheme.colorScheme
-            .onSurface.copy(alpha = 0.6f)
+            .onSurfaceVariant.copy(alpha = 0.6f)
 
-        CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.surfaceVariant
+        CharacterWritingDisplayState.Writing -> MaterialTheme.colorScheme.surfaceContainerLow
         CharacterWritingDisplayState.Correct,
         CharacterWritingDisplayState.Failed -> MaterialTheme.colorScheme.onSurface
     }
@@ -338,27 +358,22 @@ private fun CharacterStateIndicator(
             text = characterData.character,
             color = textColor,
             modifier = Modifier
-                .size(40.dp)
+                .size(42.dp)
                 .clip(MaterialTheme.shapes.small)
                 .clickable(
                     enabled = state != CharacterWritingDisplayState.NoWritingData
                 ) { selectedState.value = characterData }
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .border(2.dp, borderColor, MaterialTheme.shapes.small)
                 .wrapContentSize()
         )
 
         Box(
             Modifier.fillMaxWidth()
-                .height(2.dp)
+                .height(3.dp)
                 .padding(horizontal = 4.dp)
                 .clip(CircleShape)
-                .background(
-                    when (characterData == selectedState.value) {
-                        true -> MaterialTheme.colorScheme.onSurface
-                        false -> MaterialTheme.colorScheme.surface
-                    }
-                )
+                .background(underlineColor)
         )
 
     }

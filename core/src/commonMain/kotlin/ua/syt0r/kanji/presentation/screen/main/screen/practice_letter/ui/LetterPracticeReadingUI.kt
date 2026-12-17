@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -156,13 +157,24 @@ private fun LazyListScope.addWordItems(
 
     stickyHeader {
 
-        Text(
-            text = resolveString { letterPractice.headerWordsMessage(examples.total) },
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 20.dp, vertical = 8.dp)
-        )
+        ) {
+            Text(
+                text = resolveString { letterPractice.headerWordsMessage(examples.total) },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ContentPadding, vertical = 10.dp)
+            )
+            HorizontalDivider(
+                thickness = Dimens.DividerThickness,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+            )
+        }
 
     }
 
