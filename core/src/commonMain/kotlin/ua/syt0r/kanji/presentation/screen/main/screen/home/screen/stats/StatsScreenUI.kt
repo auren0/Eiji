@@ -161,7 +161,7 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(Dimens.CardPadding),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
                 ) {
                     Row(
                         modifier = Modifier
@@ -252,7 +252,7 @@ private fun LoadedState(screenState: ScreenState.Loaded) {
             )
             EijiCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(Dimens.CardPadding)

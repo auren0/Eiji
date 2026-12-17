@@ -1,24 +1,22 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DateTimeUnit
@@ -27,14 +25,17 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ua.syt0r.kanji.presentation.common.copyCentered
-import ua.syt0r.kanji.presentation.common.textDp
-import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.RefreshableStats
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.TimePeriodStats
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.YearMonth
 
 
 private val DayLabels = listOf("月", "火", "水", "木", "金", "土", "日")
+private val MonthCalendarMaxWidth = 320.dp
+private val DayCellHeight = 40.dp
+private val DayCircleDiameter = 34.dp
+private val TodayOuterRingDiameter = 38.dp
+private val TodayStrokeWidth = 1.5.dp
 
 sealed interface MonthCalendarItem {
 
@@ -90,30 +91,37 @@ fun StatsMonthCalendar(
     }
 
     Column(
-        modifier = Modifier.fillMaxWidth().wrapContentSize(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = MonthCalendarMaxWidth),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
 
-
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             DayLabels.forEach {
-                Text(
-                    text = it,
-                    modifier = Modifier.weight(1f)
-                        .wrapContentWidth()
-                        .size(40.dp)
-                        .wrapContentSize(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 18.textDp
-                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(24.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelMedium.copyCentered(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 
         gridItems.chunked(7).forEach { weekDays ->
             Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.height(IntrinsicSize.Min)
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 weekDays.forEach { MonthCalendarDay(it) }
             }
@@ -124,69 +132,57 @@ fun StatsMonthCalendar(
 
 @Composable
 private fun RowScope.MonthCalendarDay(item: MonthCalendarItem) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
 
-    val bgColor: Color
-    val textColor: Color
-    val todayIndicatorColor: Color
+    val isPracticed = item is MonthCalendarItem.DayFromCurrentMonth && item.isPracticed
+    val isToday = item is MonthCalendarItem.DayFromCurrentMonth && item.isToday
 
-    when (item) {
-        is MonthCalendarItem.DayFromOtherMonth -> {
-            bgColor = Color.Transparent
-            textColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-            todayIndicatorColor = Color.Transparent
-        }
-
-        is MonthCalendarItem.DayFromCurrentMonth -> {
-            if (item.isPracticed) {
-                bgColor = MaterialTheme.colorScheme.primary
-                textColor = MaterialTheme.colorScheme.onPrimary
-            } else {
-                bgColor = Color.Transparent
-                textColor = MaterialTheme.colorScheme.onSurface
-            }
-
-            todayIndicatorColor = when {
-                !item.isToday -> Color.Transparent
-                else -> if (item.isPracticed) textColor else MaterialTheme.colorScheme.primary
-            }
-        }
+    val textColor = when {
+        item is MonthCalendarItem.DayFromOtherMonth -> mutedColor
+        isPracticed -> onPrimaryColor
+        isToday -> primaryColor
+        else -> onSurfaceColor
     }
 
-    Layout(
-        content = {
-            Text(
-                text = item.dayNumber.toString(),
-                color = textColor,
-                style = MaterialTheme.typography.bodyMedium.copyCentered()
-            )
-            IndicatorCircle(
-                color = todayIndicatorColor
-            )
-        },
+    val fontWeight = if (isPracticed || isToday) FontWeight.Medium else FontWeight.Normal
+
+    Box(
         modifier = Modifier
             .weight(1f)
-            .wrapContentWidth()
-            .background(bgColor, MaterialTheme.shapes.medium)
-            .padding(4.dp)
-            .aspectRatio(1f)
-            .wrapContentSize()
-    ) { measurables, constraints ->
-        val minConstraints = constraints.copy(minWidth = 0, minHeight = 0)
-        val textPlaceable = measurables.first().measure(minConstraints)
-        val indicatorPlaceable = measurables.last().measure(minConstraints)
+            .height(DayCellHeight)
+            .drawBehind {
+                val circleRadius = (DayCircleDiameter / 2).toPx()
+                val strokeWidth = TodayStrokeWidth.toPx()
 
-        val height = textPlaceable.height + indicatorPlaceable.height * 2
-        val width = height
-
-        layout(width, height) {
-            indicatorPlaceable.place(
-                width - indicatorPlaceable.width,
-                0
-            )
-            textPlaceable.place(
-                width / 2 - textPlaceable.width / 2,
-                height / 2 - textPlaceable.height / 2,
-            )
-        }
+                if (isPracticed) {
+                    drawCircle(
+                        color = primaryColor,
+                        radius = circleRadius
+                    )
+                }
+                if (isToday) {
+                    val ringRadius = if (isPracticed) {
+                        (TodayOuterRingDiameter / 2).toPx() - strokeWidth / 2f
+                    } else {
+                        circleRadius - strokeWidth / 2f
+                    }
+                    drawCircle(
+                        color = primaryColor,
+                        radius = ringRadius,
+                        style = Stroke(width = strokeWidth)
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = item.dayNumber.toString(),
+            color = textColor,
+            fontWeight = fontWeight,
+            style = MaterialTheme.typography.bodyMedium.copyCentered()
+        )
     }
 }

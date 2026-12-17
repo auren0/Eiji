@@ -2,14 +2,18 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.stats.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DateTimeUnit
@@ -42,59 +46,68 @@ fun StatsYearCalendar(
 
     val weeks = totalDays / 7
 
-    val boxSize = 12.dp
+    val boxSize = 10.dp
     val margins = 2.dp
 
     val calendarWidth = boxSize * weeks + margins * (weeks - 1)
 
     val initialScrollDp = calendarWidth * (today.dayOfYear / totalDays.toFloat()) - 200.dp
-    val initialScrollPx = with(LocalDensity.current) { initialScrollDp.roundToPx() }
+    val initialScrollPx = with(LocalDensity.current) { initialScrollDp.roundToPx().coerceAtLeast(0) }
 
     val defaultColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val practicedColor = MaterialTheme.colorScheme.primary
-    val todayColor = MaterialTheme.colorScheme.onPrimary
+    val todayPracticedOutlineColor = MaterialTheme.colorScheme.onPrimary
 
-    Canvas(
-        modifier = Modifier.horizontalScroll(rememberScrollState(initialScrollPx))
-            .size(
-                width = calendarWidth,
-                height = boxSize * 7 + margins * 6
-            )
+    Box(
+        modifier = Modifier.fillMaxWidth(),
+        contentAlignment = Alignment.Center
     ) {
-
-        val size = Size(boxSize.toPx(), boxSize.toPx())
-        var weekStart = yearStartDate
-
-        do {
-            val weekIndex = ceil(yearStartDate.daysUntil(weekStart) / 7f)
-            val weekDays = (weekStart.dayOfWeek.isoDayNumber..7)
-                .mapIndexed { index, i -> weekStart.plus(index, DateTimeUnit.DAY) }
-
-            for (day in weekDays) {
-                val dayIndex = day.dayOfWeek.isoDayNumber - 1
-                val dayOffset = Offset(
-                    x = boxSize.toPx() * weekIndex + margins.toPx() * weekIndex,
-                    y = boxSize.toPx() * dayIndex + margins.toPx() * dayIndex
+        Canvas(
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState(initialScrollPx))
+                .size(
+                    width = calendarWidth,
+                    height = boxSize * 7 + margins * 6
                 )
-                drawRoundRect(
-                    color = if (reviewDates.contains(day)) practicedColor else defaultColor,
-                    topLeft = dayOffset,
-                    size = size,
-                    cornerRadius = CornerRadius(2.dp.toPx())
-                )
-                if (day == today) {
-                    val centerOffset = boxSize.toPx() / 2
-                    drawCircle(
-                        color = todayColor,
-                        radius = size.minDimension / 4,
-                        center = dayOffset.plus(Offset(centerOffset, centerOffset))
+        ) {
+
+            val size = Size(boxSize.toPx(), boxSize.toPx())
+            val strokeWidth = 1.25.dp.toPx()
+            var weekStart = yearStartDate
+
+            do {
+                val weekIndex = ceil(yearStartDate.daysUntil(weekStart) / 7f)
+                val weekDays = (weekStart.dayOfWeek.isoDayNumber..7)
+                    .mapIndexed { index, _ -> weekStart.plus(index, DateTimeUnit.DAY) }
+
+                for (day in weekDays) {
+                    val dayIndex = day.dayOfWeek.isoDayNumber - 1
+                    val dayOffset = Offset(
+                        x = boxSize.toPx() * weekIndex + margins.toPx() * weekIndex,
+                        y = boxSize.toPx() * dayIndex + margins.toPx() * dayIndex
                     )
+                    val isPracticed = reviewDates.contains(day)
+                    drawRoundRect(
+                        color = if (isPracticed) practicedColor else defaultColor,
+                        topLeft = dayOffset,
+                        size = size,
+                        cornerRadius = CornerRadius(2.dp.toPx())
+                    )
+                    if (day == today) {
+                        val centerOffset = boxSize.toPx() / 2f
+                        drawCircle(
+                            color = if (isPracticed) todayPracticedOutlineColor else practicedColor,
+                            radius = (size.minDimension - strokeWidth) / 2f - 1.dp.toPx(),
+                            center = dayOffset.plus(Offset(centerOffset, centerOffset)),
+                            style = Stroke(width = strokeWidth)
+                        )
+                    }
                 }
-            }
 
-            weekStart = weekStart.plus(weekDays.size, DateTimeUnit.DAY)
-        } while (weekStart.year == selectedYear)
+                weekStart = weekStart.plus(weekDays.size, DateTimeUnit.DAY)
+            } while (weekStart.year == selectedYear)
 
+        }
     }
 
 }
