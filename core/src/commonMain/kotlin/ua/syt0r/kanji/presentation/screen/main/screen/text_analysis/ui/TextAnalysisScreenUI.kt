@@ -42,7 +42,7 @@ import io.github.composefluent.icons.regular.MoreHorizontal
 import io.github.composefluent.icons.regular.SelectAllOn
 import io.github.composefluent.icons.regular.Settings
 import io.github.composefluent.icons.regular.Translate
-import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
@@ -665,7 +665,7 @@ private fun ScreenLayout(
 
         Scaffold(
             topBar = {
-                CenterAlignedTopAppBar(
+                TopAppBar(
                     navigationIcon = {
                         IconButton(
                             onClick = navigateBack

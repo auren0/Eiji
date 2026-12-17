@@ -41,7 +41,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -50,6 +49,7 @@ import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -136,7 +136,7 @@ fun HomeScreenUI(
         val reducedMotion = LocalReducedMotion.current
         Scaffold(
             topBar = {
-                CenterAlignedTopAppBar(
+                TopAppBar(
                     title = {
                         AnimatedContent(
                             targetState = selectedTabState.value,
@@ -150,7 +150,7 @@ fun HomeScreenUI(
                         ) { tab ->
                             Text(
                                 text = resolveString(tab.titleResolver),
-                                modifier = Modifier.fillMaxWidth().wrapContentWidth()
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     },
@@ -159,7 +159,7 @@ fun HomeScreenUI(
                             state = syncIconState,
                             onClick = onSyncButtonClick
                         )
-                        if (!PlatformFeature.supported) return@CenterAlignedTopAppBar
+                        if (!PlatformFeature.supported) return@TopAppBar
                         IconButton(onClick = onSponsorButtonClick) {
                             Icon(SponsorIcon, null)
                         }

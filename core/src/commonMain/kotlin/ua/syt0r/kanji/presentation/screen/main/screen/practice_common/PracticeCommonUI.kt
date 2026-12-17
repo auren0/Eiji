@@ -289,10 +289,10 @@ fun PracticeConfigurationContainer(
                 text = practiceTypeMessage,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
+                textAlign = TextAlign.Start,
                 modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(top = Dimens.SpacingSmall)
+                    .fillMaxWidth()
+                    .padding(start = 4.dp, top = Dimens.SpacingSmall)
             )
 
             EijiCard(modifier = Modifier.fillMaxWidth()) {
