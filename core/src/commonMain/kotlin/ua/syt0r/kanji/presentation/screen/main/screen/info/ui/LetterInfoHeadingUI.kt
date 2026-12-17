@@ -42,10 +42,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
-import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.resolveString
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.kanji.AnimatedKanji
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiBackground
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiReadingsContainer
@@ -55,50 +58,48 @@ import ua.syt0r.kanji.presentation.screen.main.screen.info.LetterInfoData
 @Composable
 fun LetterInfoKanaHeading(data: LetterInfoData.Kana) {
 
-    AppListItem(
-        headlineContent = {
+    EijiCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingMid)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.CardPadding),
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
+        ) {
 
-            Column(
-                modifier = Modifier.fillMaxWidth()
+            AnimatableCharacter(data.strokes)
+
+            FlowRow(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
 
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-
-                    AnimatableCharacter(data.strokes)
-
-                    FlowRow(
-                        modifier = Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-
-                        val readings = data.reading.let {
-                            if (it.alternative != null) listOf(it.nihonShiki) + it.alternative
-                            else listOf(it.nihonShiki)
-                        }
-
-                        val messages = listOf(
-                            data.kanaSystem.resolveString(),
-                            resolveString { info.romajiMessage(readings) }
-                        )
-
-                        Text(
-                            text = messages.joinToString("\n"),
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleSmall
-                        )
-
-                        CopyButton(data.character)
-
-                    }
-
+                val readings = data.reading.let {
+                    if (it.alternative != null) listOf(it.nihonShiki) + it.alternative
+                    else listOf(it.nihonShiki)
                 }
 
+                val messages = listOf(
+                    data.kanaSystem.resolveString(),
+                    resolveString { info.romajiMessage(readings) }
+                )
+
+                Text(
+                    text = messages.joinToString("\n"),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium
+                )
+
+                CopyButton(data.character)
+
             }
+
         }
-    )
+    }
 
 }
 
@@ -106,69 +107,76 @@ fun LetterInfoKanaHeading(data: LetterInfoData.Kana) {
 @Composable
 fun LetterInfoKanjiHeading(data: LetterInfoData.Kanji) {
 
-    AppListItem(
-        headlineContent = {
-            Column(
-                modifier = Modifier,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+    EijiCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingMid)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.CardPadding),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+        ) {
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End)
             ) {
 
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End)
+                AnimatableCharacter(strokes = data.strokes)
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
 
-                    AnimatableCharacter(strokes = data.strokes)
+                    val messages = listOfNotNull(
+                        data.grade?.let { resolveString { info.gradeMessage(it) } },
+                        data.jlptLevel?.let { resolveString { info.jlptMessage(it) } },
+                        data.frequency?.let { resolveString { info.frequencyMessage(it) } }
+                    )
 
-                    Column(
-                        modifier = Modifier.weight(1f)
-                    ) {
-
-                        val messages = listOfNotNull(
-                            data.grade?.let { resolveString { info.gradeMessage(it) } },
-                            data.jlptLevel?.let { resolveString { info.jlptMessage(it) } },
-                            data.frequency?.let { resolveString { info.frequencyMessage(it) } }
+                    if (messages.isNotEmpty()) {
+                        Text(
+                            text = messages.joinToString("\n"),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-
-                        if (messages.isNotEmpty()) {
-                            Text(
-                                text = messages.joinToString("\n"),
-                                style = MaterialTheme.typography.titleSmall
-                            )
-                        }
-
                     }
 
-                    CopyButton(data.character)
-
                 }
 
-                if (data.meanings.isNotEmpty()) {
-                    Text(
-                        text = data.meanings.joinToString(),
-                        style = MaterialTheme.typography.headlineSmall
-                    )
-                }
-
-                KanjiReadingsContainer(
-                    on = data.on,
-                    kun = data.kun,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                CopyButton(data.character)
 
             }
+
+            if (data.meanings.isNotEmpty()) {
+                Text(
+                    text = data.meanings.joinToString(),
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
+
+            KanjiReadingsContainer(
+                on = data.on,
+                kun = data.kun,
+                modifier = Modifier.fillMaxWidth()
+            )
+
         }
-    )
+    }
 
 }
 
 @Composable
 private fun AnimatableCharacter(strokes: List<Path>) {
 
-    Column {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
 
-        Card(
+        EijiCard(
             modifier = Modifier.size(120.dp),
-            elevation = CardDefaults.elevatedCardElevation()
+            containerColor = MaterialTheme.colorScheme.surface
         ) {
 
             Box(modifier = Modifier.fillMaxSize()) {
@@ -186,9 +194,10 @@ private fun AnimatableCharacter(strokes: List<Path>) {
 
         Text(
             text = resolveString { info.strokesMessage(strokes.size) },
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
-                .padding(top = 4.dp)
+                .padding(top = 6.dp)
                 .align(Alignment.CenterHorizontally)
         )
 
@@ -223,9 +232,20 @@ private fun CopyButton(
         },
         modifier = modifier
     ) {
+        val reducedMotion = LocalReducedMotion.current
         AnimatedContent(
             targetState = copying,
-            transitionSpec = { fadeIn() + scaleIn() togetherWith fadeOut() + scaleOut() }
+            transitionSpec = {
+                if (reducedMotion) {
+                    Motion.fadeTransition(reducedMotion = true)
+                } else {
+                    (fadeIn(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)) +
+                        scaleIn(Motion.tweenSpec(Motion.FastDurationMs, Motion.EmphasizedDecelerate, false))) togetherWith
+                        (fadeOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)) +
+                            scaleOut(Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)))
+                }
+            },
+            label = "CopyButtonIcon"
         ) {
             if (it) Icon(
                 imageVector = Icons.Regular.Checkmark,

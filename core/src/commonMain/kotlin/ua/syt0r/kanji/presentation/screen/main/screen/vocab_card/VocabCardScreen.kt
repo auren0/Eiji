@@ -3,6 +3,8 @@ package ua.syt0r.kanji.presentation.screen.main.screen.vocab_card
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,10 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowLeft
@@ -40,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import ua.syt0r.kanji.Res
 import ua.syt0r.kanji.core.user_data.database.VocabCardData
@@ -49,7 +54,9 @@ import ua.syt0r.kanji.presentation.common.AppDropdownMenuItem
 import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.AppTextField
 import ua.syt0r.kanji.presentation.common.theme.Dimens
-import ua.syt0r.kanji.presentation.common.theme.neutralButtonColors
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.dialog.SaveWordDialog
 import ua.syt0r.kanji.presentation.getMultiplatformViewModel
@@ -122,82 +129,89 @@ private fun ScreenUI(
             val labelStyle = MaterialTheme.typography.labelMedium
             val textFieldModifier = Modifier
                 .fillMaxWidth()
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .clip(RoundedCornerShape(Dimens.RadiusMedium))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
 
-            CompactCheckBoxRow(
-                text = stringResource(Res.string.vocab_card_kanji),
-                checked = screenState.kanjiEnabled
-            )
+            EijiCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Dimens.ContentPadding)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Dimens.CardPadding),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                ) {
+                    CompactCheckBoxRow(
+                        text = stringResource(Res.string.vocab_card_kanji),
+                        checked = screenState.kanjiEnabled
+                    )
 
-            AppListItem {
-                AppTextField(
-                    value = screenState.kanji.value,
-                    onValueChange = { screenState.kanji.value = it },
-                    readOnly = screenState.kanjiEnabled.value.not(),
-                    trailingContent = {
-                        ReadingSuggestionButton(
-                            fieldValue = screenState.kanji,
-                            options = screenState.kanjiOptions,
-                            enabled = screenState.kanjiOptions.isNotEmpty()
+                    AppTextField(
+                        value = screenState.kanji.value,
+                        onValueChange = { screenState.kanji.value = it },
+                        readOnly = screenState.kanjiEnabled.value.not(),
+                        trailingContent = {
+                            ReadingSuggestionButton(
+                                fieldValue = screenState.kanji,
+                                options = screenState.kanjiOptions,
+                                enabled = screenState.kanjiOptions.isNotEmpty()
+                            )
+                        },
+                        modifier = textFieldModifier
+                    )
+
+                    Text(
+                        text = stringResource(Res.string.vocab_card_kana),
+                        style = labelStyle,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = Dimens.SpacingSmall)
+                    )
+
+                    AppTextField(
+                        value = screenState.kana.value,
+                        onValueChange = { screenState.kana.value = it },
+                        trailingContent = {
+                            ReadingSuggestionButton(
+                                fieldValue = screenState.kana,
+                                options = screenState.kanaOptions,
+                                enabled = screenState.kanaOptions.isNotEmpty()
+                            )
+                        },
+                        modifier = textFieldModifier
+                    )
+
+                    Text(
+                        text = stringResource(Res.string.vocab_card_meaning),
+                        style = labelStyle,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = Dimens.SpacingSmall)
+                    )
+
+                    val meaning = screenState.meaningData.selectedMeaning
+                    val readOnly = screenState.meaningData.useDictionaryMeaning.value
+                    AppTextField(
+                        value = meaning.value,
+                        onValueChange = { meaning.value = it },
+                        readOnly = readOnly,
+                        trailingContent = {
+                            MeaningSuggestionButton(
+                                fieldValue = meaning,
+                                options = screenState.meaningData.meaningOptions,
+                                readOnly = readOnly
+                            )
+                        },
+                        modifier = textFieldModifier
+                    )
+
+                    if (screenState.meaningData.dictionaryMeaning != null) {
+                        CompactCheckBoxRow(
+                            text = stringResource(Res.string.vocab_card_dictionary_meaning),
+                            checked = screenState.meaningData.useDictionaryMeaning
                         )
-                    },
-                    modifier = textFieldModifier
-                )
-            }
-
-            AppListItem {
-                Text(
-                    text = stringResource(Res.string.vocab_card_kana),
-                    style = labelStyle
-                )
-            }
-
-            AppListItem {
-                AppTextField(
-                    value = screenState.kana.value,
-                    onValueChange = { screenState.kana.value = it },
-                    trailingContent = {
-                        ReadingSuggestionButton(
-                            fieldValue = screenState.kana,
-                            options = screenState.kanaOptions,
-                            enabled = screenState.kanaOptions.isNotEmpty()
-                        )
-                    },
-                    modifier = textFieldModifier
-                )
-            }
-
-            AppListItem {
-                Text(
-                    text = stringResource(Res.string.vocab_card_meaning),
-                    style = labelStyle
-                )
-            }
-
-            AppListItem {
-                val meaning = screenState.meaningData.selectedMeaning
-                val readOnly = screenState.meaningData.useDictionaryMeaning.value
-                AppTextField(
-                    value = meaning.value,
-                    onValueChange = { meaning.value = it },
-                    readOnly = readOnly,
-                    trailingContent = {
-                        MeaningSuggestionButton(
-                            fieldValue = meaning,
-                            options = screenState.meaningData.meaningOptions,
-                            readOnly = readOnly
-                        )
-                    },
-                    modifier = textFieldModifier
-                )
-            }
-
-            if (screenState.meaningData.dictionaryMeaning != null) {
-                CompactCheckBoxRow(
-                    text = stringResource(Res.string.vocab_card_dictionary_meaning),
-                    checked = screenState.meaningData.useDictionaryMeaning
-                )
+                    }
+                }
             }
 
 
@@ -224,13 +238,14 @@ private fun ScreenUI(
                     modifier = Modifier
                         .padding(
                             horizontal = Dimens.ContentPadding,
-                            vertical = Dimens.SpacingTiny
+                            vertical = Dimens.SpacingMid
                         )
                         .fillMaxWidth()
                         .wrapContentWidth()
                 )
             }
 
+            val submitInteraction = remember { MutableInteractionSource() }
             Button(
                 onClick = {
                     cardState as VocabCardEditState.Valid
@@ -259,11 +274,14 @@ private fun ScreenUI(
 
                 },
                 enabled = cardState is VocabCardEditState.Valid,
+                interactionSource = submitInteraction,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = Dimens.ContentPaddingSmall + Dimens.SpacingBig),
-                colors = ButtonDefaults.neutralButtonColors(),
-                shape = MaterialTheme.shapes.medium
+                    .padding(horizontal = Dimens.ContentPadding)
+                    .padding(top = Dimens.SpacingBig)
+                    .height(48.dp)
+                    .pressScale(submitInteraction, pressedScale = 0.98f),
+                shape = RoundedCornerShape(Dimens.RadiusMedium)
             ) {
                 val text = when (screenState.mode) {
                     VocabCardScreenMode.Save -> stringResource(
@@ -298,15 +316,15 @@ private fun CompactCheckBoxRow(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.ContentPaddingSmall)
-            .clip(MaterialTheme.shapes.medium)
+            .clip(RoundedCornerShape(Dimens.RadiusSmall))
             .clickable { checked.value = checked.value.not() }
-            .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid)
+            .padding(vertical = Dimens.SpacingSmall)
     ) {
 
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f)
         )
 
@@ -396,6 +414,8 @@ private fun ScreenContent(
 ) {
     Crossfade(
         targetState = state.value,
+        animationSpec = Motion.tweenSpec(),
+        label = "VocabCardScreenState",
         modifier = Modifier
             .padding(scaffoldPaddings)
             .fillMaxSize()
@@ -407,9 +427,10 @@ private fun ScreenContent(
                 modifier = Modifier
                     .fillMaxSize()
                     .wrapContentWidth()
-                    .width(Dimens.ScreenWidth)
+                    .widthIn(max = Dimens.CompactContentWidth)
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = Dimens.ContentPadding)
+                    .padding(vertical = Dimens.SpacingBig)
             ) {
                 content(it)
             }

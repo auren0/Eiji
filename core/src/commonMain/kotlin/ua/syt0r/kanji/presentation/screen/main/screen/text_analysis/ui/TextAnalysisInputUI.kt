@@ -35,6 +35,8 @@ import ua.syt0r.kanji.presentation.common.AppTextField
 import ua.syt0r.kanji.presentation.common.clickable
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisContract
 import ua.syt0r.kanji.presentation.screen.main.screen.text_analysis.TextAnalysisInputState
 import ua.syt0r.kanji.text_analysis_input_placeholder
@@ -47,11 +49,14 @@ fun TextAnalysisInputUI(
     navigateToAccount: () -> Unit
 ) {
 
+    EijiCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = Dimens.SpacingBig, bottom = Dimens.ContentPadding)
+    ) {
     Column(
         modifier = Modifier
-            .padding(top = Dimens.SpacingBig, bottom = Dimens.ContentPadding)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceDim)
+            .fillMaxWidth()
             .height(IntrinsicSize.Max),
         verticalArrangement = Arrangement.spacedBy(Dimens.SpacingTiny)
     ) {
@@ -163,6 +168,8 @@ fun TextAnalysisInputUI(
 
             Crossfade(
                 targetState = isLoading,
+                animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+                label = "TextAnalysisSubmitIcon",
                 modifier = Modifier
                     .size(Dimens.IconButton)
                     .clip(MaterialTheme.shapes.medium)
@@ -179,7 +186,7 @@ fun TextAnalysisInputUI(
                         contentDescription = null,
                         modifier = modifier,
                         tint = when {
-                            isInputValid -> MaterialTheme.colorScheme.onSurfaceVariant
+                            isInputValid -> MaterialTheme.colorScheme.primary
                             else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
                         }
                     )
@@ -189,6 +196,7 @@ fun TextAnalysisInputUI(
 
         }
 
+    }
     }
 
 }

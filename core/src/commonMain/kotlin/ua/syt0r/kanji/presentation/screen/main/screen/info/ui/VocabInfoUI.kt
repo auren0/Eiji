@@ -1,5 +1,6 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.info.ui
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -13,19 +14,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Add
 import io.github.composefluent.icons.regular.Open
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,8 +48,10 @@ import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.ExtraSpacer
 import ua.syt0r.kanji.presentation.common.PaginationLoadLaunchedEffect
 import ua.syt0r.kanji.presentation.common.collectAsState
-import ua.syt0r.kanji.presentation.common.theme.neutralTextButtonColors
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.trackList
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -179,71 +184,93 @@ private fun VocabReadingSection(word: JapaneseWord) {
     val reading = word.reading
     val readingStyle = MaterialTheme.typography.headlineLarge.copy(textAlign = TextAlign.Center)
 
-    Column(
+    EijiCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingMid)
     ) {
-
-        SelectionContainer {
-            when {
-                reading.furigana != null -> {
-                    FuriganaText(
-                        furiganaString = reading.furigana,
-                        textStyle = readingStyle
-                    )
-                }
-
-                reading.kanjiReading != null -> Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = reading.kanjiReading,
-                        style = readingStyle
-                    )
-                    Text(
-                        text = formattedKanaReading(reading.kanaReading),
-                        textAlign = TextAlign.Center
-                    )
-                }
-
-                else -> {
-                    Text(
-                        text = reading.kanaReading,
-                        style = readingStyle
-                    )
-                }
-            }
-        }
-
-        FlowRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.ContentPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
         ) {
-            TextButton(
-                onClick = { showAddToDeckDialog = true },
-                colors = ButtonDefaults.neutralTextButtonColors()
-            ) {
-                Text(resolveString { info.addToDeckButton }, Modifier.padding(end = 8.dp))
-                Icon(Icons.Regular.Add, null)
+
+            SelectionContainer {
+                when {
+                    reading.furigana != null -> {
+                        FuriganaText(
+                            furiganaString = reading.furigana,
+                            textStyle = readingStyle
+                        )
+                    }
+
+                    reading.kanjiReading != null -> Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = reading.kanjiReading,
+                            style = readingStyle
+                        )
+                        Text(
+                            text = formattedKanaReading(reading.kanaReading),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    else -> {
+                        Text(
+                            text = reading.kanaReading,
+                            style = readingStyle
+                        )
+                    }
+                }
             }
 
-            TextButton(
-                onClick = {
-                    val searchTerm = reading.kanjiReading ?: reading.kanaReading
-                    uriHandler.openUri(InfoScreenContract.getJishoSearchUrl(searchTerm))
-                },
-                colors = ButtonDefaults.neutralTextButtonColors()
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
             ) {
-                Text("Jisho", Modifier.padding(end = 8.dp))
-                Icon(Icons.Regular.Open, null)
+                val addInteraction = remember { MutableInteractionSource() }
+                FilledTonalButton(
+                    onClick = { showAddToDeckDialog = true },
+                    interactionSource = addInteraction,
+                    shape = RoundedCornerShape(Dimens.RadiusMedium),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    modifier = Modifier.pressScale(addInteraction, pressedScale = 0.96f)
+                ) {
+                    Text(resolveString { info.addToDeckButton }, Modifier.padding(end = 6.dp))
+                    Icon(Icons.Regular.Add, null)
+                }
+
+                val jishoInteraction = remember { MutableInteractionSource() }
+                FilledTonalButton(
+                    onClick = {
+                        val searchTerm = reading.kanjiReading ?: reading.kanaReading
+                        uriHandler.openUri(InfoScreenContract.getJishoSearchUrl(searchTerm))
+                    },
+                    interactionSource = jishoInteraction,
+                    shape = RoundedCornerShape(Dimens.RadiusMedium),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    modifier = Modifier.pressScale(jishoInteraction, pressedScale = 0.96f)
+                ) {
+                    Text("Jisho", Modifier.padding(end = 6.dp))
+                    Icon(Icons.Regular.Open, null)
+                }
             }
+
         }
-
     }
 }
 

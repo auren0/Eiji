@@ -78,7 +78,9 @@ import ua.syt0r.kanji.presentation.common.PaginationLoadLaunchedEffect
 import ua.syt0r.kanji.presentation.common.collectAsState
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
@@ -130,7 +132,10 @@ fun TextAnalysisScreenUI(
                     modifier = Modifier.weight(1f)
                 )
 
-                HorizontalDivider()
+                HorizontalDivider(
+                    thickness = Dimens.DividerThickness,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                )
 
                 TextAnalysisInputUI(
                     state = screenState.inputState.collectAsState(),
@@ -245,25 +250,31 @@ private fun AnalysisResultSection(
                 }
 
                 is TextAnalysisResult.Error -> {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
+                    Box(
                         modifier = modifier
                             .fillMaxWidth()
-                            .wrapContentSize()
-                            .widthIn(max = Dimens.ScreenWidth)
                             .verticalScroll(rememberScrollState())
+                            .padding(vertical = Dimens.ContentPadding),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            imageVector = Icons.Regular.ErrorCircle,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.alignBy { it.measuredHeight * 4 / 5 }
-                        )
-                        SelectionContainer(
-                            modifier = Modifier.alignByBaseline()
+                        EijiCard(
+                            modifier = Modifier.widthIn(max = Dimens.ScreenWidth),
+                            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
                         ) {
-                            Text(text = result.message)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig),
+                                modifier = Modifier.padding(Dimens.CardPadding)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Regular.ErrorCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                                SelectionContainer {
+                                    Text(text = result.message, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
                         }
                     }
 
@@ -281,6 +292,8 @@ private fun TextAnalysisHeader(contentState: TextAnalysisContentState.Loaded) {
 
     Crossfade(
         targetState = contentState.contentMode.value,
+        animationSpec = Motion.tweenSpec(ms = Motion.FastDurationMs),
+        label = "TextAnalysisHeaderMode",
         modifier = Modifier.fillMaxWidth()
     ) { currentMode ->
 
@@ -708,6 +721,8 @@ private fun ScreenLayout(
 
             Crossfade(
                 targetState = state.value to showHistory.value,
+                animationSpec = Motion.tweenSpec(),
+                label = "TextAnalysisScreenState",
                 modifier = Modifier.padding(paddingValues)
             ) { (screenState, showHistory) ->
                 when (screenState) {

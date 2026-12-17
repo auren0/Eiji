@@ -6,21 +6,27 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowLeft
@@ -30,6 +36,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,9 +80,13 @@ import ua.syt0r.kanji.presentation.common.PaginateableState
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.neutralButtonColors
+import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.trackOverlay
 import ua.syt0r.kanji.presentation.common.ui.ClickableFuriganaText
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.screen.main.screen.info.InfoScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.info.ui.LetterInfoUI
 import ua.syt0r.kanji.presentation.screen.main.screen.info.ui.VocabInfoUI
@@ -136,37 +147,46 @@ fun InfoScreenUI(
                 }
             }
 
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .wrapContentWidth()
-                    .width(Dimens.ScreenWidth)
-                    .padding(Dimens.ContentPadding)
+                    .padding(Dimens.ContentPadding),
+                contentAlignment = Alignment.Center
             ) {
+                EijiCard(modifier = Modifier.widthIn(max = Dimens.ScreenWidth).fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(Dimens.ContentPadding),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
 
-                Text(
-                    text = message,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                )
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
 
-                val clipboardManager = LocalClipboardManager.current
-                Button(
-                    onClick = { clipboardManager.setText(AnnotatedString(searchTerm)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.neutralButtonColors()
-                ) {
-                    Text(text = stringResource(Res.string.info_no_data_copy))
-                }
+                        val clipboardManager = LocalClipboardManager.current
+                        Button(
+                            onClick = { clipboardManager.setText(AnnotatedString(searchTerm)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(Dimens.RadiusMedium),
+                            colors = ButtonDefaults.neutralButtonColors()
+                        ) {
+                            Text(text = stringResource(Res.string.info_no_data_copy))
+                        }
 
-                val uriHandler = LocalUriHandler.current
-                Button(
-                    onClick = {
-                        uriHandler.openUri(InfoScreenContract.getJishoSearchUrl(searchTerm))
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.neutralButtonColors()
-                ) {
-                    Text(text = stringResource(Res.string.info_no_data_jisho))
+                        val uriHandler = LocalUriHandler.current
+                        Button(
+                            onClick = {
+                                uriHandler.openUri(InfoScreenContract.getJishoSearchUrl(searchTerm))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(Dimens.RadiusMedium),
+                            colors = ButtonDefaults.neutralButtonColors()
+                        ) {
+                            Text(text = stringResource(Res.string.info_no_data_jisho))
+                        }
+                    }
                 }
             }
 
@@ -196,17 +216,27 @@ private fun ScreenLayout(
         derivedStateOf { listState.firstVisibleItemIndex != 0 }
     }
 
+    val reducedMotion = LocalReducedMotion.current
+
     Scaffold(
         topBar = { toolbar() },
         floatingActionButton = {
             AnimatedVisibility(
                 visible = shouldShowScrollButton.value,
-                enter = scaleIn(),
-                exit = scaleOut(),
+                enter = if (reducedMotion) fadeIn(Motion.tweenSpec(reducedMotion = true)) else scaleIn(
+                    Motion.tweenSpec(Motion.FastDurationMs, Motion.EmphasizedDecelerate, false)
+                ),
+                exit = if (reducedMotion) fadeOut(Motion.tweenSpec(reducedMotion = true)) else scaleOut(
+                    Motion.tweenSpec(Motion.FastDurationMs, reducedMotion = false)
+                ),
                 modifier = Modifier.trackOverlay(extraListSpacerState)
             ) {
+                val fabInteractionSource = remember { MutableInteractionSource() }
                 FloatingActionButton(
-                    onClick = { coroutineScope.launch { listState.scrollToItem(0) } }
+                    onClick = { coroutineScope.launch { listState.scrollToItem(0) } },
+                    interactionSource = fabInteractionSource,
+                    shape = RoundedCornerShape(Dimens.RadiusCard),
+                    modifier = Modifier.pressScale(fabInteractionSource, pressedScale = 0.94f)
                 ) {
                     Icon(Icons.Regular.ChevronUp, contentDescription = null)
                 }
@@ -217,7 +247,8 @@ private fun ScreenLayout(
 
         AnimatedContent(
             targetState = state.value,
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
+            label = "InfoScreenState",
             modifier = Modifier
                 .fillMaxSize()
                 .padding(it)
@@ -315,24 +346,42 @@ private fun ExpandableSectionHeader(
 ) {
 
     val toggleExpanded = { expanded.value = expanded.value.not() }
+    val interactionSource = remember { MutableInteractionSource() }
 
-    AppListItem(
-        headlineContent = {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = toggleExpanded
+                )
+                .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingMid),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
                 text = "$headerText ($headerCount)",
-                style = MaterialTheme.typography.titleMedium.copyCentered(),
+                style = MaterialTheme.typography.labelLarge.copyCentered(),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.weight(1f)
             )
-        },
-        trailingContent = {
             ExpandButton(
                 expanded = expanded.value,
                 onClick = toggleExpanded,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.offset(2.dp)
             )
-        },
-        onClick = toggleExpanded
-    )
+        }
+        HorizontalDivider(
+            thickness = Dimens.DividerThickness,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        )
+    }
 
 }
 
