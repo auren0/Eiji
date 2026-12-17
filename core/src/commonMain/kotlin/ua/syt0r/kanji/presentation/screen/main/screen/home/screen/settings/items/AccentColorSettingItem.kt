@@ -1,9 +1,9 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.items
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,8 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowReset
@@ -121,12 +123,9 @@ class AccentColorSettingItem(
             icon = Icons.Regular.FluentColorIcon,
             onClick = { showPicker = true },
             trailingContent = {
-                Box(
-                    modifier = Modifier
-                        .size(24.dp)
-                        .clip(CircleShape)
-                        .background(activePreviewColor)
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                ColorSwatchDot(
+                    color = activePreviewColor,
+                    size = 24.dp
                 )
             }
         )
@@ -210,12 +209,9 @@ private fun AccentColorPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(systemSeedColor)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                    ColorSwatchDot(
+                        color = systemSeedColor,
+                        size = 28.dp
                     )
                     Text(
                         text = resolveString { settings.accentColorSystem },
@@ -250,46 +246,11 @@ private fun AccentColorPickerDialog(
                 ) {
                     PresetAccentOptions.forEach { preset ->
                         val color = preset.presetColorOrNull() ?: DefaultFallbackAccentColor
-                        val isSelected = selectedAccent == preset
-                        val swatchInteraction = remember { MutableInteractionSource() }
-                        Box(
-                            modifier = Modifier
-                                .size(Dimens.MinTouchTarget)
-                                .clip(CircleShape)
-                                .pressScale(swatchInteraction, pressedScale = 0.92f)
-                                .clickable(
-                                    interactionSource = swatchInteraction,
-                                    indication = LocalIndication.current,
-                                    onClick = { selectedAccent = preset }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(color)
-                                    .border(
-                                        width = if (isSelected) 2.5.dp else 1.dp,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onSurface
-                                        } else {
-                                            MaterialTheme.colorScheme.outlineVariant
-                                        },
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Regular.Checkmark,
-                                        contentDescription = null,
-                                        tint = if (color.luminance() > 0.45f) Color.Black else Color.White,
-                                        modifier = Modifier.size(Dimens.Icon)
-                                    )
-                                }
-                            }
-                        }
+                        AccentColorSwatch(
+                            color = color,
+                            isSelected = selectedAccent == preset,
+                            onClick = { selectedAccent = preset }
+                        )
                     }
                 }
 
@@ -327,46 +288,11 @@ private fun AccentColorPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    val isCustomSelected = selectedAccent == PreferencesAccentColor.Custom
-                    val customInteraction = remember { MutableInteractionSource() }
-                    Box(
-                        modifier = Modifier
-                            .size(Dimens.MinTouchTarget)
-                            .clip(CircleShape)
-                            .pressScale(customInteraction, pressedScale = 0.92f)
-                            .clickable(
-                                interactionSource = customInteraction,
-                                indication = LocalIndication.current,
-                                onClick = { selectedAccent = PreferencesAccentColor.Custom }
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(customColor)
-                                .border(
-                                    width = if (isCustomSelected) 2.5.dp else 1.dp,
-                                    color = if (isCustomSelected) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.outlineVariant
-                                    },
-                                    shape = CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isCustomSelected) {
-                                Icon(
-                                    imageVector = Icons.Regular.Checkmark,
-                                    contentDescription = null,
-                                    tint = if (customColor.luminance() > 0.45f) Color.Black else Color.White,
-                                    modifier = Modifier.size(Dimens.Icon)
-                                )
-                            }
-                        }
-                    }
+                    AccentColorSwatch(
+                        color = customColor,
+                        isSelected = selectedAccent == PreferencesAccentColor.Custom,
+                        onClick = { selectedAccent = PreferencesAccentColor.Custom }
+                    )
 
                     EijiTextField(
                         value = hexInput,
@@ -449,4 +375,67 @@ private fun AccentColorPickerDialog(
             }
         }
     )
+}
+
+@Composable
+private fun ColorSwatchDot(
+    color: Color,
+    size: Dp
+) {
+    Canvas(modifier = Modifier.size(size)) {
+        drawCircle(color = color)
+    }
+}
+
+@Composable
+private fun AccentColorSwatch(
+    color: Color,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val selectionRingColor = MaterialTheme.colorScheme.onSurface
+
+    Box(
+        modifier = Modifier
+            .size(Dimens.MinTouchTarget)
+            .pressScale(interactionSource, pressedScale = 0.92f)
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick
+            )
+            .drawBehind {
+                val strokeWidth = 2.dp.toPx()
+                if (isSelected) {
+                    val ringRadius = (40.dp / 2).toPx() - strokeWidth / 2f
+                    val fillRadius = (32.dp / 2).toPx()
+                    drawCircle(
+                        color = selectionRingColor,
+                        radius = ringRadius,
+                        style = Stroke(width = strokeWidth)
+                    )
+                    drawCircle(
+                        color = color,
+                        radius = fillRadius
+                    )
+                } else {
+                    drawCircle(
+                        color = color,
+                        radius = (36.dp / 2).toPx()
+                    )
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        if (isSelected) {
+            Icon(
+                imageVector = Icons.Regular.Checkmark,
+                contentDescription = null,
+                tint = if (color.luminance() > 0.45f) Color.Black else Color.White,
+                modifier = Modifier.size(Dimens.IconSmall)
+            )
+        }
+    }
 }
