@@ -7,3 +7,4 @@
 - Stage 3 verified: `:core:jvmTest` (incl. `LanguageStringsTest`), `:app:assembleDebug`, `:desktopApp:compileKotlinJvm`.
 - Stage 4 (done): uniform Stats card grid, animated month/year calendar swipe (+ arrows), writing practice hold-to-peek setting with SRS Again mistake penalty (EN/RU/DE/JA), `WritingPracticePeekTest`.
 - Stage 5 (1-2/9): 24dp Fluent icon wrapper & leftover icon replacement, animated dialogs (`DialogOverlayHost`) & bottom sheets, Windows accent fix (`Explorer\Accent`, neutral grey, focus refresh) + Reset button, screen/tab transitions, floating island (phone) & slim expandable rail (desktop).
+- Stage 5 fonts: bundled Inter + Noto Sans JP (OFL variable fonts, 6 used weights 300-800) with `ja` locale across Android & desktop, OFL licenses added to Credits.

@@ -23,6 +23,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import ua.syt0r.kanji.core.theme_manager.rememberSystemAccentColorScheme
 import ua.syt0r.kanji.core.theme_manager.rememberSystemAccentSeedColor
@@ -175,10 +176,14 @@ fun AppTheme(
 
     val extraColors = if (effectiveDark) DarkExtraColorScheme else LightExtraColorScheme
     val reducedMotion = rememberPlatformReducedMotion()
+    val appFontFamily = rememberAppFontFamily()
+    val appTypography = remember(appFontFamily) {
+        createAppTypography(appFontFamily)
+    }
 
     MaterialTheme(
         colorScheme = colors,
-        typography = AppTypography,
+        typography = appTypography,
         content = {
             CompositionLocalProvider(
                 LocalExtraColors provides extraColors,
