@@ -3,6 +3,11 @@ package ua.syt0r.kanji.presentation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.openFilePicker
+import io.github.vinceglb.filekit.dialogs.openFileSaver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,10 +25,6 @@ import ua.syt0r.kanji.presentation.screen.main.screen.backup.BackupScreenContrac
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.BackupScreenUI
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.FilePickResult
 import ua.syt0r.kanji.presentation.screen.main.screen.backup.getDefaultBackupFileName
-import java.io.File
-import javax.swing.JFileChooser
-import javax.swing.JFrame
-import javax.swing.filechooser.FileFilter
 
 fun Module.backupScreenComponents() {
 
@@ -69,8 +70,15 @@ object JvmBackupScreenContent : BackupScreenContract.Content {
     private fun rememberBackupFilePicker(
         onFileCreateCallback: ((FilePickResult) -> Unit)?,
         onFileSelectCallback: ((FilePickResult) -> Unit)?
-    ): SwingBackupFilePicker {
-        return remember { SwingBackupFilePicker(onFileCreateCallback, onFileSelectCallback) }
+    ): NativeBackupFilePicker {
+        val coroutineScope = rememberCoroutineScope()
+        return remember(coroutineScope) {
+            NativeBackupFilePicker(
+                coroutineScope = coroutineScope,
+                onFileCreateCallback = onFileCreateCallback,
+                onFileSelectCallback = onFileSelectCallback
+            )
+        }
     }
 
 }
@@ -152,46 +160,34 @@ class JvmBackupScreenViewModel(
 
 }
 
-private class SwingBackupFilePicker(
+private class NativeBackupFilePicker(
+    private val coroutineScope: CoroutineScope,
     private val onFileCreateCallback: ((FilePickResult) -> Unit)?,
     private val onFileSelectCallback: ((FilePickResult) -> Unit)?
 ) {
 
     fun startCreateFileFlow() {
-        val frame = JFrame()
-        val fileChooser = JFileChooser()
-        fileChooser.fileFilter = SwingBackupFileFilter
-        fileChooser.selectedFile = File(getDefaultBackupFileName())
-        val resultValue = fileChooser.showSaveDialog(frame)
-
-        val result = if (resultValue == JFileChooser.APPROVE_OPTION) {
-            FilePickResult.Picked(PlatformFile(fileChooser.selectedFile))
-        } else FilePickResult.Canceled
-
-        onFileCreateCallback!!.invoke(result)
+        coroutineScope.launch {
+            val defaultName = getDefaultBackupFileName().removeSuffix(".zip")
+            val picked = FileKit.openFileSaver(
+                suggestedName = defaultName,
+                extension = "zip"
+            )
+            val result = picked?.let { FilePickResult.Picked(PlatformFile(it.file)) }
+                ?: FilePickResult.Canceled
+            onFileCreateCallback?.invoke(result)
+        }
     }
 
     fun startSelectFileFlow() {
-        val frame = JFrame()
-        val fileChooser = JFileChooser()
-        fileChooser.fileFilter = SwingBackupFileFilter
-        val resultValue = fileChooser.showOpenDialog(frame)
-
-        val result = if (resultValue == JFileChooser.APPROVE_OPTION) {
-            FilePickResult.Picked(PlatformFile(fileChooser.selectedFile))
-        } else FilePickResult.Canceled
-
-        onFileSelectCallback!!.invoke(result)
+        coroutineScope.launch {
+            val picked = FileKit.openFilePicker(
+                type = FileKitType.File(extensions = listOf("zip"))
+            )
+            val result = picked?.let { FilePickResult.Picked(PlatformFile(it.file)) }
+                ?: FilePickResult.Canceled
+            onFileSelectCallback?.invoke(result)
+        }
     }
 
-}
-
-private object SwingBackupFileFilter : FileFilter() {
-    override fun accept(file: File): Boolean {
-        return file.isDirectory || file.path.endsWith(".zip")
-    }
-
-    override fun getDescription(): String {
-        return "Zip archive"
-    }
 }

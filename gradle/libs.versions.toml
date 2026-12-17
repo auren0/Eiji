@@ -13,6 +13,7 @@ aboutlibraries = "12.0.0"
 reorderable = "2.4.3"
 coil = "3.2.0"
 fluent-icons = "v0.1.0"
+filekit = "0.10.0"
 
 core-ktx = "1.13.1"
 appcompat = "1.7.0"
@@ -95,6 +96,7 @@ coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version
 compose-reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 fluent-icons-core = { module = "io.github.compose-fluent:fluent-icons-core", version.ref = "fluent-icons" }
 fluent-icons-extended = { module = "io.github.compose-fluent:fluent-icons-extended", version.ref = "fluent-icons" }
+filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
 
 javacv-platform = { module = "org.bytedeco:javacv-platform", version.ref = "javacv-platform" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
