@@ -5,14 +5,16 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -22,8 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -95,15 +95,11 @@ fun LetterPracticeWritingInputSection(
 
         if (canPeek) {
             val peekContentDescription = resolveString { letterPractice.peekButton }
-            Box(
+            Surface(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (isPeeking) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                        else Color.Transparent
-                    )
+                    .padding(8.dp)
+                    .size(42.dp)
                     .semantics { contentDescription = peekContentDescription }
                     .pointerInput(reviewState) {
                         detectTapGestures(
@@ -118,14 +114,24 @@ fun LetterPracticeWritingInputSection(
                             }
                         )
                     },
-                contentAlignment = Alignment.Center
+                shape = CircleShape,
+                color = if (isPeeking) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceContainerHigh,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (isPeeking) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
+                ),
+                shadowElevation = 2.dp
             ) {
-                Icon(
-                    imageVector = if (isPeeking) Icons.Filled.Eye else Icons.Regular.Eye,
-                    contentDescription = null,
-                    tint = if (isPeeking) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurface
-                )
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = if (isPeeking) Icons.Filled.Eye else Icons.Regular.Eye,
+                        contentDescription = null,
+                        tint = if (isPeeking) MaterialTheme.colorScheme.onPrimaryContainer
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
 
