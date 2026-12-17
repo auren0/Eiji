@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     kotlin("android")
@@ -24,43 +26,57 @@ android {
         versionName = AppVersion.versionName
     }
 
+    val localProperties = Properties().apply {
+        val localPropsFile = rootProject.file("local.properties")
+        if (localPropsFile.exists()) {
+            localPropsFile.inputStream().use { load(it) }
+        }
+    }
+
+    val keystoreFile = rootProject.file("keystore.jks")
+
+    signingConfigs {
+        create("release") {
+            storeFile = keystoreFile
+            storePassword = localProperties.getProperty("signing.storePassword") ?: System.getenv("KEYSTORE_PASS")
+            keyAlias = localProperties.getProperty("signing.keyAlias") ?: System.getenv("SIGN_KEY")
+            keyPassword = localProperties.getProperty("signing.keyPassword") ?: System.getenv("SIGN_PASS")
+        }
+    }
+
     buildTypes {
-        val debug = getByName("debug") {
+        getByName("debug") {
             versionNameSuffix = "-debug"
             applicationIdSuffix = ".dev"
+            signingConfig = signingConfigs.getByName("debug")
         }
 
-        val release = getByName("release") {
+        getByName("release") {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = if (keystoreFile.exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
         }
     }
 
     buildFeatures {
         compose = true
-    }
-
-    val keystoreFile = rootProject.file("keystore.jks")
-
-    val signedBuildSigningConfig = signingConfigs.create("signedBuild") {
-        storeFile = keystoreFile
-        System.getenv("KEYSTORE_PASS")?.let { storePassword = it }
-        System.getenv("SIGN_KEY")?.let { keyAlias = it }
-        System.getenv("SIGN_PASS")?.let { keyPassword = it }
-    }
-
-    val debugSigningConfig = signingConfigs.getByName("debug")
-
-    buildTypes.forEach {
-        it.signingConfig = if (keystoreFile.exists()) {
-            signedBuildSigningConfig
-        } else {
-            debugSigningConfig
-        }
     }
 
     dependenciesInfo {

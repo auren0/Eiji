@@ -37,17 +37,20 @@ val mainClassKt = "ua.syt0r.kanji.desktopApp.MainKt"
 compose.desktop {
     application {
         mainClass = mainClassKt
+        buildTypes.release.proguard {
+            configurationFiles.from(project.file("proguard-rules.pro"))
+        }
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
 
             packageName = "Eiji"
             packageVersion = AppVersion.desktopAppVersion
-            vendor = "syt0r"
+            vendor = "auren0"
 
             modules("jdk.unsupported", "java.sql")
 
             windows {
-                upgradeUuid = "12c852a8-6e21-41a7-bd47-3bec9ff5c5df"
+                upgradeUuid = "08ec9c42-f90f-465d-b7b8-0636db002d36"
                 iconFile.set(File("windows_icon.ico"))
                 menu = true
                 shortcut = true
