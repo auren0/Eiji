@@ -28,6 +28,7 @@ import com.mikepenz.aboutlibraries.entity.Library
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,19 +61,19 @@ fun CreditsScreen(
             MultiplatformDialog(
                 onDismissRequest = { selectedLib = null },
                 title = {
-                    Text("License")
+                    Text(resolveString { about.licenseTitle })
                 },
                 content = {
                     Text(
                         text = it.licenses.firstOrNull()?.licenseContent
-                            ?: "Can't find license text"
+                            ?: resolveString { about.licenseNotFound }
                     )
                 },
                 buttons = {
                     TextButton(
                         onClick = { selectedLib = null }
                     ) {
-                        Text("Close")
+                        Text(resolveString { about.licenseCloseButton })
                     }
                 }
             )

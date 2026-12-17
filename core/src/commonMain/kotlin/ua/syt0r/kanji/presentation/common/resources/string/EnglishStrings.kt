@@ -278,6 +278,11 @@ object EnglishSettingsStrings : SettingsStrings {
     override val accentColorSaturation: String = "Saturation"
     override val accentColorLightness: String = "Lightness"
     override val accentColorHexLabel: String = "Hex"
+    override val languageTitle: String = "Language"
+    override val languageEnglish: String = "English"
+    override val languageJapanese: String = "日本語 (Japanese)"
+    override val languageRussian: String = "Русский (Russian)"
+    override val languageGerman: String = "Deutsch (German)"
     override val reminderTitle: String = "Reminder Notification"
     override val reminderEnabled: String = "Enabled"
     override val reminderDisabled: String = "Disabled"
@@ -311,6 +316,9 @@ object EnglishAboutStrings : AboutStrings {
     override val githubDescription: String = "Source code, bug reports, discussions"
     override val creditsTitle: String = "Credits"
     override val creditsDescription: String = "Used libraries and data sources"
+    override val licenseTitle: String = "License"
+    override val licenseNotFound: String = "Can't find license text"
+    override val licenseCloseButton: String = "Close"
 }
 
 object EnglishBackupStrings : BackupStrings {
@@ -707,6 +715,12 @@ object EnglishInfoScreenStrings : InfoScreenStrings {
     override val frequencyMessage: (frequency: Int) -> String = {
         "$it of 2500 most used kanji in newspapers"
     }
+    override val radicalsHeader: String = "Radicals"
+    override val vocabHeader: String = "Vocab"
+    override val sentencesHeader: String = "Sentences"
+    override val addToDeckButton: String = "Add to deck"
+    override val lettersHeader: String = "Letters"
+    override val senseHeader: String = "Sense"
 
 }
 
@@ -731,6 +745,7 @@ object EnglishAccountScreenStrings : AccountScreenStrings {
     override val loggedOutMessage = "Logged out"
     override val signInButton = "Sign in"
     override val signOutButton = "Sign out"
+    override val refreshButton = "Refresh"
     override val emailTitle = "E-mail"
     override val subscriptionTitle = "Subscription"
     override val subscriptionStatusActive = "Active"

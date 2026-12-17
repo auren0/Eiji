@@ -21,6 +21,7 @@ import ua.syt0r.kanji.core.japanese.CharacterClassifier
 import ua.syt0r.kanji.core.japanese.DefaultCharacterClassifier
 import ua.syt0r.kanji.core.srs.applySrsDefinitions
 import ua.syt0r.kanji.core.sync.addSyncDefinitions
+import ua.syt0r.kanji.core.theme_manager.LanguageManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.core.time.DefaultTimeUtils
 import ua.syt0r.kanji.core.time.TimeUtils
@@ -96,6 +97,10 @@ val coreModule = module {
 
     single<ThemeManager> {
         ThemeManager(appPreferences = get())
+    }
+
+    single<LanguageManager> {
+        LanguageManager(appPreferences = get())
     }
 
     single<CharacterClassifier> { DefaultCharacterClassifier(appDataRepository = get()) }

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import ua.syt0r.kanji.core.theme_manager.rememberSystemAccentColorScheme
 import ua.syt0r.kanji.core.theme_manager.rememberSystemAccentSeedColor
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesAccentColor
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesLanguage
 import ua.syt0r.kanji.presentation.common.resources.string.LocalStrings
 import ua.syt0r.kanji.presentation.common.resources.string.getStrings
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
@@ -137,6 +138,7 @@ fun AppTheme(
     useAmoledTheme: Boolean = false,
     accentColor: PreferencesAccentColor = PreferencesAccentColor.System,
     customAccentHex: String = "#D9624C",
+    language: PreferencesLanguage = PreferencesLanguage.English,
     orientation: Orientation = Orientation.Portrait,
     content: @Composable () -> Unit
 ) {
@@ -180,7 +182,7 @@ fun AppTheme(
             CompositionLocalProvider(
                 LocalExtraColors provides extraColors,
                 LocalOrientation provides orientation,
-                LocalStrings provides getStrings(),
+                LocalStrings provides getStrings(language),
                 LocalTextSelectionColors provides neutralTextSelectionColors()
             ) {
                 content()

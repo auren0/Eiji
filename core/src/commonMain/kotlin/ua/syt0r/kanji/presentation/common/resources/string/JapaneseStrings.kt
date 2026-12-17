@@ -270,6 +270,11 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val accentColorSaturation: String = "彩度"
     override val accentColorLightness: String = "明度"
     override val accentColorHexLabel: String = "Hex"
+    override val languageTitle: String = "言語"
+    override val languageEnglish: String = "English"
+    override val languageJapanese: String = "日本語"
+    override val languageRussian: String = "Русский"
+    override val languageGerman: String = "Deutsch"
     override val reminderTitle: String = "リマインダー通知"
     override val reminderEnabled: String = "有効"
     override val reminderDisabled: String = "無効"
@@ -303,6 +308,9 @@ object JapaneseAboutStrings : AboutStrings {
     override val githubDescription: String = "ソースコード、バグ報告、議論"
     override val creditsTitle: String = "クレジット"
     override val creditsDescription: String = "使用されるライブラリとデータソース"
+    override val licenseTitle: String = "ライセンス"
+    override val licenseNotFound: String = "ライセンステキストが見つかりません"
+    override val licenseCloseButton: String = "閉じる"
 }
 
 object JapaneseBackupStrings : BackupStrings {
@@ -652,6 +660,12 @@ object JapaneseInfoScreenStrings : InfoScreenStrings {
     override val frequencyMessage: (frequency: Int) -> String = {
         "新聞頻出漢字の2500中${it}番目"
     }
+    override val radicalsHeader: String = "部首"
+    override val vocabHeader: String = "単語"
+    override val sentencesHeader: String = "例文"
+    override val addToDeckButton: String = "デッキに追加"
+    override val lettersHeader: String = "文字"
+    override val senseHeader: String = "意味"
 
 }
 
@@ -675,6 +689,7 @@ object JapaneseAccountScreenStrings : AccountScreenStrings {
     override val loggedOutMessage = "ログインしていません"
     override val signInButton = "ログイン"
     override val signOutButton = "ログアウト"
+    override val refreshButton = "更新"
     override val emailTitle = "メールアドレス"
     override val subscriptionTitle = "サブスクリプション"
     override val subscriptionStatusActive = "アクティブ"

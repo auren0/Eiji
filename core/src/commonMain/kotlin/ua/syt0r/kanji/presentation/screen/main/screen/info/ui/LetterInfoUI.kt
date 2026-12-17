@@ -86,7 +86,7 @@ fun LetterInfoUI(
                 }
                 val radicalsData = letterData.radicalsSectionData
                 infoScreenExpandableSection(
-                    headerText = "Radicals",
+                    headerTextResolver = { info.radicalsHeader },
                     headerCount = radicalsData.radicals.size,
                     expanded = radicalsExpanded,
                     expandedContent = {

@@ -211,7 +211,7 @@ fun AccountScreenSignedIn(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
         ) {
             Icon(Icons.Regular.ArrowClockwise, null)
-            Text(text = "Refresh")
+            Text(text = resolveString { account.refreshButton })
         }
 
     }

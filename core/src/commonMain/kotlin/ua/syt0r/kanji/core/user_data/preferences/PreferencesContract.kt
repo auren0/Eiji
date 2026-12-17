@@ -36,6 +36,7 @@ interface PreferencesContract {
         val theme: SuspendedProperty<PreferencesTheme>
         val accentColor: SuspendedProperty<PreferencesAccentColor>
         val customAccentColorHex: SuspendedProperty<String>
+        val language: SuspendedProperty<PreferencesLanguage>
 
         val dailyLimitEnabled: SuspendedProperty<Boolean>
         val dailyLimitConfigurationJson: SuspendedProperty<String>
@@ -101,6 +102,13 @@ enum class PreferencesAccentColor {
     Amber,
     Purple,
     Custom
+}
+
+enum class PreferencesLanguage(val tag: String) {
+    English("en"),
+    Japanese("ja"),
+    Russian("ru"),
+    German("de")
 }
 enum class PreferencesLetterPracticeWritingInputMode { Stroke, Character }
 enum class PreferencesVocabPracticeType { Flashcard, ReadingPicker, Writing }

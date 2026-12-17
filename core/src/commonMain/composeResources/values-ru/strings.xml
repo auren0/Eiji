@@ -1,0 +1,173 @@
+<resources>
+
+    <string name="study_category_letter">Знаки</string>
+    <string name="study_category_vocab">Слова</string>
+    <string name="practice_type_writing">Письмо</string>
+    <string name="practice_type_flashcard">Карточки</string>
+    <string name="practice_type_reading_picker">Выбор чтения</string>
+
+    <string name="srs_status_new">Новые</string>
+    <string name="srs_status_due">Повтор</string>
+    <string name="srs_status_done">Готово</string>
+
+    <string name="dialog_apply">Применить</string>
+    <string name="dialog_cancel">Отмена</string>
+
+    <string name="vocab_card_missing_meaning">[Нет значения]</string>
+    <string name="error_unknown">Неизвестная ошибка</string>
+
+    <string name="update_snackbar_title">Приложение обновлено</string>
+    <string name="update_snackbar_action">Изменения</string>
+
+    <string name="general_dashboard_header_streak_current">Текущая серия</string>
+    <string name="general_dashboard_header_streak_longest">Лучшая серия</string>
+    <string name="general_dashboard_header_reviews">Повторений сегодня</string>
+
+    <string name="general_dashboard_study_target_title">Цели на день</string>
+    <string name="general_dashboard_study_target_edit">Изменить</string>
+    <string name="general_dashboard_study_target_daily_limit">Дневной лимит</string>
+    <string name="general_dashboard_study_target_empty">Выбрать</string>
+    <string name="general_dashboard_study_target_no_decks">Нет колод. Нажмите, чтобы создать</string>
+    <string name="general_dashboard_study_target_nothing_left">На сегодня всё пройдено</string>
+
+    <string name="general_dashboard_text_analysis">Анализ текста (Preview)</string>
+    <string name="general_dashboard_social">Сообщество</string>
+    <string name="general_dashboard_downloads">Загрузки</string>
+    <string name="general_dashboard_tutorial">Обучение</string>
+
+    <string name="social_discord">Discord</string>
+    <string name="social_youtube">YouTube</string>
+
+    <string name="setting_daily_reset_time_item">Время сброса дня</string>
+
+    <string name="text_analysis_title">Анализ текста</string>
+    <string name="text_analysis_history_title">История</string>
+    <string name="text_analysis_history_empty">История пуста</string>
+
+    <string name="text_analysis_offer_title">Разбирайте свой текст, сохраняйте знаки и слова</string>
+    <string name="text_analysis_offer_subtitle">Требуется аккаунт. Бесплатно в период превью, следите за новостями в Discord</string>
+    <string name="text_analysis_input_placeholder">Введите текст здесь</string>
+    <string name="text_analysis_translation_placeholder">Перевод</string>
+
+    <string name="text_analysis_configuration_title">Настройки</string>
+    <string name="text_analysis_configuration_analysis_provider">Провайдер анализа</string>
+    <string name="text_analysis_ichiran_description">Медленно, до 100 символов</string>
+    <string name="text_analysis_configuration_translation_provider">Провайдер перевода</string>
+
+    <string name="text_analysis_action_furigana">Фуригана</string>
+    <string name="text_analysis_action_highlight">Подсветка частей речи</string>
+    <string name="text_analysis_action_save_letters">Сохранить знаки</string>
+
+    <string name="text_analysis_save_words_counter">Выбрано слов: %1$s</string>
+    <string name="text_analysis_save_words_cancel">Отмена</string>
+    <string name="text_analysis_save_words_apply">В колоду</string>
+
+    <string name="text_analysis_save_letters_counter">Выбрано знаков: %1$s</string>
+    <string name="text_analysis_save_letters_select_kanji">Выбрать все кандзи</string>
+    <string name="text_analysis_save_letters_cancel">Отмена</string>
+    <string name="text_analysis_save_letters_apply">В колоду</string>
+
+    <string name="text_analysis_alternative_words">Другие варианты: </string>
+    <string name="text_analysis_word_parse_error">Ошибка</string>
+
+    <string name="text_analysis_preview_text">富士山は日本の象徴で、登山シーズンになると多くの登山者が頂上を目指します。その絶景は一生の思い出になります。</string>
+    <string name="text_analysis_preview_translation">Гора Фудзи — символ Японии, и в сезон восхождений множество альпинистов стремятся к её вершине. Этот великолепный вид запоминается на всю жизнь.</string>
+
+    <string name="common_dashboard_deck_details">Подробнее</string>
+    <string name="common_dashboard_deck_edit">Изменить</string>
+
+    <string name="practice_new_cards_config_title">Порядок новых карточек</string>
+    <string name="practice_new_cards_config_subtitle">Позиция новых карточек в очереди повторения</string>
+    <string name="practice_new_cards_config_first">Сначала</string>
+    <string name="practice_new_cards_config_last">В конце</string>
+    <string name="practice_new_cards_config_mixed">Вперемешку</string>
+
+    <string name="practice_summary_header_time">Время</string>
+    <string name="practice_summary_header_reviews">Карточек</string>
+    <string name="practice_summary_header_accuracy">Точность</string>
+    <string name="practice_summary_item_insights">Повторений: %1$s・Следующее: %2$s</string>
+    <string name="practice_summary_empty">Нет повторений</string>
+    <string name="practice_summary_button">Готово</string>
+
+    <string name="save_letters_dialog_title">Добавить знаки в колоду</string>
+    <string name="save_letters_dialog_contains">Уже есть: %1$s</string>
+    <string name="save_word_dialog_title">Добавить %1$s в словарную колоду</string>
+    <string name="save_word_dialog_contains_hint">Уже в колоде</string>
+    <string name="save_word_dialog_create_deck_button">Создать новую колоду</string>
+    <string name="save_word_dialog_create_deck_title_hint">Название колоды...</string>
+    <string name="save_word_dialog_saving_state_message">Добавление</string>
+    <string name="save_word_dialog_completed_state_message">Добавлено</string>
+    <string name="save_word_dialog_button_cancel">Отмена</string>
+    <string name="save_word_dialog_button_add">Добавить</string>
+
+    <string name="migration_dialog_title">Завершение обновления</string>
+    <string name="migration_dialog_loading_data">Загрузка данных...</string>
+    <string name="migration_dialog_migrating_vocab_cards">Обновление словарных карточек...</string>
+    <string name="migration_dialog_saving_changes">Применение изменений...</string>
+
+    <string name="vocab_card_title">Карточка слова</string>
+    <string name="vocab_card_kanji">Запись кандзи</string>
+    <string name="vocab_card_kana">Чтение каной</string>
+    <string name="vocab_card_meaning">Значение</string>
+    <string name="vocab_card_dictionary_meaning">Из словаря</string>
+    <string name="vocab_card_action_save">Сохранить</string>
+    <string name="vocab_card_action_edit">Изменить</string>
+    <string name="vocab_card_action_add">Добавить</string>
+    <string name="vocab_card_invalid_kanji">Запись кандзи включена, но пуста</string>
+    <string name="vocab_card_invalid_kana">Чтение каной не заполнено</string>
+    <string name="vocab_card_invalid_meaning">Значение не заполнено</string>
+
+    <plurals name="account_subscription_duration_years">
+        <item quantity="one">%1$d год</item>
+        <item quantity="few">%1$d года</item>
+        <item quantity="many">%1$d лет</item>
+        <item quantity="other">%1$d лет</item>
+    </plurals>
+
+    <plurals name="account_subscription_duration_months">
+        <item quantity="one">%1$d месяц</item>
+        <item quantity="few">%1$d месяца</item>
+        <item quantity="many">%1$d месяцев</item>
+        <item quantity="other">%1$d месяцев</item>
+    </plurals>
+
+    <plurals name="account_subscription_duration_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дней</item>
+    </plurals>
+
+    <string name="account_visit_website">Открыть на сайте</string>
+    <string name="account_delete">Удалить аккаунт</string>
+
+    <string name="account_subscription_duration_unknown">Неизвестный формат срока: %1$s</string>
+
+    <string name="snackbar_sub_expired_message">Срок действия подписки истёк</string>
+    <string name="snackbar_sub_expired_action">Аккаунт</string>
+
+    <string name="sponsor_recent_donations_title">Недавние пожертвования</string>
+    <string name="sponsor_recent_donations_error">Ошибка: %1$s</string>
+
+    <string-array name="sponsor_recent_donations_messages">
+        <item>Кто-то пожертвовал %1$s¥! Большое спасибо!</item>
+        <item>Добрый пользователь пожертвовал %1$s¥! Успехов в изучении кандзи!</item>
+        <item>Кто-то только что пожертвовал %1$s¥! Больше знаний о кандзи для всех!</item>
+        <item>Кто-то опустил %1$s¥ в копилку! ありがとう!</item>
+        <item>Кто-то внёс %1$s¥! Это поможет развитию проекта!</item>
+        <item>Щедрый сторонник пожертвовал %1$s¥! Поддерживая додзё открытым для всех.</item>
+        <item>Благодаря пожертвованию %1$s¥ Kanji Dojo продолжает расти!</item>
+        <item>Щедрый вклад %1$s¥! Больше кандзи, меньше ограничений!</item>
+        <item>Спасибо за щедрую поддержку в %1$s¥!</item>
+        <item>Благодаря таким героям додзё остаётся бесплатным — спасибо за %1$s¥!</item>
+        <item>Kanji Dojo кланяется в благодарность за ваш вклад в %1$s¥!</item>
+        <item>Чья-то щедрость пополнила фонд на %1$s¥!</item>
+        <item>Старательный ученик внёс %1$s¥! Пусть все повторения будут точными.</item>
+    </string-array>
+
+    <string name="info_no_data_letter">Данные для знака %1$s не найдены</string>
+    <string name="info_no_data_vocab">Данные для слова %1$s не найдены</string>
+    <string name="info_no_data_copy">Копировать</string>
+    <string name="info_no_data_jisho">Искать на Jisho</string>
+
+</resources>

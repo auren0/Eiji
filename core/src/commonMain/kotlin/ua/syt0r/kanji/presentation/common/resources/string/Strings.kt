@@ -7,6 +7,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import ua.syt0r.kanji.core.user_data.preferences.PreferencesLanguage
 import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
 import kotlin.math.roundToInt
 import kotlin.time.Duration
@@ -19,10 +20,12 @@ fun <T> resolveString(resolveScope: StringResolveScope<T>): T {
     return LocalStrings.current.resolveScope()
 }
 
-fun getStrings(): Strings {
-    return when (Locale.current.language) {
-        "ja" -> JapaneseStrings
-        else -> EnglishStrings
+fun getStrings(language: PreferencesLanguage = PreferencesLanguage.English): Strings {
+    return when (language) {
+        PreferencesLanguage.English -> EnglishStrings
+        PreferencesLanguage.Japanese -> JapaneseStrings
+        PreferencesLanguage.Russian -> RussianStrings
+        PreferencesLanguage.German -> GermanStrings
     }
 }
 
@@ -102,6 +105,7 @@ interface AccountScreenStrings {
     val subscriptionStatusExpired: String
     val subscriptionValidUntilTemplate: String
     val signOutButton: String
+    val refreshButton: String
 
     val issueNoConnectionTitle: String
     val issueNoConnectionMessage: String
@@ -346,6 +350,12 @@ interface SettingsStrings {
     val accentColorLightness: String
     val accentColorHexLabel: String
 
+    val languageTitle: String
+    val languageEnglish: String
+    val languageJapanese: String
+    val languageRussian: String
+    val languageGerman: String
+
     val reminderTitle: String
     val reminderEnabled: String
     val reminderDisabled: String
@@ -380,6 +390,9 @@ interface AboutStrings {
     val versionChangesButton: String
     val creditsTitle: String
     val creditsDescription: String
+    val licenseTitle: String
+    val licenseNotFound: String
+    val licenseCloseButton: String
 }
 
 
@@ -634,6 +647,12 @@ interface InfoScreenStrings {
     val gradeMessage: (grade: Int) -> String
     val jlptMessage: (level: Int) -> String
     val frequencyMessage: (frequency: Int) -> String
+    val radicalsHeader: String
+    val vocabHeader: String
+    val sentencesHeader: String
+    val addToDeckButton: String
+    val lettersHeader: String
+    val senseHeader: String
 }
 
 interface ReminderNotificationStrings {

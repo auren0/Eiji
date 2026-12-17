@@ -1,0 +1,804 @@
+package ua.syt0r.kanji.presentation.common.resources.string
+
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format
+import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
+import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
+import ua.syt0r.kanji.presentation.common.withClickableUrl
+import ua.syt0r.kanji.presentation.screen.main.screen.feedback.FeedbackScreen
+import kotlin.time.Duration
+
+object RussianStrings : Strings {
+
+    override val appName: String = "Eiji"
+
+    override val hiragana: String = "Хирагана"
+    override val katakana: String = "Катакана"
+
+    override val kunyomi: String = "Кун"
+    override val onyomi: String = "Он"
+
+    override val loading: String = "Загрузка"
+
+    override val letterPracticeTypeWriting: String = "Письмо"
+    override val letterPracticeTypeReading: String = "Карточки"
+    override val vocabPracticeTypeFlashcard: String = "Карточки"
+    override val vocabPracticeTypeReadingPicker: String = "Выбор чтения"
+    override val vocabPracticeTypeWriting: String = "Письмо"
+
+    override val reviewStateDone: String = "Готово"
+    override val reviewStateDue: String = "К повторению"
+    override val reviewStateNew: String = "Новые"
+
+    override val home: HomeStrings = RussianHomeStrings
+    override val commonDashboard = RussianCommonDashboardStrings
+    override val dailyLimit: DailyLimitStrings = RussianDailyLimitStrings
+    override val tutorialDialog: TutorialDialogStrings = RussianTutorialDialogStrings
+
+    override val stats: StatsStrings = RussianStatsStrings
+    override val search: SearchStrings = RussianSearchStrings
+    override val alternativeDialog: AlternativeDialogStrings = RussianAlternativeDialogStrings
+
+    override val settings: SettingsStrings = RussianSettingsStrings
+    override val reminderDialog: ReminderDialogStrings = RussianReminderDialogStrings
+    override val about: AboutStrings = RussianAboutStrings
+    override val backup: BackupStrings = RussianBackupStrings
+    override val feedback: FeedbackStrings = RussianFeedbackStrings
+    override val sponsor: SponsorStrings = RussianSponsorStrings
+
+    override val account: AccountScreenStrings = RussianAccountScreenStrings
+    override val sync: SyncScreenStrings = RussianSyncScreenStrings
+    override val syncDialog: SyncDialogStrings = RussianSyncDialogStrings
+    override val syncSnackbar: SyncSnackbarStrings = RussianSyncSnackbarStrings
+
+    override val deckPicker: DeckPickerStrings = RussianDeckPickerStrings
+    override val deckEdit: DeckEditStrings = RussianDeckEditStrings
+    override val deckDetails: DeckDetailsStrings = RussianDeckDetailsStrings
+    override val commonPractice: CommonPracticeStrings = RussianCommonPracticeStrings
+    override val letterPractice: LetterPracticeStrings = RussianLetterPracticeStrings
+    override val vocabPractice: VocabPracticeStrings = RussianVocabPracticeStrings
+    override val info: InfoScreenStrings = RussianInfoScreenStrings
+
+    override val urlPickerMessage: String = "Открыть с помощью"
+    override val urlPickerErrorMessage: String = "Браузер не найден"
+
+    override val reminderNotification: ReminderNotificationStrings =
+        RussianReminderNotificationStrings
+
+}
+
+object RussianHomeStrings : HomeStrings {
+    override val screenTitle: String = "Eiji"
+    override val generalDashboardTabLabel: String = "Главная"
+    override val lettersDashboardTabLabel: String = "Знаки"
+    override val vocabDashboardTabLabel: String = "Слова"
+    override val statsTabLabel: String = "Статистика"
+    override val searchTabLabel: String = "Поиск"
+    override val settingsTabLabel: String = "Настройки"
+}
+
+object RussianCommonDashboardStrings : CommonDashboardStrings {
+
+    override val emptyScreenMessage: (inlineIconId: String) -> AnnotatedString = { inlineIconId ->
+        buildAnnotatedString {
+            append("Создайте колоду, нажав на кнопку ")
+            appendInlineContent(inlineIconId)
+            append(". Колоды помогают отслеживать ваш прогресс")
+        }
+    }
+
+    override val mergeButton: String = "Объединить"
+    override val mergeCancelButton: String = "Отмена"
+    override val mergeAcceptButton: String = "Объединить"
+    override val mergeTitle: String = "Объединить несколько колод в одну"
+    override val mergeTitleHint: String = "Введите название"
+    override val mergeSelectedCount: (Int) -> String = { "Выбрано: $it" }
+    override val mergeClearSelectionButton: String = "Сбросить"
+
+    override val mergeDialogTitle: String = "Подтверждение объединения"
+    override val mergeDialogMessage: (String, List<String>) -> String = { newTitle, mergedTitles ->
+        "Следующие колоды (${mergedTitles.size}) будут объединены в новую колоду \"$newTitle\": ${mergedTitles.joinToString()}"
+    }
+    override val mergeDialogCancelButton: String = "Отмена"
+    override val mergeDialogAcceptButton: String = "Объединить"
+
+    override val sortButton: String = "Сортировка"
+    override val sortCancelButton: String = "Отмена"
+    override val sortAcceptButton: String = "Применить"
+    override val sortTitle: String = "Изменить порядок колод"
+    override val sortByTimeTitle: String = "Сортировать по времени последнего повторения"
+
+    override val itemTimeMessage: (Duration?) -> String = {
+        "Последнее повторение: " + when {
+            it == null -> "Никогда"
+            it.inWholeDays == 1L -> "1 день назад"
+            it.inWholeDays > 0 -> "${it.inWholeDays} дн. назад"
+            else -> "< 1 дня назад"
+        }
+    }
+    override val itemTotal: String = "Всего"
+    override val itemDone: String = "Выучено"
+    override val itemReview: String = "Повтор"
+    override val itemNew: String = "Новые"
+    override val dailyPracticeTitle: String = "Занятие на сегодня"
+    override val dailyPracticeNew: (Int) -> String = { "Новые ($it)" }
+    override val dailyPracticeDue: (Int) -> String = { "Повтор ($it)" }
+    override val itemGraphProgressTitle: String = "Прогресс"
+
+    override val selectedPracticeTypeTemplate: (practiceType: String) -> String = {
+        "Тип практики: $it"
+    }
+}
+
+object RussianDailyLimitStrings : DailyLimitStrings {
+    override val enableSwitchTitle: String = "Дневной лимит"
+    override val enableSwitchDescription: String =
+        "Ограничить количество карточек для повторения в день"
+    override val lettersSectionTitle: String = "Знаки"
+    override val vocabSectionTitle: String = "Слова"
+    override val combinedLimitSwitchTitle: String = "Общий лимит"
+    override val combinedLimitSwitchDescription: String = "Общий лимит на все режимы практики"
+    override val newLabel: String = "Новые"
+    override val dueLabel: String = "Повтор"
+    override val noteMessage: String =
+        "Примечание: повторения письма и чтения учитываются в лимите отдельно"
+    override val button: String = "Сохранить"
+    override val changesSavedMessage: String = "Готово"
+}
+
+object RussianTutorialDialogStrings : TutorialDialogStrings {
+    override val title: String = "Обучение"
+
+    override val page1: String = """
+        • Приложение использует систему интервальных повторений (SRS) — эффективный метод запоминания, подбирающий время повторов под вашу память
+        • После каждого повтора SRS планирует следующий показ в зависимости от того, насколько легко вы вспомнили ответ
+        • Если вы легко вспомнили материал, интервал увеличивается. Если возникли трудности — сокращается
+    """.trimIndent()
+
+    override val page2Top: String = """
+        • Для оценки того, насколько хорошо вы помните материал, после ответа предлагается несколько вариантов оценки
+    """.trimIndent()
+
+    override val page2Bottom: String = """
+        • Выбирайте вариант, который лучше всего отражает, насколько уверенно вы вспомнили ответ
+        • Честная самооценка позволяет приложению точно настроить темп обучения
+    """.trimIndent()
+
+    override val page3Top: String = """
+        • Каждый день статус каждого изученного элемента обновляется
+        • Приложение предложит повторить новые карточки и те, у которых подошёл срок повторения
+    """.trimIndent()
+
+    override val page3Bottom: String = """
+        • Вы можете задать дневной лимит, чтобы нагрузка оставалась комфортной
+    """.trimIndent()
+
+    override val page4Top: String = """
+        • Для начала работы создайте колоду
+        • Колоды помогают организовать изучаемый материал. Есть колоды знаков и словарные колоды
+    """.trimIndent()
+
+    override val page4Bottom: String = """
+        • Вы можете создать свою колоду с нуля или выбрать одну из готовых
+    """.trimIndent()
+
+    override val page5: String = """
+        • Когда колода создана, можно начинать повторение
+        • Попробуйте разные режимы практики
+        • Занимайтесь регулярно — постоянство важнее объёма. При необходимости снижайте дневной лимит
+        • Удачи в изучении японского! \(^_^)/
+    """.trimIndent()
+}
+
+private val russianMonths = listOf(
+    "Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг",
+    "Сен", "Окт", "Ноя", "Дек"
+)
+
+private fun formatRussianDuration(duration: Duration): String = when {
+    duration.inWholeHours > 0 -> "${duration.inWholeHours} ч ${duration.inWholeMinutes % 60} м"
+    duration.inWholeMinutes > 0 -> "${duration.inWholeMinutes} м ${duration.inWholeSeconds % 60} с"
+    else -> "${duration.inWholeSeconds} с"
+}
+
+object RussianStatsStrings : StatsStrings {
+    override val todayTitle: String = "Сегодня"
+    override val monthTitle: String = "Этот месяц"
+    override val monthLabel: (day: LocalDate) -> String = {
+        it.run { "${russianMonths[monthNumber - 1]}, $year" }
+    }
+    override val yearTitle: String = "Этот год"
+    override val yearDaysPracticedLabel = { practicedDays: Int, daysInYear: Int ->
+        "Дней занятий: $practicedDays/$daysInYear"
+    }
+    override val totalTitle: String = "Всего"
+    override val timeSpentTitle: String = "Затрачено времени"
+    override val reviewsCountTitle: String = "Повторений"
+    override val formattedDuration: (Duration) -> String = { formatRussianDuration(it) }
+    override val uniqueLettersReviewed: String = "Уникальных знаков"
+    override val uniqueWordsReviewed: String = "Уникальных слов"
+}
+
+object RussianSearchStrings : SearchStrings {
+    override val inputHint: String = "Кандзи, кана, ромадзи или значение"
+    override val exactMatchTitle: String = "Точное совпадение"
+    override val charactersTitle: (count: Int) -> String = { "Знаки ($it)" }
+    override val wordsTitle: (count: Int) -> String = { "Слова ($it)" }
+    override val recentSearchesTitle: String = "Недавние запросы"
+    override val clearHistory: String = "Очистить"
+    override val emptyInputMessage: String = "Ищите по кандзи, кане, ромадзи или значению на английском"
+    override val noResultsTitle: String = "Ничего не найдено"
+    override val noResultsSubtitle: (query: String) -> String = { "По запросу «$it» совпадений нет" }
+    override val clearInputContentDescription: String = "Очистить поиск"
+    override val removeHistoryItemContentDescription: String = "Удалить"
+    override val radicalsSheetTitle: String = "Поиск по ключам"
+    override val radicalsFoundCharacters: String = "Найденные знаки"
+    override val radicalsEmptyFoundCharacters: String = "Ничего не найдено"
+    override val radicalSheetRadicalsSectionTitle: String = "Ключи"
+}
+
+object RussianAlternativeDialogStrings : AlternativeDialogStrings {
+    override val title: String = "Другие варианты"
+    override val readingsTitle: String = "Чтения"
+    override val meaningsTitle: String = "Значения"
+    override val reportButton: String = "Сообщить"
+    override val closeButton: String = "Закрыть"
+}
+
+object RussianSettingsStrings : SettingsStrings {
+    override val analyticsTitle: String = "Аналитика"
+    override val analyticsMessage: String = "Разрешить отправку анонимных данных об использовании"
+    override val themeTitle: String = "Тема"
+    override val themeSystem: String = "Системная"
+    override val themeLight: String = "Светлая"
+    override val themeDark: String = "Тёмная"
+    override val themeAmoled: String = "OLED"
+    override val accentColorTitle: String = "Акцентный цвет"
+    override val accentColorSystem: String = "Системный"
+    override val accentColorPresets: String = "Пресеты"
+    override val accentColorCustom: String = "Свой цвет"
+    override val accentColorCoral: String = "Коралловый"
+    override val accentColorCrimson: String = "Алый"
+    override val accentColorBlue: String = "Синий"
+    override val accentColorIndigo: String = "Индиго"
+    override val accentColorTeal: String = "Бирюзовый"
+    override val accentColorGreen: String = "Зелёный"
+    override val accentColorAmber: String = "Янтарный"
+    override val accentColorPurple: String = "Фиолетовый"
+    override val accentColorHue: String = "Оттенок"
+    override val accentColorSaturation: String = "Насыщенность"
+    override val accentColorLightness: String = "Яркость"
+    override val accentColorHexLabel: String = "Hex"
+    override val languageTitle: String = "Язык"
+    override val languageEnglish: String = "English"
+    override val languageJapanese: String = "日本語 (Японский)"
+    override val languageRussian: String = "Русский"
+    override val languageGerman: String = "Deutsch (Немецкий)"
+    override val reminderTitle: String = "Напоминания"
+    override val reminderEnabled: String = "Включены"
+    override val reminderDisabled: String = "Выключены"
+    override val defaultTab: String = "Начальная вкладка"
+    override val feedbackTitle: String = "Обратная связь"
+    override val account: String = "Аккаунт"
+    override val sync: String = "Синхронизация (Preview)"
+    override val backupTitle: String = "Резервная копия"
+    override val aboutTitle: String = "О приложении"
+    override val pickerDialogCancel: String = "Отмена"
+    override val pickerDialogApply: String = "Применить"
+}
+
+object RussianReminderDialogStrings : ReminderDialogStrings {
+    override val title: String = "Напоминание"
+    override val noPermissionLabel: String = "Нет разрешения на уведомления"
+    override val noPermissionButton: String = "Разрешить"
+    override val enabledLabel: String = "Включено"
+    override val timeLabel: String = "Время"
+    override val cancelButton: String = "Закрыть"
+    override val applyButton: String = "Применить"
+}
+
+object RussianAboutStrings : AboutStrings {
+    override val title: String = "О приложении"
+    override val version: (versionName: String) -> String = { "Версия: $it" }
+    override val versionChangesTitle: String = "История изменений"
+    override val versionChangesDescription: String = "Список изменений по версиям"
+    override val versionChangesButton: String = "Закрыть"
+    override val githubTitle: String = "GitHub"
+    override val githubDescription: String = "Исходный код, ошибки и обсуждения"
+    override val creditsTitle: String = "Благодарности"
+    override val creditsDescription: String = "Используемые библиотеки и источники данных"
+    override val licenseTitle: String = "Лицензия"
+    override val licenseNotFound: String = "Текст лицензии не найден"
+    override val licenseCloseButton: String = "Закрыть"
+}
+
+object RussianBackupStrings : BackupStrings {
+    override val title: String = "Резервная копия и восстановление"
+    override val backupButton: String = "Создать резервную копию"
+    override val restoreButton: String = "Восстановить из копии"
+    override val unknownError: String = "Неизвестная ошибка"
+    override val restoreVersionMessage: (Long, Long) -> String = { backupVersion, currentVersion ->
+        "Версия базы данных: $backupVersion (текущая: $currentVersion)"
+    }
+    override val restoreTimeMessage: (LocalDateTime) -> String = {
+        "Время создания: ${it.format(CommonDateTimeFormat)}"
+    }
+    override val restoreNote: String =
+        "Внимание! Весь текущий прогресс будет заменён данными из выбранной резервной копии"
+    override val restoreApplyButton: String = "Восстановить"
+    override val completeMessage: String = "Готово"
+}
+
+object RussianFeedbackStrings : FeedbackStrings {
+    override val title: String = "Обратная связь"
+    override val topicTitle: String = "Тема"
+    override val topicGeneral: String = "Общее"
+    override val topicExpression: (id: Long, screen: FeedbackScreen) -> String = { id, screen ->
+        val screenName: String = when (screen) {
+            FeedbackScreen.WritingPractice -> "Практика письма"
+            FeedbackScreen.ReadingPractice -> "Практика чтения"
+            FeedbackScreen.Search -> "Поиск"
+            FeedbackScreen.CharacterInfo -> "Информация о знаке"
+            FeedbackScreen.VocabPractice -> "Практика слов"
+        }
+        "$screenName, запись $id"
+    }
+    override val messageLabel: String = "Введите сообщение"
+    override val button: String = "Отправить"
+    override val successMessage: String = "Отзыв отправлен"
+    override val errorMessage: (String?) -> String = { "Ошибка: $it" }
+}
+
+object RussianSponsorStrings : SponsorStrings {
+    override val message: String = """
+        Разработка Kanji Dojo началась в 2021 году одним автором, и приложение остаётся бесплатным для всех желающих изучать японский язык.
+
+        Если приложение оказалось полезным, вы можете поддержать проект финансово — любой вклад имеет значение.
+
+        Финансовая поддержка помогает уделять больше времени развитию, новым функциям, озвучке и переводам.
+    """.trimIndent()
+}
+
+object RussianDeckPickerStrings : DeckPickerStrings {
+
+    override val title: String = "Выбор колоды"
+
+    override val customDeckButton: String = "Создать пустую"
+    override val kanaTitle: String = "Кана"
+
+    override val kanaDescription = { urlColor: Color ->
+        buildAnnotatedString {
+            append(
+                "Японская кана — это слоговые азбуки, используемые в японском письме. Существует два вида каны:\n" +
+                    " • Хирагана — для исконно японских слов и грамматических элементов\n" +
+                    " • Катакана — в основном для заимствованных слов, имён и терминов\n" +
+                    "Знаки каны передают звуки и являются основой чтения и письма. "
+            )
+            withClickableUrl(
+                url = "https://ru.wikipedia.org/wiki/%D0%9A%D0%B0%D0%BD%D0%B0",
+                color = urlColor
+            ) {
+                append("Подробнее.")
+            }
+        }
+    }
+    override val hiragana: String = "Хирагана"
+    override val katakana: String = "Катакана"
+
+    override val jltpTitle: String = "JLPT"
+    override val jlptDescription: StringResolveScope<AnnotatedString> = {
+        buildAnnotatedString {
+            append("Japanese-Language Proficiency Test (JLPT) — стандартизированный экзамен для оценки уровня владения японским языком. ")
+            withClickableUrl(
+                url = "https://ru.wikipedia.org/wiki/%D0%AD%D0%BA%D0%B7%D0%B0%D0%BC%D0%B5%D0%BD_%D0%BD%D0%B0_%D0%BE%D0%BF%D1%80%D0%B5%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D1%83%D1%80%D0%BE%D0%B2%D0%BD%D1%8F_%D1%8F%D0%BF%D0%BE%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D1%8F%D0%B7%D1%8B%D0%BA%D0%B0",
+                color = MaterialTheme.extraColorScheme.link
+            ) {
+                append("Подробнее.")
+            }
+        }
+    }
+    override val jlptItem: (level: Int) -> String = { "JLPT・N$it" }
+
+    override val gradeTitle: String = "Школьные классы"
+    override val gradeDescription = { urlColor: Color ->
+        buildAnnotatedString {
+            withClickableUrl("https://ru.wikipedia.org/wiki/%D0%94%D0%B7%D1%91%D1%91_%D0%BA%D0%B0%D0%BD%D0%B4%D0%B7%D0%B8", urlColor) {
+                append("Дзёё кандзи")
+            }
+            append(" — официальный список из 2 136 часто используемых иероглифов, утверждённый Министерством образования Японии. ")
+            append("Все они изучаются в японских школах:\n")
+            append(" • 1 026 кандзи — в начальной школе (1–6 классы, ")
+            withClickableUrl("https://ru.wikipedia.org/wiki/%D0%9A%D1%91%D0%B8%D0%BA%D1%83_%D0%BA%D0%B0%D0%BD%D0%B4%D0%B7%D0%B8", urlColor) {
+                append("кёику кандзи")
+            }
+            append(")\n")
+            append(" • 1 110 кандзи — дополнительно в средней и старшей школе (7–12 классы)")
+        }
+    }
+    override val gradeItemNumbered: (Int) -> String = { "$it класс" }
+    override val gradeItemSecondary: String = "Средняя и старшая школа"
+    override val gradeItemNames: String = "Кандзи для имён (Дзиммэйё)"
+    override val gradeItemNamesVariants: String = "Варианты Дзиммэйё для Дзёё"
+
+    override val wanikaniTitle: String = "WaniKani"
+    override val wanikaniDescription = { urlColor: Color ->
+        buildAnnotatedString {
+            append("Списки кандзи по уровням сайта WaniKani от Tofugu. ")
+            withClickableUrl("https://www.wanikani.com/kanji?difficulty=pleasant", urlColor) {
+                append("Подробнее. ")
+            }
+        }
+    }
+    override val wanikaniItem: (Int) -> String = { "WaniKani Уровень $it" }
+
+    override val vocabOtherTitle: String = "Другое"
+    override val vocabOtherDescription: AnnotatedString = buildAnnotatedString {
+        append("Подборка небольших словарных колод по базовым темам для быстрого старта")
+    }
+
+    override val vocabDeckItemWordsCountLabel: (words: Int) -> String = { "Слов: $it" }
+
+    override val vocabDeckTitleTime: String = "Время"
+    override val vocabDeckTitleWeek: String = "Дни недели"
+    override val vocabDeckTitleCommonVerbs: String = "Частые глаголы"
+    override val vocabDeckTitleColors: String = "Цвета"
+    override val vocabDeckTitleRegularFood: String = "Обычная еда"
+    override val vocabDeckTitleJapaneseFood: String = "Японская еда"
+    override val vocabDeckTitleGrammarTerms: String = "Грамматические термины"
+    override val vocabDeckTitleAnimals: String = "Животные"
+    override val vocabDeckTitleBody: String = "Тело"
+    override val vocabDeckTitleCommonPlaces: String = "Места"
+    override val vocabDeckTitleCities: String = "Города"
+    override val vocabDeckTitleTransport: String = "Транспорт"
+
+}
+
+object RussianDeckEditStrings : DeckEditStrings {
+    override val createTitle: String = "Создать колоду"
+    override val ediTitle: String = "Редактировать колоду"
+    override val searchHint: String = "Введите кану или кандзи"
+    override val editingModeSearchTitle: String = "Поиск"
+    override val editingModeRemovalTitle: String = "Удаление"
+    override val editingModeDetailsTitle: String = "Детали"
+    override val vocabDetailsEmptyMessage: (inlineIconId: String) -> AnnotatedString = {
+        buildAnnotatedString {
+            append("Нет карточек. Чтобы добавить карточки, сохраните колоду и нажмите на значок ")
+            appendInlineContent(it)
+            append(" на экране поиска, во время практики и в других разделах")
+        }
+    }
+    override val completeMessage: String = "Готово"
+    override val saveTitle: String = "Сохранить изменения"
+    override val saveInputHint: String = "Название колоды"
+    override val saveButtonDefault: String = "Сохранить"
+    override val saveButtonCompleted: String = "Готово"
+    override val deleteTitle: String = "Удаление колоды"
+    override val deleteMessage: (deckTitle: String) -> String = {
+        "Вы уверены, что хотите удалить колоду «$it»?"
+    }
+    override val deleteButtonDefault: String = "Удалить"
+    override val deleteButtonCompleted: String = "Готово"
+
+    override val unknownTitle: String = "Неизвестные знаки"
+    override val unknownMessage: (characters: List<String>) -> String = {
+        "Некоторые знаки не найдены: ${it.joinToString()}"
+    }
+    override val unknownButton: String = "Закрыть"
+
+    override val leaveConfirmationTitle: String = "Выйти без сохранения?"
+    override val leaveConfirmationMessage: String = "Все несохранённые изменения будут потеряны"
+    override val leaveConfirmationCancel: String = "Отмена"
+    override val leaveConfirmationAccept: String = "Выйти"
+}
+
+object RussianDeckDetailsStrings : DeckDetailsStrings {
+    override val emptyListMessage: String = "Здесь пока пусто"
+    override val detailsGroupTitle: (index: Int) -> String = { "Группа $it" }
+    override val firstTimeReviewMessage: (LocalDateTime?) -> String = {
+        "Первое повторение: " + when (it) {
+            null -> "Никогда"
+            else -> groupDetailsDateTimeFormatter(it)
+        }
+    }
+    override val lastTimeReviewMessage: (LocalDateTime?) -> String = {
+        "Последнее повторение: " + when (it) {
+            null -> "Никогда"
+            else -> groupDetailsDateTimeFormatter(it)
+        }
+    }
+    override val groupDetailsButton: String = "Начать"
+
+    override val expectedReviewDate: (LocalDate?) -> String =
+        { "Следующее повторение: ${it ?: "-"}" }
+    override val lastReviewDate: (LocalDateTime?) -> String = {
+        "Последнее повторение: ${it?.date ?: "-"}"
+    }
+    override val repetitions: (Int) -> String = { "Повторений: $it" }
+    override val lapses: (Int) -> String = { "Ошибок: $it" }
+
+    override val dialogCommon: LetterDeckDetailDialogCommonStrings =
+        RussianLetterDeckDetailDialogCommonStrings
+    override val filterDialog: FilterDialogStrings = RussianFilterDialogStrings
+    override val sortDialog: SortDialogStrings = RussianSortDialogStrings
+    override val layoutDialog: PracticePreviewLayoutDialogStrings =
+        RussianPracticePreviewLayoutDialogStrings
+
+    override val multiselectTitle: (selectedCount: Int) -> String = { "Выбрано: $it" }
+    override val multiselectDataNotLoaded: String = "Загрузка, подождите…"
+    override val multiselectNoSelected: String = "Выберите хотя бы одну группу"
+
+    override val filterAllLabel: String = "Все"
+    override val filterNoneLabel: String = "Ничего"
+    override val kanaGroupsModeActivatedLabel: String = "Режим групп каны"
+    override val shareLetterDeckClipboardMessage: String =
+        "Знаки из колоды скопированы в буфер обмена"
+
+}
+
+object RussianLetterDeckDetailDialogCommonStrings : LetterDeckDetailDialogCommonStrings {
+    override val buttonCancel: String = "Отмена"
+    override val buttonApply: String = "Применить"
+}
+
+object RussianFilterDialogStrings : FilterDialogStrings {
+    override val title: String = "Фильтр"
+}
+
+object RussianSortDialogStrings : SortDialogStrings {
+    override val title: String = "Сортировка"
+    override val sortOptionAddOrder: String = "Порядок добавления"
+    override val sortOptionAddOrderHint: String = "↑ Новые в конце\n↓ Новые в начале"
+    override val sortOptionFrequency: String = "Частотность"
+    override val sortOptionFrequencyHint: String =
+        "Частота встречаемости знака в газетах\n↑ Частые сначала\n↓ Редкие сначала"
+    override val sortOptionName: String = "Название"
+    override val sortOptionNameHint: String = "↑ По возрастанию\n↓ По убыванию"
+    override val sortOptionReviewTime: String = "Срок повторения"
+    override val sortOptionReviewTimeHint: String =
+        "↑ Неизученные сначала\n↓ Самые поздние сначала"
+}
+
+object RussianPracticePreviewLayoutDialogStrings : PracticePreviewLayoutDialogStrings {
+    override val title: String = "Вид"
+    override val singleCharacterOptionLabel: String = "Отдельные знаки"
+    override val groupsOptionLabel: String = "Группы"
+    override val kanaGroupsTitle: String = "Группы каны"
+    override val kanaGroupsSubtitle: String =
+        "Группировать по таблице каны, если колода содержит всю кану"
+}
+
+object RussianCommonPracticeStrings : CommonPracticeStrings {
+    override val configurationTitle: String = "Настройка практики"
+    override val configurationSelectedItemsLabel: String = "Выбрано:"
+    override val configurationCharactersPreview: String = "Предпросмотр знаков"
+    override val shuffleConfigurationTitle: String = "Перемешать"
+    override val shuffleConfigurationMessage: String = "Случайный порядок карточек"
+    override val configurationCompleteButton: String = "Начать"
+
+    override val additionalKanaReadingsNote: (List<String>) -> String = {
+        "Примечание: также может записываться как ${it.joinToString()}"
+    }
+
+    override val formattedSrsInterval: (Duration) -> String = {
+        formattedSrsDuration(it, dayLabel = "д", hourLabel = "ч", minuteLabel = "м", secondLabel = "с")
+    }
+    override val flashcardRevealButton: String = "Показать ответ"
+    override val againButton: String = "Снова"
+    override val hardButton: String = "Трудно"
+    override val goodButton: String = "Хорошо"
+    override val easyButton: String = "Легко"
+
+    override val summaryTimeSpentValue: (Duration) -> String = { formatRussianDuration(it) }
+
+    override val earlyFinishDialogTitle: String = "Завершить практику?"
+    override val earlyFinishDialogMessage: String =
+        "Перейти к итогам? Текущий прогресс уже сохранён"
+    override val earlyFinishDialogCancelButton: String = "Отмена"
+    override val earlyFinishDialogAcceptButton: String = "Завершить"
+}
+
+object RussianLetterPracticeStrings : LetterPracticeStrings {
+    override val configurationTitle: (practiceType: String) -> String = { "Практика знаков・$it" }
+    override val hintStrokesTitle: String = "Подсказка черт"
+    override val hintStrokesMessage: String = "Когда показывать направляющие черты"
+    override val hintStrokeNewOnlyMode: String = "Только для новых"
+    override val hintStrokeAllMode: String = "Для всех"
+    override val hintStrokeNoneMode: String = "Никогда"
+    override val inputModeTitle: String = "Режим ввода"
+    override val inputModeMessage: String =
+        "Проверять каждую черту отдельно или весь знак целиком"
+    override val inputModeStroke: String = "По чертам"
+    override val inputModeCharacter: String = "Знак целиком"
+    override val kanaRomajiTitle: String = "Ромадзи в практике каны"
+    override val kanaRomajiMessage: String =
+        "Показывать ромадзи вместо каны при повторении"
+    override val noTranslationLayoutTitle: String = "Без перевода"
+    override val noTranslationLayoutMessage: String =
+        "Скрывать переводы знаков во время практики письма"
+    override val leftHandedModeTitle: String = "Режим для левшей"
+    override val leftHandedModeMessage: String =
+        "Меняет расположение поля ввода в альбомной ориентации"
+
+    override val headerWordsMessage: (count: Int) -> String = {
+        "Примеры ($it)"
+    }
+    override val studyFinishedButton: String = "К итогам"
+    override val noKanjiTranslationsLabel: String = "[Нет перевода]"
+
+    override val altStrokeEvaluatorTitle: String = "Строгая проверка черт"
+    override val altStrokeEvaluatorMessage: String = "Альтернативный алгоритм оценки написания"
+
+    override val variantsTitle: String = "Варианты: "
+    override val variantsHint: String = "Нажмите, чтобы показать"
+    override val unicodeTitle: (String) -> String = { "Unicode: $it" }
+    override val strokeCountTitle: (count: Int) -> String = { "Черт: $it" }
+}
+
+object RussianVocabPracticeStrings : VocabPracticeStrings {
+    override val configurationTitle: (practiceType: String) -> String = {
+        "Практика слов・$it"
+    }
+    override val readingMeaningConfigurationTitle: String = "Всегда показывать значения"
+    override val readingMeaningConfigurationMessage: String =
+        "Показывать значения до выбора ответа"
+    override val translationInFrontConfigurationTitle: String = "Перевод на лицевой стороне"
+    override val translationInFrontConfigurationMessage: String =
+        "Показывать перевод вместо слова на закрытой карточке"
+    override val writingKanaReadingConfigurationTitle: String = "Показывать чтение каной"
+    override val writingKanaReadingConfigurationMessage: String =
+        "Показывать чтение каной до ввода ответа"
+    override val detailsButton: String = "Подробнее"
+}
+
+object RussianInfoScreenStrings : InfoScreenStrings {
+    override val strokesMessage: (count: Int) -> AnnotatedString = {
+        buildAnnotatedString {
+            append("Черт: ")
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(it.toString()) }
+        }
+    }
+    override val clipboardCopyMessage: String = "Скопировано"
+    override val radicalsSectionTitle: (count: Int) -> String = { "Ключи ($it)" }
+    override val noRadicalsMessage: String = "Нет ключей"
+    override val wordsSectionTitle: (count: Int) -> String = { "Выражения ($it)" }
+    override val romajiMessage: (romaji: List<String>) -> String = {
+        "Чтение ромадзи: ${it.joinToString()}"
+    }
+    override val gradeMessage: (grade: Int) -> String = {
+        when {
+            it <= 6 -> "Дзёё кандзи, изучается в $it классе"
+            it == 8 -> "Дзёё кандзи, изучается в средней школе"
+            it >= 9 -> "Дзиммэйё кандзи, используется в именах"
+            else -> throw IllegalStateException("Unknown grade $it")
+        }
+    }
+    override val jlptMessage: (level: Int) -> String = { "Уровень JLPT: N$it" }
+    override val frequencyMessage: (frequency: Int) -> String = {
+        "$it-й из 2500 самых частых кандзи в газетах"
+    }
+    override val radicalsHeader: String = "Ключи"
+    override val vocabHeader: String = "Слова"
+    override val sentencesHeader: String = "Предложения"
+    override val addToDeckButton: String = "В колоду"
+    override val lettersHeader: String = "Знаки"
+    override val senseHeader: String = "Значения"
+}
+
+object RussianReminderNotificationStrings : ReminderNotificationStrings {
+    override val channelName: String = "Напоминания о повторении"
+    override val title: String = "Пора повторять!"
+    override val noDetailsMessage: String = "Продолжите изучение японского языка"
+    override val newOnlyMessage: (Int) -> String = {
+        "Сегодня новых карточек: $it"
+    }
+    override val dueOnlyMessage: (Int) -> String = {
+        "Сегодня карточек к повторению: $it"
+    }
+    override val message: (Int, Int) -> String = { new, due ->
+        "Новых карточек: $new, к повторению: $due"
+    }
+}
+
+object RussianAccountScreenStrings : AccountScreenStrings {
+    override val title = "Аккаунт"
+    override val loggedOutMessage = "Вход не выполнен"
+    override val signInButton = "Войти"
+    override val signOutButton = "Выйти"
+    override val refreshButton = "Обновить"
+    override val emailTitle = "E-mail"
+    override val subscriptionTitle = "Подписка"
+    override val subscriptionStatusActive = "Активна"
+    override val subscriptionStatusExpired = "Истекла"
+    override val subscriptionStatusInactive = "Неактивна"
+    override val subscriptionValidUntilTemplate = "Действует до %s"
+    override val issueNoConnectionTitle = "Нет подключения"
+    override val issueNoConnectionMessage = "Показаны кэшированные данные"
+    override val issueSessionExpiredTitle = "Сессия истекла"
+    override val issueSessionExpiredMessage = "Нажмите, чтобы войти снова"
+    override val issueSubscriptionOutdatedTitle = "Статус подписки устарел"
+    override val issueSubscriptionOutdatedMessage = "Нажмите, чтобы обновить"
+    override val issueOtherTitle = "Ошибка"
+    override val issueOtherMessageFallback = "Неизвестная ошибка"
+}
+
+object RussianSyncScreenStrings : SyncScreenStrings {
+    override val title = "Синхронизация (Preview)"
+    override val guideTitle: String = "Синхронизируйте прогресс между устройствами"
+    override val guideMessage =
+        "Автоматически загружайте данные в облако, храните резервную копию и продолжайте обучение на любом устройстве"
+    override val guideStepAccountTitle = "Создайте аккаунт и войдите"
+    override val guideStepAccountMessage: String = "Перейти в аккаунт"
+    override val guideStepSubscriptionTitle =
+        "В будущем может потребоваться платная подписка"
+    override val guideStepSubscriptionMessage: String =
+        "Бесплатно во время превью; следите за новостями на сервере Discord"
+    override val accountErrorMessage: String = "Проблема с аккаунтом"
+    override val syncButton = "Синхронизировать"
+    override val statusTitle = "Статус"
+    override val statusMessageLoading = "Проверка обновлений на сервере..."
+    override val statusMessageDataDiffer = "Локальные и удалённые данные различаются"
+    override val statusMessageLocalNewer = "Можно выгрузить обновлённые данные"
+    override val statusMessageUpToDate = "Данные актуальны"
+    override val statusMessageError = "Ошибка"
+    override val statusMessageUploading = "Выгрузка"
+    override val statusMessageDownloading = "Загрузка"
+    override val statusMessageCanceled = "Отменено, нажмите синхронизацию для повтора"
+    override val localDataTitle = "Локальные данные"
+    override val localDataIdTemplate = "ID: %s"
+    override val localDataTimestampTemplate = "Время: %s"
+
+    override val errorNoConnectionTitle = "Нет подключения"
+    override val errorNoConnectionMessage = "Не удалось связаться с сервером"
+    override val errorSessionExpiredTitle = "Сессия истекла"
+    override val errorSessionExpiredMessage = "Нажмите, чтобы войти снова"
+    override val errorNoSubscriptionTitle = "Статус подписки устарел"
+    override val errorNoSubscriptionMessage = "Обновите статус подписки на экране аккаунта"
+    override val errorOtherTitle = "Ошибка"
+    override val errorOtherMessageFallback = "Неизвестная ошибка"
+}
+
+object RussianSyncDialogStrings : SyncDialogStrings {
+    override val title = "Синхронизация"
+    override val buttonCancel = "Отмена"
+    override val buttonUpload = "Выгрузить"
+    override val buttonDownload = "Загрузить"
+    override val buttonAccount = "Аккаунт"
+    override val uploadingMessage = "Выгрузка..."
+    override val downloadingMessage = "Загрузка..."
+    override val conflictRemoteNewerTitle = "Найдены новые данные"
+    override val conflictRemoteNewerMessage = "Данные на сервере новее вашей локальной копии"
+    override val conflictIncompatibleTitle = "Конфликт данных"
+    override val conflictIncompatibleMessage =
+        "И локальные, и удалённые данные изменились с последней синхронизации; объединить их невозможно"
+    override val errorNoNetworkTitle = "Нет сети"
+    override val errorNoNetworkMessage = "Не удалось установить сетевое подключение"
+    override val errorNoSubscriptionTitle = "Подписка истекла"
+    override val errorNoSubscriptionMessage =
+        "Подписка истекла, синхронизация отключена. Обновите статус подписки на экране аккаунта"
+    override val errorNotAuthenticatedTitle = "Сессия истекла"
+    override val errorNotAuthenticatedMessage = "Войдите в аккаунт снова, чтобы продолжить"
+    override val errorUnexpectedErrorTitle = "Неожиданная ошибка"
+    override val errorUnexpectedErrorMessage = "Неизвестная проблема"
+    override val errorUnsupportedDataTitle = "Данные на сервере не поддерживаются"
+    override val errorUnsupportedDataMessage =
+        "Данные на сервере созданы в более новой версии приложения и несовместимы с текущей версией. Обновите приложение или перезапишите данные на сервере локальной копией"
+}
+
+object RussianSyncSnackbarStrings : SyncSnackbarStrings {
+    override val errorNoConnection = "Нет подключения"
+    override val errorNoSubscription = "Подписка истекла"
+    override val errorNotAuthenticated = "Сессия устарела"
+    override val errorDataNotSupported = "Формат данных не поддерживается"
+    override val errorMessageTemplate = "Ошибка синхронизации: %s"
+    override val errorMessageNoReason = "Ошибка синхронизации"
+    override val actionButton = "Подробнее"
+}

@@ -1,0 +1,167 @@
+<resources>
+
+    <string name="study_category_letter">Zeichen</string>
+    <string name="study_category_vocab">Vokabeln</string>
+    <string name="practice_type_writing">Schreiben</string>
+    <string name="practice_type_flashcard">Karteikarten</string>
+    <string name="practice_type_reading_picker">Lesungsauswahl</string>
+
+    <string name="srs_status_new">Neu</string>
+    <string name="srs_status_due">Fällig</string>
+    <string name="srs_status_done">Erledigt</string>
+
+    <string name="dialog_apply">Anwenden</string>
+    <string name="dialog_cancel">Abbrechen</string>
+
+    <string name="vocab_card_missing_meaning">[Keine Bedeutung]</string>
+    <string name="error_unknown">Unbekannter Fehler</string>
+
+    <string name="update_snackbar_title">App wurde aktualisiert</string>
+    <string name="update_snackbar_action">Änderungen</string>
+
+    <string name="general_dashboard_header_streak_current">Aktuelle Serie</string>
+    <string name="general_dashboard_header_streak_longest">Längste Serie</string>
+    <string name="general_dashboard_header_reviews">Heute geübt</string>
+
+    <string name="general_dashboard_study_target_title">Lernziele</string>
+    <string name="general_dashboard_study_target_edit">Bearbeiten</string>
+    <string name="general_dashboard_study_target_daily_limit">Tageslimit</string>
+    <string name="general_dashboard_study_target_empty">Auswählen</string>
+    <string name="general_dashboard_study_target_no_decks">Keine Decks. Tippen zum Erstellen</string>
+    <string name="general_dashboard_study_target_nothing_left">Für heute ist nichts mehr fällig</string>
+
+    <string name="general_dashboard_text_analysis">Textanalyse (Vorschau)</string>
+    <string name="general_dashboard_social">Community</string>
+    <string name="general_dashboard_downloads">Downloads</string>
+    <string name="general_dashboard_tutorial">Anleitung</string>
+
+    <string name="social_discord">Discord</string>
+    <string name="social_youtube">YouTube</string>
+
+    <string name="setting_daily_reset_time_item">Tageswechsel-Uhrzeit</string>
+
+    <string name="text_analysis_title">Textanalyse</string>
+    <string name="text_analysis_history_title">Verlauf</string>
+    <string name="text_analysis_history_empty">Kein Verlauf</string>
+
+    <string name="text_analysis_offer_title">Eigenen Text analysieren, Zeichen und Wörter speichern</string>
+    <string name="text_analysis_offer_subtitle">Konto erforderlich. Während der Vorschau kostenlos; Infos auf unserem Discord-Server</string>
+    <string name="text_analysis_input_placeholder">Text hier eingeben</string>
+    <string name="text_analysis_translation_placeholder">Übersetzung</string>
+
+    <string name="text_analysis_configuration_title">Konfiguration</string>
+    <string name="text_analysis_configuration_analysis_provider">Analyse-Anbieter</string>
+    <string name="text_analysis_ichiran_description">Langsam, bis zu 100 Zeichen</string>
+    <string name="text_analysis_configuration_translation_provider">Übersetzungs-Anbieter</string>
+
+    <string name="text_analysis_action_furigana">Furigana</string>
+    <string name="text_analysis_action_highlight">Wortarten hervorheben</string>
+    <string name="text_analysis_action_save_letters">Zeichen speichern</string>
+
+    <string name="text_analysis_save_words_counter">Ausgewählte Wörter: %1$s</string>
+    <string name="text_analysis_save_words_cancel">Abbrechen</string>
+    <string name="text_analysis_save_words_apply">Zum Deck</string>
+
+    <string name="text_analysis_save_letters_counter">Ausgewählte Zeichen: %1$s</string>
+    <string name="text_analysis_save_letters_select_kanji">Alle Kanji wählen</string>
+    <string name="text_analysis_save_letters_cancel">Abbrechen</string>
+    <string name="text_analysis_save_letters_apply">Zum Deck</string>
+
+    <string name="text_analysis_alternative_words">Alternative Wörter: </string>
+    <string name="text_analysis_word_parse_error">Fehler</string>
+
+    <string name="text_analysis_preview_text">富士山は日本の象徴で、登山シーズンになると多くの登山者が頂上を目指します。その絶景は一生の思い出になります。</string>
+    <string name="text_analysis_preview_translation">Der Berg Fuji ist ein Symbol Japans, und während der Klettersaison streben viele Bergsteiger zum Gipfel. Die großartige Aussicht bleibt unvergesslich.</string>
+
+    <string name="common_dashboard_deck_details">Details</string>
+    <string name="common_dashboard_deck_edit">Bearbeiten</string>
+
+    <string name="practice_new_cards_config_title">Reihenfolge neuer Karten</string>
+    <string name="practice_new_cards_config_subtitle">Position neuer Karten in der Übungswarteschlange</string>
+    <string name="practice_new_cards_config_first">Zuerst</string>
+    <string name="practice_new_cards_config_last">Zuletzt</string>
+    <string name="practice_new_cards_config_mixed">Gemischt</string>
+
+    <string name="practice_summary_header_time">Lernzeit</string>
+    <string name="practice_summary_header_reviews">Geübte Karten</string>
+    <string name="practice_summary_header_accuracy">Genauigkeit</string>
+    <string name="practice_summary_item_insights">Wiederholungen %1$s・Nächste %2$s</string>
+    <string name="practice_summary_empty">Keine Wiederholungen</string>
+    <string name="practice_summary_button">Fertig</string>
+
+    <string name="save_letters_dialog_title">Zeichen zum Deck hinzufügen</string>
+    <string name="save_letters_dialog_contains">Bereits enthalten: %1$s</string>
+    <string name="save_word_dialog_title">%1$s zum Vokabeldeck hinzufügen</string>
+    <string name="save_word_dialog_contains_hint">Bereits enthalten</string>
+    <string name="save_word_dialog_create_deck_button">Neues Deck erstellen</string>
+    <string name="save_word_dialog_create_deck_title_hint">Deck-Titel eingeben...</string>
+    <string name="save_word_dialog_saving_state_message">Wird hinzugefügt</string>
+    <string name="save_word_dialog_completed_state_message">Hinzugefügt</string>
+    <string name="save_word_dialog_button_cancel">Abbrechen</string>
+    <string name="save_word_dialog_button_add">Hinzufügen</string>
+
+    <string name="migration_dialog_title">Update wird abgeschlossen</string>
+    <string name="migration_dialog_loading_data">Daten werden geladen...</string>
+    <string name="migration_dialog_migrating_vocab_cards">Vokabelkarten werden aktualisiert...</string>
+    <string name="migration_dialog_saving_changes">Änderungen werden angewendet...</string>
+
+    <string name="vocab_card_title">Vokabelkarte</string>
+    <string name="vocab_card_kanji">Kanji-Schreibweise</string>
+    <string name="vocab_card_kana">Kana-Lesung</string>
+    <string name="vocab_card_meaning">Bedeutung</string>
+    <string name="vocab_card_dictionary_meaning">Wörterbuchbedeutung verwenden</string>
+    <string name="vocab_card_action_save">Speichern</string>
+    <string name="vocab_card_action_edit">Bearbeiten</string>
+    <string name="vocab_card_action_add">Hinzufügen</string>
+    <string name="vocab_card_invalid_kanji">Kanji-Schreibweise aktiviert, aber leer</string>
+    <string name="vocab_card_invalid_kana">Kana-Lesung ist leer</string>
+    <string name="vocab_card_invalid_meaning">Bedeutung ist leer</string>
+
+    <plurals name="account_subscription_duration_years">
+        <item quantity="one">%1$d Jahr</item>
+        <item quantity="other">%1$d Jahre</item>
+    </plurals>
+
+    <plurals name="account_subscription_duration_months">
+        <item quantity="one">%1$d Monat</item>
+        <item quantity="other">%1$d Monate</item>
+    </plurals>
+
+    <plurals name="account_subscription_duration_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+
+    <string name="account_visit_website">Im Web ansehen</string>
+    <string name="account_delete">Konto löschen</string>
+
+    <string name="account_subscription_duration_unknown">Unbekanntes Dauerformat: %1$s</string>
+
+    <string name="snackbar_sub_expired_message">Dein Abonnement ist abgelaufen</string>
+    <string name="snackbar_sub_expired_action">Konto</string>
+
+    <string name="sponsor_recent_donations_title">Letzte Spenden</string>
+    <string name="sponsor_recent_donations_error">Fehler: %1$s</string>
+
+    <string-array name="sponsor_recent_donations_messages">
+        <item>Eine großzügige Person hat %1$s¥ gespendet! Vielen Dank!</item>
+        <item>Ein freundlicher Nutzer hat %1$s¥ gespendet! Viel Erfolg beim Kanji-Lernen.</item>
+        <item>Jemand hat gerade %1$s¥ gespendet! Mehr Kanji-Wissen für alle!</item>
+        <item>Jemand hat %1$s¥ in die Spendenbox geworfen! ありがとう!</item>
+        <item>Jemand hat %1$s¥ beigetragen! Das hilft, Kanji-Wissen weiter zu verbreiten!</item>
+        <item>Ein großzügiger Unterstützer hat %1$s¥ gespendet! Hält das Dojo für alle offen.</item>
+        <item>Dank einer Spende von %1$s¥ wächst Kanji Dojo weiter!</item>
+        <item>Eine großzügige Spende von %1$s¥! Mehr Kanji, weniger Paywalls!</item>
+        <item>Danke für %1$s¥ radikale Großzügigkeit!</item>
+        <item>Helden wie du halten dieses Dojo kostenlos — danke für %1$s¥!</item>
+        <item>Kanji Dojo verneigt sich dankbar für deinen Beitrag von %1$s¥!</item>
+        <item>Jemandes Großzügigkeit hat %1$s¥ beigesteuert!</item>
+        <item>Ein fleißiger Lernender hat %1$s¥ gespendet! Mögen deine Wiederholungen stets sitzen.</item>
+    </string-array>
+
+    <string name="info_no_data_letter">Keine Daten für Zeichen %1$s gefunden</string>
+    <string name="info_no_data_vocab">Keine Daten für Vokabel %1$s gefunden</string>
+    <string name="info_no_data_copy">Kopieren</string>
+    <string name="info_no_data_jisho">Auf Jisho suchen</string>
+
+</resources>

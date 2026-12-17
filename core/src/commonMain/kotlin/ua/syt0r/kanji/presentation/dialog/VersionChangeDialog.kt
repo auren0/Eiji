@@ -434,7 +434,7 @@ private fun LazyListScope.version(
         ) {
             val titleStyle = MaterialTheme.typography.labelLarge
             Text(
-                text = "Version: $versionNumber",
+                text = resolveString { about.version(versionNumber) },
                 modifier = Modifier.weight(1f),
                 style = titleStyle
             )

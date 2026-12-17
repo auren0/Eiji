@@ -2,7 +2,7 @@
 
     <string name="study_category_letter">文字</string>
     <string name="study_category_vocab">単語</string>
-    <string name="practice_type_writing">書き取り</string>
+    <string name="practice_type_writing">書く事</string>
     <string name="practice_type_flashcard">フラッシュカード</string>
     <string name="practice_type_reading_picker">読み取りピッカー</string>
 
@@ -19,62 +19,146 @@
     <string name="update_snackbar_title">アプリが更新されました</string>
     <string name="update_snackbar_action">変更点</string>
 
-    <string name="general_dashboard_header_streak_current">現在の連続記録</string>
-    <string name="general_dashboard_header_streak_longest">最長連続記録</string>
-    <string name="general_dashboard_header_reviews">今日の復習数</string>
+    <string name="general_dashboard_header_streak_current">現在の連続日数</string>
+    <string name="general_dashboard_header_streak_longest">最長連続日数</string>
+    <string name="general_dashboard_header_reviews">今日の復習</string>
 
-    <string name="general_dashboard_study_target_title">勉強目標</string>
+    <string name="general_dashboard_study_target_title">学習目標</string>
     <string name="general_dashboard_study_target_edit">編集</string>
-    <string name="general_dashboard_study_target_daily_limit">毎日の目標</string>
+    <string name="general_dashboard_study_target_daily_limit">1日の上限</string>
     <string name="general_dashboard_study_target_empty">選択</string>
-    <string name="general_dashboard_study_target_no_decks">デッキなし。作成へ</string>
-    <string name="general_dashboard_study_target_nothing_left">今日はもう学習することがなし</string>
+    <string name="general_dashboard_study_target_no_decks">デッキがありません。タップして作成</string>
+    <string name="general_dashboard_study_target_nothing_left">今日の学習はすべて完了しました</string>
 
-    <string name="general_dashboard_text_analysis">テキスト分析</string>
+    <string name="general_dashboard_text_analysis">文章解析（プレビュー）</string>
     <string name="general_dashboard_social">ソーシャル</string>
     <string name="general_dashboard_downloads">ダウンロード</string>
     <string name="general_dashboard_tutorial">チュートリアル</string>
 
+    <string name="social_discord">Discord</string>
+    <string name="social_youtube">YouTube</string>
+
+    <string name="setting_daily_reset_time_item">1日のリセット時刻</string>
+
+    <string name="text_analysis_title">文章解析</string>
+    <string name="text_analysis_history_title">履歴</string>
+    <string name="text_analysis_history_empty">履歴はありません</string>
+
+    <string name="text_analysis_offer_title">文章を解析して、文字や単語を保存</string>
+    <string name="text_analysis_offer_subtitle">アカウントが必要です。プレビュー期間中は無料です</string>
+    <string name="text_analysis_input_placeholder">ここにテキストを入力</string>
+    <string name="text_analysis_translation_placeholder">翻訳</string>
+
+    <string name="text_analysis_configuration_title">設定</string>
+    <string name="text_analysis_configuration_analysis_provider">解析プロバイダー</string>
+    <string name="text_analysis_ichiran_description">低速、最大100文字</string>
+    <string name="text_analysis_configuration_translation_provider">翻訳プロバイダー</string>
+
+    <string name="text_analysis_action_furigana">ふりがな</string>
+    <string name="text_analysis_action_highlight">品詞をハイライト</string>
+    <string name="text_analysis_action_save_letters">文字を保存</string>
+
+    <string name="text_analysis_save_words_counter">選択した単語: %1$s</string>
+    <string name="text_analysis_save_words_cancel">キャンセル</string>
+    <string name="text_analysis_save_words_apply">デッキに追加</string>
+
+    <string name="text_analysis_save_letters_counter">選択した文字: %1$s</string>
+    <string name="text_analysis_save_letters_select_kanji">すべての漢字を選択</string>
+    <string name="text_analysis_save_letters_cancel">キャンセル</string>
+    <string name="text_analysis_save_letters_apply">デッキに追加</string>
+
+    <string name="text_analysis_alternative_words">別の候補: </string>
+    <string name="text_analysis_word_parse_error">エラー</string>
+
+    <string name="text_analysis_preview_text">富士山は日本の象徴で、登山シーズンになると多くの登山者が頂上を目指します。その絶景は一生の思い出になります。</string>
+    <string name="text_analysis_preview_translation">Mount Fuji is a symbol of Japan, and during the climbing season, many climbers aim for the summit. The magnificent view is an unforgettable memory.</string>
+
     <string name="common_dashboard_deck_details">詳細</string>
     <string name="common_dashboard_deck_edit">編集</string>
 
-    <string name="practice_new_cards_config_title">未習カードの順番</string>
-    <string name="practice_new_cards_config_subtitle">習カードが練習キューに入る位置</string>
+    <string name="practice_new_cards_config_title">新規カードの順序</string>
+    <string name="practice_new_cards_config_subtitle">練習キュー内の新規カードの位置</string>
     <string name="practice_new_cards_config_first">最初</string>
     <string name="practice_new_cards_config_last">最後</string>
-    <string name="practice_new_cards_config_mixed">ランダム</string>
+    <string name="practice_new_cards_config_mixed">混合</string>
 
-    <string name="vocab_card_title">カード</string>
-    <string name="vocab_card_kanji">漢字の読み方</string>
-    <string name="vocab_card_kana">かなの読み方</string>
+    <string name="practice_summary_header_time">学習時間</string>
+    <string name="practice_summary_header_reviews">復習カード数</string>
+    <string name="practice_summary_header_accuracy">正確率</string>
+    <string name="practice_summary_item_insights">合計復習 %1$s・次回 %2$s</string>
+    <string name="practice_summary_empty">復習なし</string>
+    <string name="practice_summary_button">完了</string>
+
+    <string name="save_letters_dialog_title">デッキに文字を追加</string>
+    <string name="save_letters_dialog_contains">すでに含まれています: %1$s</string>
+    <string name="save_word_dialog_title">単語デッキに %1$s を追加</string>
+    <string name="save_word_dialog_contains_hint">すでに含まれています</string>
+    <string name="save_word_dialog_create_deck_button">新しいデッキを作成</string>
+    <string name="save_word_dialog_create_deck_title_hint">デッキ名を入力...</string>
+    <string name="save_word_dialog_saving_state_message">追加中</string>
+    <string name="save_word_dialog_completed_state_message">追加しました</string>
+    <string name="save_word_dialog_button_cancel">キャンセル</string>
+    <string name="save_word_dialog_button_add">追加</string>
+
+    <string name="migration_dialog_title">更新を完了しています</string>
+    <string name="migration_dialog_loading_data">データを読み込み中...</string>
+    <string name="migration_dialog_migrating_vocab_cards">単語カードを更新中...</string>
+    <string name="migration_dialog_saving_changes">変更を適用中...</string>
+
+    <string name="vocab_card_title">単語カード</string>
+    <string name="vocab_card_kanji">漢字表記</string>
+    <string name="vocab_card_kana">かな読み</string>
     <string name="vocab_card_meaning">意味</string>
     <string name="vocab_card_dictionary_meaning">辞書の意味を使用</string>
     <string name="vocab_card_action_save">保存</string>
     <string name="vocab_card_action_edit">編集</string>
     <string name="vocab_card_action_add">追加</string>
-    <string name="vocab_card_invalid_kanji">漢字の読みが有効ですが空です</string>
-    <string name="vocab_card_invalid_kana">かなの読みが空です</string>
+    <string name="vocab_card_invalid_kanji">漢字表記が有効ですが空です</string>
+    <string name="vocab_card_invalid_kana">かな読みが空です</string>
     <string name="vocab_card_invalid_meaning">意味が空です</string>
 
-    <string name="practice_summary_header_time">時間</string>
-    <string name="practice_summary_header_reviews">練習したカードの数</string>
-    <string name="practice_summary_header_accuracy">正解率</string>
-    <string name="practice_summary_item_insights">練習の数 %1$s・次の復習 %2$s</string>
-    <string name="practice_summary_empty">レビューなし</string>
-    <string name="practice_summary_button">終了</string>
+    <plurals name="account_subscription_duration_years">
+        <item quantity="other">%1$d年</item>
+    </plurals>
 
-    <string name="save_word_dialog_title">「%1$s」を単語デッキに追加</string>
-    <string name="save_word_dialog_contains_hint">すでにあります</string>
-    <string name="save_word_dialog_create_deck_button">新しいデッキを作る</string>
-    <string name="save_word_dialog_create_deck_title_hint">ここにデッキのタイトルを入力...</string>
-    <string name="save_word_dialog_saving_state_message">追加中</string>
-    <string name="save_word_dialog_completed_state_message">追加完了</string>
-    <string name="save_word_dialog_button_cancel">キャンセル</string>
-    <string name="save_word_dialog_button_add">追加</string>
+    <plurals name="account_subscription_duration_months">
+        <item quantity="other">%1$dヶ月</item>
+    </plurals>
 
-    <string name="migration_dialog_title">アップデートの最終処理</string>
-    <string name="migration_dialog_loading_data">データを読み込み中...</string>
-    <string name="migration_dialog_migrating_vocab_cards">単語カードを更新中...</string>
-    <string name="migration_dialog_saving_changes">変更を適用中...</string>
+    <plurals name="account_subscription_duration_days">
+        <item quantity="other">%1$d日</item>
+    </plurals>
+
+    <string name="account_visit_website">Webで見る</string>
+    <string name="account_delete">アカウント削除</string>
+
+    <string name="account_subscription_duration_unknown">不明な期間形式: %1$s</string>
+
+    <string name="snackbar_sub_expired_message">サブスクリプションの期限が切れました</string>
+    <string name="snackbar_sub_expired_action">アカウント</string>
+
+    <string name="sponsor_recent_donations_title">最近の寄付</string>
+    <string name="sponsor_recent_donations_error">エラー: %1$s</string>
+
+    <string-array name="sponsor_recent_donations_messages">
+        <item>%1$s¥のご寄付をいただきました！ありがとうございます！</item>
+        <item>温かいご支援 %1$s¥ をいただきました！漢字学習が実り多きものとなりますように。</item>
+        <item>%1$s¥のご寄付がありました！みんなのための漢字知識がさらに広がります！</item>
+        <item>募金箱に %1$s¥ が入れられました！ありがとう！</item>
+        <item>%1$s¥のご貢献がありました！漢字学習の普及に役立てます！</item>
+        <item>寛大なサポーターから %1$s¥ のご寄付をいただきました！</item>
+        <item>%1$s¥のご寄付により、Kanji Dojoは成長を続けます！</item>
+        <item>%1$s¥の寛大なご寄付！より多くの漢字を無料で！</item>
+        <item>%1$s¥のご支援に感謝いたします！</item>
+        <item>あなたのようなサポーターのおかげで道場は無料のまま続けられます。%1$s¥ありがとうございます！</item>
+        <item>%1$s¥のご貢献に心より感謝申し上げます！</item>
+        <item>心優しい方から %1$s¥ のご支援をいただきました！</item>
+        <item>熱心な学習者から %1$s¥ のご寄付がありました！</item>
+    </string-array>
+
+    <string name="info_no_data_letter">文字 %1$s のデータが見つかりません</string>
+    <string name="info_no_data_vocab">単語 %1$s のデータが見つかりません</string>
+    <string name="info_no_data_copy">コピー</string>
+    <string name="info_no_data_jisho">Jishoで検索</string>
 
 </resources>

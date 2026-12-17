@@ -63,6 +63,8 @@ import ua.syt0r.kanji.info_no_data_jisho
 import ua.syt0r.kanji.info_no_data_letter
 import ua.syt0r.kanji.info_no_data_vocab
 import ua.syt0r.kanji.presentation.common.AppListItem
+import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.ExpandButton
 import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.FuriganaWordHeadline
@@ -261,9 +263,24 @@ fun LazyListScope.infoScreenExpandableSection(
     expanded: MutableState<Boolean>,
     expandedContent: LazyListScope.() -> Unit
 ) {
+    infoScreenExpandableSection(
+        headerTextResolver = { headerText },
+        headerCount = headerCount,
+        expanded = expanded,
+        expandedContent = expandedContent
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+fun LazyListScope.infoScreenExpandableSection(
+    headerTextResolver: StringResolveScope<String>,
+    headerCount: Int,
+    expanded: MutableState<Boolean>,
+    expandedContent: LazyListScope.() -> Unit
+) {
 
     stickyHeader {
-        ExpandableSectionHeader(headerText, headerCount, expanded)
+        ExpandableSectionHeader(resolveString(headerTextResolver), headerCount, expanded)
     }
 
     if (expanded.value) {
@@ -328,7 +345,7 @@ fun LazyListScope.infoScreenExpandableVocabSection(
 ) {
 
     infoScreenExpandableSection(
-        headerText = "Vocab",
+        headerTextResolver = { info.vocabHeader },
         headerCount = paginateable.total,
         expanded = expanded,
         expandedContent = {
@@ -363,7 +380,7 @@ fun LazyListScope.infoScreenExpandableSentenceSection(
 ) {
 
     infoScreenExpandableSection(
-        headerText = "Sentences",
+        headerTextResolver = { info.sentencesHeader },
         headerCount = paginateable.total,
         expanded = expanded,
         expandedContent = {

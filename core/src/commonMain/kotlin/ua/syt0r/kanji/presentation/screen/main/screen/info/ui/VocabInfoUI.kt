@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
@@ -229,7 +230,7 @@ private fun VocabReadingSection(word: JapaneseWord) {
                 onClick = { showAddToDeckDialog = true },
                 colors = ButtonDefaults.neutralTextButtonColors()
             ) {
-                Text("Add to deck", Modifier.padding(end = 8.dp))
+                Text(resolveString { info.addToDeckButton }, Modifier.padding(end = 8.dp))
                 Icon(Icons.Regular.Add, null)
             }
 
@@ -260,7 +261,7 @@ private fun LazyListScope.expandableVocabLettersSection(
     val letters = text.map { it.toString() }.distinct()
 
     infoScreenExpandableSection(
-        headerText = "Letters",
+        headerTextResolver = { info.lettersHeader },
         headerCount = letters.size,
         expanded = expanded,
         expandedContent = {
@@ -289,7 +290,7 @@ private fun LazyListScope.expandableSenseSection(
     expanded: MutableState<Boolean>
 ) {
     infoScreenExpandableSection(
-        headerText = "Sense",
+        headerTextResolver = { info.senseHeader },
         headerCount = senseList.size,
         expanded = expanded,
         expandedContent = {

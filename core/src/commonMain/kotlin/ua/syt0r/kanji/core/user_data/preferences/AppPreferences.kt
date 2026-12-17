@@ -144,6 +144,13 @@ class AppPreferences(
         enableBackup = false
     )
 
+    override val language: SuspendedProperty<PreferencesLanguage> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesLanguage>(),
+        key = "app_language",
+        initialValue = { PreferencesLanguage.English },
+        enableBackup = false
+    )
+
     override val dailyLimitEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "daily_limit_enabled",

@@ -6,8 +6,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import org.koin.compose.koinInject
+import ua.syt0r.kanji.core.theme_manager.LanguageManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.presentation.common.theme.AppTheme
 import ua.syt0r.kanji.presentation.common.ui.Orientation
@@ -18,7 +20,8 @@ import ua.syt0r.kanji.presentation.screen.main.features.DeepLinkHandler
 fun KanjiDojoApp(
     windowSizeClass: WindowSizeClass,
     deepLinkHandler: DeepLinkHandler = koinInject(),
-    themeManager: ThemeManager = koinInject()
+    themeManager: ThemeManager = koinInject(),
+    languageManager: LanguageManager = koinInject()
 ) {
 
     val orientation = when (windowSizeClass.widthSizeClass) {
@@ -26,18 +29,23 @@ fun KanjiDojoApp(
         else -> Orientation.Portrait
     }
 
+    val language = languageManager.currentLanguage.value
+
     AppTheme(
         useDarkTheme = themeManager.isDarkTheme,
         useAmoledTheme = themeManager.isAmoledTheme,
         accentColor = themeManager.currentAccentColor.value,
         customAccentHex = themeManager.currentCustomAccentHex.value,
+        language = language,
         orientation = orientation
     ) {
-        Surface {
-            Box(
-                modifier = Modifier.safeDrawingPadding()
-            ) {
-                MainScreen(deepLinkHandler)
+        key(language) {
+            Surface {
+                Box(
+                    modifier = Modifier.safeDrawingPadding()
+                ) {
+                    MainScreen(deepLinkHandler)
+                }
             }
         }
     }
