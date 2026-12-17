@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Speaker2
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text

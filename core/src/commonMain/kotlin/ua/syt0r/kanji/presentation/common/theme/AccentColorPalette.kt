@@ -122,17 +122,119 @@ fun buildAccentColorScheme(
     isOled: Boolean
 ): ColorScheme {
     val hsl = seed.toHsl()
-    val scheme = if (!isDark) {
-        val primary = hslToColor(hsl.hue, hsl.saturation.coerceIn(0.35f, 0.90f), hsl.lightness.coerceIn(0.36f, 0.50f))
-        val primaryContainer = hslToColor(hsl.hue, (hsl.saturation * 0.75f).coerceIn(0.25f, 0.75f), 0.90f)
-        val onPrimaryContainer = hslToColor(hsl.hue, hsl.saturation.coerceIn(0.40f, 0.85f), 0.18f)
-        val secondary = hslToColor(hsl.hue, (hsl.saturation * 0.45f).coerceIn(0.15f, 0.50f), 0.44f)
-        val secondaryContainer = hslToColor(hsl.hue, (hsl.saturation * 0.40f).coerceIn(0.15f, 0.45f), 0.91f)
-        val onSecondaryContainer = hslToColor(hsl.hue, (hsl.saturation * 0.50f).coerceIn(0.20f, 0.55f), 0.18f)
-        val tertiary = hslToColor(hsl.hue + 35f, (hsl.saturation * 0.65f).coerceIn(0.25f, 0.70f), 0.44f)
-        val tertiaryContainer = hslToColor(hsl.hue + 35f, (hsl.saturation * 0.55f).coerceIn(0.20f, 0.60f), 0.91f)
-        val onTertiaryContainer = hslToColor(hsl.hue + 35f, (hsl.saturation * 0.65f).coerceIn(0.25f, 0.70f), 0.18f)
-        val inversePrimary = hslToColor(hsl.hue, hsl.saturation.coerceIn(0.35f, 0.80f), 0.78f)
+    val chroma = maxOf(seed.red, seed.green, seed.blue) - minOf(seed.red, seed.green, seed.blue)
+    val isNeutral = hsl.saturation < 0.08f || chroma < 0.06f
+
+    val scheme = if (isNeutral) {
+        if (!isDark) {
+            val primaryLightness = hsl.lightness.coerceIn(0.30f, 0.44f)
+            val primary = hslToColor(0f, 0f, primaryLightness)
+            val primaryContainer = hslToColor(0f, 0f, 0.89f)
+            val onPrimaryContainer = hslToColor(0f, 0f, 0.14f)
+            val secondary = hslToColor(0f, 0f, 0.42f)
+            val secondaryContainer = hslToColor(0f, 0f, 0.91f)
+            val onSecondaryContainer = hslToColor(0f, 0f, 0.18f)
+            val tertiary = hslToColor(0f, 0f, 0.36f)
+            val tertiaryContainer = hslToColor(0f, 0f, 0.87f)
+            val onTertiaryContainer = hslToColor(0f, 0f, 0.15f)
+            val inversePrimary = hslToColor(0f, 0f, 0.78f)
+
+            lightColorScheme(
+                primary = primary,
+                onPrimary = primary.readableOnColor(),
+                primaryContainer = primaryContainer,
+                onPrimaryContainer = onPrimaryContainer,
+                secondary = secondary,
+                onSecondary = secondary.readableOnColor(),
+                secondaryContainer = secondaryContainer,
+                onSecondaryContainer = onSecondaryContainer,
+                tertiary = tertiary,
+                onTertiary = tertiary.readableOnColor(),
+                tertiaryContainer = tertiaryContainer,
+                onTertiaryContainer = onTertiaryContainer,
+                error = md_theme_light_error,
+                errorContainer = md_theme_light_errorContainer,
+                onError = md_theme_light_onError,
+                onErrorContainer = md_theme_light_onErrorContainer,
+                background = md_theme_light_background,
+                onBackground = md_theme_light_onBackground,
+                surface = md_theme_light_surface,
+                onSurface = md_theme_light_onSurface,
+                surfaceVariant = md_theme_light_surfaceVariant,
+                onSurfaceVariant = md_theme_light_onSurfaceVariant,
+                surfaceContainerLowest = Color(0xFFFFFFFF),
+                surfaceContainerLow = Color(0xFFF5F6F7),
+                surfaceContainer = Color(0xFFF0F1F3),
+                surfaceContainerHigh = Color(0xFFE9EBEE),
+                surfaceContainerHighest = md_theme_light_surfaceVariant,
+                surfaceDim = lightSurfaceDim,
+                outline = Color(0xFF76767A),
+                outlineVariant = md_theme_light_outline_variant,
+                inverseOnSurface = Color(0xFFF4F4F6),
+                inverseSurface = Color(0xFF2C2C2E),
+                inversePrimary = inversePrimary,
+            )
+        } else {
+            val primaryLightness = hsl.lightness.coerceIn(0.68f, 0.80f)
+            val primary = hslToColor(0f, 0f, primaryLightness)
+            val primaryContainer = hslToColor(0f, 0f, 0.24f)
+            val onPrimaryContainer = hslToColor(0f, 0f, 0.93f)
+            val secondary = hslToColor(0f, 0f, 0.68f)
+            val secondaryContainer = hslToColor(0f, 0f, 0.22f)
+            val onSecondaryContainer = hslToColor(0f, 0f, 0.90f)
+            val tertiary = hslToColor(0f, 0f, 0.74f)
+            val tertiaryContainer = hslToColor(0f, 0f, 0.26f)
+            val onTertiaryContainer = hslToColor(0f, 0f, 0.92f)
+            val inversePrimary = hslToColor(0f, 0f, 0.36f)
+
+            darkColorScheme(
+                primary = primary,
+                onPrimary = primary.readableOnColor(),
+                primaryContainer = primaryContainer,
+                onPrimaryContainer = onPrimaryContainer,
+                secondary = secondary,
+                onSecondary = secondary.readableOnColor(),
+                secondaryContainer = secondaryContainer,
+                onSecondaryContainer = onSecondaryContainer,
+                tertiary = tertiary,
+                onTertiary = tertiary.readableOnColor(),
+                tertiaryContainer = tertiaryContainer,
+                onTertiaryContainer = onTertiaryContainer,
+                error = md_theme_dark_error,
+                errorContainer = md_theme_dark_errorContainer,
+                onError = md_theme_dark_onError,
+                onErrorContainer = md_theme_dark_onErrorContainer,
+                background = Color(0xFF161618),
+                onBackground = Color(0xFFECECED),
+                surface = Color(0xFF161618),
+                surfaceDim = Color(0xFF1C1C1F),
+                onSurface = Color(0xFFFCFCFC),
+                surfaceVariant = Color(0xFF28282C),
+                surfaceContainerLowest = Color(0xFF111113),
+                surfaceContainerLow = Color(0xFF1B1B1E),
+                surfaceContainer = Color(0xFF1F1F23),
+                surfaceContainerHigh = Color(0xFF252529),
+                surfaceContainerHighest = Color(0xFF2B2B30),
+                onSurfaceVariant = Color(0xFFC8C8CC),
+                outline = Color(0xFF8E8E93),
+                outlineVariant = Color(0xFF38383D),
+                inverseOnSurface = Color(0xFF161618),
+                inverseSurface = Color(0xFFECECED),
+                inversePrimary = inversePrimary,
+            )
+        }
+    } else if (!isDark) {
+        val baseSat = hsl.saturation.coerceIn(0.08f, 0.90f)
+        val primary = hslToColor(hsl.hue, baseSat, hsl.lightness.coerceIn(0.36f, 0.50f))
+        val primaryContainer = hslToColor(hsl.hue, (baseSat * 0.75f).coerceIn(0.08f, 0.75f), 0.90f)
+        val onPrimaryContainer = hslToColor(hsl.hue, baseSat.coerceIn(0.10f, 0.85f), 0.18f)
+        val secondary = hslToColor(hsl.hue, (baseSat * 0.45f).coerceIn(0.06f, 0.50f), 0.44f)
+        val secondaryContainer = hslToColor(hsl.hue, (baseSat * 0.40f).coerceIn(0.06f, 0.45f), 0.91f)
+        val onSecondaryContainer = hslToColor(hsl.hue, (baseSat * 0.50f).coerceIn(0.08f, 0.55f), 0.18f)
+        val tertiary = hslToColor(hsl.hue + 35f, (baseSat * 0.65f).coerceIn(0.08f, 0.70f), 0.44f)
+        val tertiaryContainer = hslToColor(hsl.hue + 35f, (baseSat * 0.55f).coerceIn(0.06f, 0.60f), 0.91f)
+        val onTertiaryContainer = hslToColor(hsl.hue + 35f, (baseSat * 0.65f).coerceIn(0.08f, 0.70f), 0.18f)
+        val inversePrimary = hslToColor(hsl.hue, baseSat.coerceIn(0.08f, 0.80f), 0.78f)
 
         lightColorScheme(
             primary = primary,
@@ -170,16 +272,17 @@ fun buildAccentColorScheme(
             inversePrimary = inversePrimary,
         )
     } else {
-        val primary = hslToColor(hsl.hue, hsl.saturation.coerceIn(0.45f, 0.90f), 0.68f)
-        val primaryContainer = hslToColor(hsl.hue, (hsl.saturation * 0.75f).coerceIn(0.30f, 0.75f), 0.26f)
-        val onPrimaryContainer = hslToColor(hsl.hue, (hsl.saturation * 0.80f).coerceIn(0.30f, 0.85f), 0.92f)
-        val secondary = hslToColor(hsl.hue, (hsl.saturation * 0.45f).coerceIn(0.18f, 0.50f), 0.72f)
-        val secondaryContainer = hslToColor(hsl.hue, (hsl.saturation * 0.40f).coerceIn(0.15f, 0.45f), 0.24f)
-        val onSecondaryContainer = hslToColor(hsl.hue, (hsl.saturation * 0.50f).coerceIn(0.20f, 0.55f), 0.90f)
-        val tertiary = hslToColor(hsl.hue + 35f, (hsl.saturation * 0.60f).coerceIn(0.25f, 0.70f), 0.70f)
-        val tertiaryContainer = hslToColor(hsl.hue + 35f, (hsl.saturation * 0.55f).coerceIn(0.20f, 0.60f), 0.26f)
-        val onTertiaryContainer = hslToColor(hsl.hue + 35f, (hsl.saturation * 0.65f).coerceIn(0.25f, 0.70f), 0.90f)
-        val inversePrimary = hslToColor(hsl.hue, hsl.saturation.coerceIn(0.35f, 0.80f), 0.42f)
+        val baseSat = hsl.saturation.coerceIn(0.08f, 0.90f)
+        val primary = hslToColor(hsl.hue, baseSat, 0.68f)
+        val primaryContainer = hslToColor(hsl.hue, (baseSat * 0.75f).coerceIn(0.08f, 0.75f), 0.26f)
+        val onPrimaryContainer = hslToColor(hsl.hue, (baseSat * 0.80f).coerceIn(0.08f, 0.85f), 0.92f)
+        val secondary = hslToColor(hsl.hue, (baseSat * 0.45f).coerceIn(0.06f, 0.50f), 0.72f)
+        val secondaryContainer = hslToColor(hsl.hue, (baseSat * 0.40f).coerceIn(0.06f, 0.45f), 0.24f)
+        val onSecondaryContainer = hslToColor(hsl.hue, (baseSat * 0.50f).coerceIn(0.08f, 0.55f), 0.90f)
+        val tertiary = hslToColor(hsl.hue + 35f, (baseSat * 0.60f).coerceIn(0.08f, 0.70f), 0.70f)
+        val tertiaryContainer = hslToColor(hsl.hue + 35f, (baseSat * 0.55f).coerceIn(0.06f, 0.60f), 0.26f)
+        val onTertiaryContainer = hslToColor(hsl.hue + 35f, (baseSat * 0.65f).coerceIn(0.08f, 0.70f), 0.90f)
+        val inversePrimary = hslToColor(hsl.hue, baseSat.coerceIn(0.08f, 0.80f), 0.42f)
 
         darkColorScheme(
             primary = primary,

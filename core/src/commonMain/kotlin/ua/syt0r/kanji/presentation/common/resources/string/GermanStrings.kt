@@ -278,6 +278,7 @@ object GermanSettingsStrings : SettingsStrings {
     override val accentColorSaturation: String = "Sättigung"
     override val accentColorLightness: String = "Helligkeit"
     override val accentColorHexLabel: String = "Hex"
+    override val accentColorReset: String = "Zurücksetzen"
     override val languageTitle: String = "Sprache"
     override val languageEnglish: String = "English"
     override val languageJapanese: String = "日本語 (Japanisch)"

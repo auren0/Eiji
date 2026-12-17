@@ -27,7 +27,7 @@ import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Dismiss
 import io.github.composefluent.icons.regular.DeveloperBoard
 import io.github.composefluent.icons.regular.Search
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

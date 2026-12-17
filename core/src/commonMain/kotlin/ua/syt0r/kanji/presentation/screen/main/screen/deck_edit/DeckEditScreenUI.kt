@@ -31,9 +31,10 @@ import io.github.composefluent.icons.filled.AddCircle
 import io.github.composefluent.icons.filled.DismissCircle
 import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.regular.Delete
+import io.github.composefluent.icons.regular.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -60,8 +61,6 @@ import kotlinx.coroutines.delay
 import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
-import ua.syt0r.kanji.presentation.common.resources.icon.Save
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
@@ -342,7 +341,7 @@ private fun LoadedState(
                 modifier = Modifier.padding(20.dp)
                     .onGloballyPositioned { extraListSpacerState.updateOverlay(it) },
                 onClick = { showTitleInputDialog = true },
-                content = { Icon(ExtraIcons.Save, null) }
+                content = { Icon(Icons.Regular.Save, null) }
             )
         }
 

@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.ZeroCornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
 import io.github.composefluent.icons.Icons
@@ -27,10 +27,11 @@ import io.github.composefluent.icons.regular.Pen
 import io.github.composefluent.icons.regular.Filter
 import io.github.composefluent.icons.regular.BookOpen
 import io.github.composefluent.icons.filled.Play
+import io.github.composefluent.icons.filled.RadioButton
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -57,9 +58,9 @@ import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.ScreenLetterPracticeType
 import ua.syt0r.kanji.presentation.common.ScreenVocabPracticeType
 import ua.syt0r.kanji.presentation.common.rememberExtraListSpacerState
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
-import ua.syt0r.kanji.presentation.common.resources.icon.RadioButtonChecked
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
@@ -109,7 +110,14 @@ fun DeckDetailsScreenUI(
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val practiceSharer = rememberPracticeSharer(snackbarHostState)
-    val bottomSheetState = rememberModalBottomSheetState(ModalBottomSheetValue.Hidden)
+    val sheetAnimationSpec = Motion.tweenSpec<Float>(
+        ms = Motion.ScreenTransitionMs,
+        easing = Motion.EmphasizedDecelerate
+    )
+    val bottomSheetState = rememberModalBottomSheetState(
+        initialValue = ModalBottomSheetValue.Hidden,
+        animationSpec = sheetAnimationSpec
+    )
 
     if (bottomSheetState.isVisible) {
         MultiplatformBackHandler { coroutineScope.launch { bottomSheetState.hide() } }
@@ -118,10 +126,11 @@ fun DeckDetailsScreenUI(
     ModalBottomSheetLayout(
         sheetState = bottomSheetState,
         modifier = Modifier.clipToBounds(),
-        sheetBackgroundColor = MaterialTheme.colorScheme.surface,
-        sheetShape = MaterialTheme.shapes.large.copy(
-            bottomStart = ZeroCornerSize,
-            bottomEnd = ZeroCornerSize
+        sheetBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        scrimColor = Color.Black.copy(alpha = 0.52f),
+        sheetShape = RoundedCornerShape(
+            topStart = Dimens.RadiusDialog,
+            topEnd = Dimens.RadiusDialog
         ),
         sheetContent = {
             DeckDetailsBottomSheet(
@@ -360,7 +369,7 @@ private fun FAB(
                 )
             } else {
                 Icon(
-                    ExtraIcons.RadioButtonChecked,
+                    Icons.Filled.RadioButton,
                     contentDescription = null
                 )
             }

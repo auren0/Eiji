@@ -2,6 +2,7 @@ package ua.syt0r.kanji.desktopApp
 
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -11,10 +12,13 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
+import ua.syt0r.kanji.core.theme_manager.refreshDesktopSystemAccentAsync
 import ua.syt0r.kanji.di.appModules
 import ua.syt0r.kanji.presentation.KanjiDojoApp
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.screen.main.screen.credits.GetCreditLibrariesUseCase
+import java.awt.event.WindowEvent
+import java.awt.event.WindowFocusListener
 
 val desktopAppModule = module {
     factory<GetCreditLibrariesUseCase> { JvmGetCreditLibrariesUseCase }
@@ -36,6 +40,17 @@ fun main(args: Array<String>) = application {
         title = resolveString { appName },
         icon = painterResource(Res.drawable.windowIcon)
     ) {
+        DisposableEffect(window) {
+            val listener = object : WindowFocusListener {
+                override fun windowGainedFocus(e: WindowEvent?) {
+                    refreshDesktopSystemAccentAsync()
+                }
+                override fun windowLostFocus(e: WindowEvent?) = Unit
+            }
+            window.addWindowFocusListener(listener)
+            refreshDesktopSystemAccentAsync()
+            onDispose { window.removeWindowFocusListener(listener) }
+        }
 
         KanjiDojoApp(
             windowSizeClass = calculateWindowSizeClass()

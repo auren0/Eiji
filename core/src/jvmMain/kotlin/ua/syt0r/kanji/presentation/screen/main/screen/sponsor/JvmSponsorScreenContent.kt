@@ -7,7 +7,7 @@ import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.DrinkCoffee
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

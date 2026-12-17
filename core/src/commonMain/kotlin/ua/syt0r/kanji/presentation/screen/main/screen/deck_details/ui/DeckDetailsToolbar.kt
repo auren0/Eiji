@@ -13,8 +13,10 @@ import io.github.composefluent.icons.regular.Dismiss
 import io.github.composefluent.icons.regular.Edit
 import io.github.composefluent.icons.regular.Share
 import io.github.composefluent.icons.regular.Eye
+import io.github.composefluent.icons.regular.SelectAllOff
+import io.github.composefluent.icons.regular.SelectAllOn
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -27,9 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.PlatformFeature
-import ua.syt0r.kanji.presentation.common.resources.icon.DeselectAll
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
-import ua.syt0r.kanji.presentation.common.resources.icon.SelectAll
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.DeckDetailsScreenContract.ScreenState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsListItem
@@ -206,12 +205,12 @@ private fun ToolbarActions(
                     IconButton(
                         onClick = { it.items.forEach { it.selected.value = false } }
                     ) {
-                        Icon(ExtraIcons.DeselectAll, null)
+                        Icon(Icons.Regular.SelectAllOff, null)
                     }
                     IconButton(
                         onClick = { it.items.forEach { it.selected.value = true } }
                     ) {
-                        Icon(ExtraIcons.SelectAll, null)
+                        Icon(Icons.Regular.SelectAllOn, null)
                     }
                 }
             }

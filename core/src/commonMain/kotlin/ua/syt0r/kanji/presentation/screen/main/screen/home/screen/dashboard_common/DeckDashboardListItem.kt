@@ -32,7 +32,7 @@ import io.github.composefluent.icons.regular.ChevronDown
 import io.github.composefluent.icons.regular.MoreVertical
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -430,7 +430,7 @@ private fun <T> ColumnScope.IndicatorTextRow(
         Icon(
             imageVector = Icons.Regular.ChevronRight,
             contentDescription = null,
-            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).size(20.dp)
+            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).size(24.dp)
         )
 
     }

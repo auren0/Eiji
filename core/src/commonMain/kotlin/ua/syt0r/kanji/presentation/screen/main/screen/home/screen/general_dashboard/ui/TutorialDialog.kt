@@ -19,7 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ChevronLeft
 import io.github.composefluent.icons.regular.ChevronRight
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

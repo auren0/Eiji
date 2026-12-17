@@ -39,7 +39,7 @@ import io.github.composefluent.icons.regular.ChevronUp
 import io.github.composefluent.icons.regular.BranchFork
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton

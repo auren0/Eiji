@@ -16,8 +16,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.selection.SelectionContainer
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Add
+import io.github.composefluent.icons.regular.Open
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,9 +37,6 @@ import androidx.compose.ui.unit.dp
 import io.ktor.http.URLProtocol
 import io.ktor.http.appendPathSegments
 import io.ktor.http.buildUrl
-import org.jetbrains.compose.resources.painterResource
-import ua.syt0r.kanji.Res
-import ua.syt0r.kanji.baseline_open_in_new_24
 import ua.syt0r.kanji.core.app_data.data.JapaneseWord
 import ua.syt0r.kanji.core.app_data.data.VocabReading
 import ua.syt0r.kanji.core.app_data.data.formattedKanaReading
@@ -242,7 +240,7 @@ private fun VocabReadingSection(word: JapaneseWord) {
                 colors = ButtonDefaults.neutralTextButtonColors()
             ) {
                 Text("Jisho", Modifier.padding(end = 8.dp))
-                Icon(painterResource(Res.drawable.baseline_open_in_new_24), null)
+                Icon(Icons.Regular.Open, null)
             }
         }
 

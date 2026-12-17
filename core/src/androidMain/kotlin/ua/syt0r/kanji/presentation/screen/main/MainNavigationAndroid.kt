@@ -1,6 +1,12 @@
 package ua.syt0r.kanji.presentation.screen.main
 
 import android.net.Uri
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -22,6 +28,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import kotlin.reflect.KClass
 
 @Composable
@@ -34,10 +42,31 @@ actual fun rememberMainNavigationState(): MainNavigationState {
 @Composable
 actual fun MainNavigation(state: MainNavigationState) {
     state as AndroidMainNavigationState
+    val reducedMotion = LocalReducedMotion.current
 
     NavHost(
         navController = state.navHostController,
         startDestination = state.getRoute(state.defaultDestination::class),
+        enterTransition = {
+            if (reducedMotion) fadeIn(snap())
+            else fadeIn(tween(Motion.ScreenTransitionMs, easing = Motion.EmphasizedDecelerate)) +
+                slideInHorizontally(tween(Motion.ScreenTransitionMs, easing = Motion.EmphasizedDecelerate)) { it / 10 }
+        },
+        exitTransition = {
+            if (reducedMotion) fadeOut(snap())
+            else fadeOut(tween(180, easing = Motion.StandardEasing)) +
+                slideOutHorizontally(tween(Motion.ScreenTransitionMs, easing = Motion.StandardEasing)) { -it / 16 }
+        },
+        popEnterTransition = {
+            if (reducedMotion) fadeIn(snap())
+            else fadeIn(tween(Motion.ScreenTransitionMs, easing = Motion.EmphasizedDecelerate)) +
+                slideInHorizontally(tween(Motion.ScreenTransitionMs, easing = Motion.EmphasizedDecelerate)) { -it / 10 }
+        },
+        popExitTransition = {
+            if (reducedMotion) fadeOut(snap())
+            else fadeOut(tween(180, easing = Motion.StandardEasing)) +
+                slideOutHorizontally(tween(Motion.ScreenTransitionMs, easing = Motion.StandardEasing)) { it / 16 }
+        },
         modifier = Modifier.fillMaxSize()
     ) {
         state.applyDestinations(this)

@@ -18,7 +18,7 @@ import io.github.composefluent.icons.regular.ArrowRedo
 import io.github.composefluent.icons.regular.AddCircle
 import io.github.composefluent.icons.regular.Delete
 import io.github.composefluent.icons.regular.Edit
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme

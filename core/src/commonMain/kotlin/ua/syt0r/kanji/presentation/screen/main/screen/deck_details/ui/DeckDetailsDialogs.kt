@@ -22,7 +22,8 @@ import io.github.composefluent.icons.filled.RadioButton
 import io.github.composefluent.icons.regular.Circle
 import io.github.composefluent.icons.regular.Eye
 import io.github.composefluent.icons.regular.EyeOff
-import androidx.compose.material3.Icon
+import io.github.composefluent.icons.regular.QuestionCircle
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -43,8 +44,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
-import ua.syt0r.kanji.presentation.common.resources.icon.Help
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
@@ -175,7 +174,7 @@ fun DeckDetailsSortDialog(
                 var showHint by remember { mutableStateOf(false) }
 
                 IconButton(onClick = { showHint = true }) {
-                    Icon(ExtraIcons.Help, null)
+                    Icon(Icons.Regular.QuestionCircle, null)
                 }
 
                 AppDropdownMenu(

@@ -278,6 +278,7 @@ object RussianSettingsStrings : SettingsStrings {
     override val accentColorSaturation: String = "Насыщенность"
     override val accentColorLightness: String = "Яркость"
     override val accentColorHexLabel: String = "Hex"
+    override val accentColorReset: String = "Сбросить"
     override val languageTitle: String = "Язык"
     override val languageEnglish: String = "English"
     override val languageJapanese: String = "日本語 (Японский)"

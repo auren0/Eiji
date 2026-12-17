@@ -3,7 +3,7 @@ package ua.syt0r.kanji.presentation.common
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.filled.CheckmarkCircle
 import io.github.composefluent.icons.regular.Circle
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color

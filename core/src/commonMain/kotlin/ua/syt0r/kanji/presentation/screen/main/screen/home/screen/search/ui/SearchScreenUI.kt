@@ -40,7 +40,7 @@ import io.github.composefluent.icons.regular.Search
 import io.github.composefluent.icons.regular.SearchInfo
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +63,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -85,10 +87,13 @@ import ua.syt0r.kanji.presentation.common.CollapsibleContainer
 import ua.syt0r.kanji.presentation.common.CollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.FuriganaWordHeadline
 import ua.syt0r.kanji.presentation.common.JapaneseWordUI
+import ua.syt0r.kanji.presentation.common.MultiplatformBackHandler
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.isNearListEnd
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.trackItemPosition
 import ua.syt0r.kanji.presentation.common.ui.buildHighlightedAnnotatedString
 import ua.syt0r.kanji.presentation.common.ui.kanji.HighlightedLetter
@@ -116,7 +121,18 @@ fun SearchScreenUI(
 ) {
 
     val coroutineScope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(initialValue = ModalBottomSheetValue.Hidden)
+    val sheetAnimationSpec = Motion.tweenSpec<Float>(
+        ms = Motion.ScreenTransitionMs,
+        easing = Motion.EmphasizedDecelerate
+    )
+    val sheetState = rememberModalBottomSheetState(
+        initialValue = ModalBottomSheetValue.Hidden,
+        animationSpec = sheetAnimationSpec
+    )
+
+    if (sheetState.isVisible) {
+        MultiplatformBackHandler { coroutineScope.launch { sheetState.hide() } }
+    }
 
     val inputState = rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue())
@@ -136,8 +152,14 @@ fun SearchScreenUI(
 
     ModalBottomSheetLayout(
         sheetState = sheetState,
+        sheetShape = RoundedCornerShape(
+            topStart = Dimens.RadiusDialog,
+            topEnd = Dimens.RadiusDialog
+        ),
+        sheetBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        scrimColor = Color.Black.copy(alpha = 0.52f),
         sheetContent = {
-            Surface {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 RadicalSearch(
                     state = radicalsState,
                     selectedRadicals = selectedRadicalsState,
@@ -166,9 +188,9 @@ fun SearchScreenUI(
                     inputState = inputState,
                     onSubmitQuery = onSubmitQuery,
                     onOpenRadicalSearch = {
+                        onRadicalsSectionExpanded()
                         coroutineScope.launch {
                             sheetState.show()
-                            onRadicalsSectionExpanded()
                         }
                     },
                     modifier = Modifier.fillMaxWidth()
@@ -375,7 +397,7 @@ private fun SearchHistoryOrPrompt(
                         imageVector = Icons.Regular.History,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                     Text(
                         text = item,
@@ -389,7 +411,7 @@ private fun SearchHistoryOrPrompt(
                             imageVector = Icons.Regular.Dismiss,
                             contentDescription = resolveString { search.removeHistoryItemContentDescription },
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(24.dp)
                         )
                     }
                 }

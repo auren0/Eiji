@@ -18,7 +18,7 @@ import io.github.composefluent.icons.regular.CloudSync
 import io.github.composefluent.icons.regular.CloudArrowUp
 import io.github.composefluent.icons.regular.CloudError
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

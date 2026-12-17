@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import org.koin.compose.koinInject
 import ua.syt0r.kanji.core.theme_manager.LanguageManager
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
+import ua.syt0r.kanji.presentation.common.DialogOverlayHost
 import ua.syt0r.kanji.presentation.common.theme.AppTheme
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.MainScreen
@@ -41,10 +42,12 @@ fun KanjiDojoApp(
     ) {
         key(language) {
             Surface {
-                Box(
-                    modifier = Modifier.safeDrawingPadding()
-                ) {
-                    MainScreen(deepLinkHandler)
+                DialogOverlayHost {
+                    Box(
+                        modifier = Modifier.safeDrawingPadding()
+                    ) {
+                        MainScreen(deepLinkHandler)
+                    }
                 }
             }
         }

@@ -1,16 +1,20 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.home
 
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontWeight
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.filled.DataBarVertical
+import io.github.composefluent.icons.filled.Home
+import io.github.composefluent.icons.filled.Search
+import io.github.composefluent.icons.filled.Settings
 import io.github.composefluent.icons.regular.DataBarVertical
 import io.github.composefluent.icons.regular.Home
 import io.github.composefluent.icons.regular.Search
 import io.github.composefluent.icons.regular.Settings
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.font.FontWeight
 import ua.syt0r.kanji.presentation.common.resources.string.StringResolveScope
 import ua.syt0r.kanji.presentation.common.textDp
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.general_dashboard.GeneralDashboardScreen
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.letters_dashboard.LettersDashboardScreen
@@ -21,24 +25,29 @@ import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.vocab_dashboar
 
 enum class HomeScreenTab(
     val analyticsName: String,
-    val iconContent: @Composable () -> Unit,
+    val iconContent: @Composable (selected: Boolean) -> Unit,
     val titleResolver: StringResolveScope<String>,
     val content: @Composable (MainNavigationState) -> Unit
 ) {
 
     GeneralDashboard(
         analyticsName = "general_dashboard",
-        iconContent = { Icon(Icons.Regular.Home, null) },
+        iconContent = { selected ->
+            Icon(
+                imageVector = if (selected) Icons.Filled.Home else Icons.Regular.Home,
+                contentDescription = null
+            )
+        },
         titleResolver = { home.generalDashboardTabLabel },
         content = { GeneralDashboardScreen(it) }
     ),
     LettersDashboard(
         analyticsName = "letters_dashboard",
-        iconContent = {
+        iconContent = { selected ->
             Text(
                 text = "字",
-                fontSize = 18.textDp,
-                fontWeight = FontWeight.Bold
+                fontSize = 19.textDp,
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold
             )
         },
         titleResolver = { home.lettersDashboardTabLabel },
@@ -46,11 +55,11 @@ enum class HomeScreenTab(
     ),
     VocabDashboard(
         analyticsName = "vocab_dashboard",
-        iconContent = {
+        iconContent = { selected ->
             Text(
                 text = "語",
-                fontSize = 18.textDp,
-                fontWeight = FontWeight.Bold
+                fontSize = 19.textDp,
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold
             )
         },
         titleResolver = { home.vocabDashboardTabLabel },
@@ -58,19 +67,34 @@ enum class HomeScreenTab(
     ),
     Stats(
         analyticsName = "stats",
-        iconContent = { Icon(Icons.Regular.DataBarVertical, null) },
+        iconContent = { selected ->
+            Icon(
+                imageVector = if (selected) Icons.Filled.DataBarVertical else Icons.Regular.DataBarVertical,
+                contentDescription = null
+            )
+        },
         titleResolver = { home.statsTabLabel },
         content = { StatsScreen() }
     ),
     Search(
         analyticsName = "search",
-        iconContent = { Icon(Icons.Regular.Search, null) },
+        iconContent = { selected ->
+            Icon(
+                imageVector = if (selected) Icons.Filled.Search else Icons.Regular.Search,
+                contentDescription = null
+            )
+        },
         titleResolver = { home.searchTabLabel },
         content = { SearchScreen(mainNavigationState = it) }
     ),
     Settings(
         analyticsName = "settings",
-        iconContent = { Icon(Icons.Regular.Settings, null) },
+        iconContent = { selected ->
+            Icon(
+                imageVector = if (selected) Icons.Filled.Settings else Icons.Regular.Settings,
+                contentDescription = null
+            )
+        },
         titleResolver = { home.settingsTabLabel },
         content = { SettingsScreen(it) }
     );

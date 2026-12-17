@@ -36,7 +36,7 @@ import io.github.composefluent.icons.regular.Clock
 import io.github.composefluent.icons.regular.HatGraduation
 import io.github.composefluent.icons.regular.Settings
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme

@@ -349,6 +349,7 @@ interface SettingsStrings {
     val accentColorSaturation: String
     val accentColorLightness: String
     val accentColorHexLabel: String
+    val accentColorReset: String
 
     val languageTitle: String
     val languageEnglish: String

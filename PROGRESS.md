@@ -6,3 +6,4 @@
 - Stage 3 settings/locale: `LanguageManager` + `LanguageSettingItem` (`en/ja/ru/de`), defaults to English regardless of system locale; moved remaining hardcoded UI strings to `Strings`.
 - Stage 3 verified: `:core:jvmTest` (incl. `LanguageStringsTest`), `:app:assembleDebug`, `:desktopApp:compileKotlinJvm`.
 - Stage 4 (done): uniform Stats card grid, animated month/year calendar swipe (+ arrows), writing practice hold-to-peek setting with SRS Again mistake penalty (EN/RU/DE/JA), `WritingPracticePeekTest`.
+- Stage 5 (1-2/9): 24dp Fluent icon wrapper & leftover icon replacement, animated dialogs (`DialogOverlayHost`) & bottom sheets, Windows accent fix (`Explorer\Accent`, neutral grey, focus refresh) + Reset button, screen/tab transitions, floating island (phone) & slim expandable rail (desktop).

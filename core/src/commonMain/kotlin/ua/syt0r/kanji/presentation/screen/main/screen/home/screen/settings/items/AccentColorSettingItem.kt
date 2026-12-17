@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.ArrowReset
 import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.regular.Color as FluentColorIcon
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
@@ -165,9 +166,10 @@ private fun AccentColorPickerDialog(
     val initialHsl = remember(initialCustomColor) { initialCustomColor.toHsl() }
 
     var hue by remember { mutableFloatStateOf(initialHsl.hue) }
-    var saturation by remember { mutableFloatStateOf(initialHsl.saturation.coerceIn(0.15f, 1f)) }
+    var saturation by remember { mutableFloatStateOf(initialHsl.saturation.coerceIn(0f, 1f)) }
     var lightness by remember { mutableFloatStateOf(initialHsl.lightness.coerceIn(0.20f, 0.80f)) }
     var hexInput by remember { mutableStateOf(initialCustomColor.toHexRgb()) }
+    val defaultHsl = remember { DefaultFallbackAccentColor.toHsl() }
 
     val customColor = hslToColor(hue, saturation, lightness)
 
@@ -229,7 +231,7 @@ private fun AccentColorPickerDialog(
                             imageVector = Icons.Regular.Checkmark,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(Dimens.IconSmall)
+                            modifier = Modifier.size(Dimens.Icon)
                         )
                     }
                 }
@@ -282,7 +284,7 @@ private fun AccentColorPickerDialog(
                                         imageVector = Icons.Regular.Checkmark,
                                         contentDescription = null,
                                         tint = if (color.luminance() > 0.45f) Color.Black else Color.White,
-                                        modifier = Modifier.size(18.dp)
+                                        modifier = Modifier.size(Dimens.Icon)
                                     )
                                 }
                             }
@@ -290,11 +292,34 @@ private fun AccentColorPickerDialog(
                     }
                 }
 
-                Text(
-                    text = resolveString { settings.accentColorCustom },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = resolveString { settings.accentColorCustom },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    TextButton(
+                        onClick = {
+                            hue = defaultHsl.hue
+                            saturation = defaultHsl.saturation.coerceIn(0f, 1f)
+                            lightness = defaultHsl.lightness.coerceIn(0.20f, 0.80f)
+                            hexInput = DefaultFallbackAccentColor.toHexRgb()
+                            selectedAccent = PreferencesAccentColor.Custom
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Regular.ArrowReset,
+                            contentDescription = null,
+                            modifier = Modifier.size(Dimens.Icon)
+                        )
+                        Spacer(Modifier.size(6.dp))
+                        Text(resolveString { settings.accentColorReset })
+                    }
+                }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -336,7 +361,7 @@ private fun AccentColorPickerDialog(
                                     imageVector = Icons.Regular.Checkmark,
                                     contentDescription = null,
                                     tint = if (customColor.luminance() > 0.45f) Color.Black else Color.White,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(Dimens.Icon)
                                 )
                             }
                         }
@@ -389,7 +414,7 @@ private fun AccentColorPickerDialog(
                             hexInput = hslToColor(hue, it, lightness).toHexRgb()
                             selectedAccent = PreferencesAccentColor.Custom
                         },
-                        valueRange = 0.1f..1f
+                        valueRange = 0f..1f
                     )
 
                     Text(

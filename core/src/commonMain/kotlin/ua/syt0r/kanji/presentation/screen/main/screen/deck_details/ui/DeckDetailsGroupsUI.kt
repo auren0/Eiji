@@ -15,7 +15,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,10 +30,10 @@ import ua.syt0r.kanji.presentation.common.CollapsibleContainer
 import ua.syt0r.kanji.presentation.common.ExtraListSpacerState
 import ua.syt0r.kanji.presentation.common.ExtraSpacer
 import ua.syt0r.kanji.presentation.common.copyCentered
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.filled.RadioButton
+import io.github.composefluent.icons.regular.Circle
 import ua.syt0r.kanji.presentation.common.rememberCollapsibleContainerState
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
-import ua.syt0r.kanji.presentation.common.resources.icon.RadioButtonChecked
-import ua.syt0r.kanji.presentation.common.resources.icon.RadioButtonUnchecked
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.DeckDetailsConfigurationRow
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_details.data.DeckDetailsConfiguration
@@ -171,8 +171,8 @@ private fun WordItem(
 
         if (state != GroupItemState.Default) {
             Icon(
-                imageVector = if (state == GroupItemState.Selected) ExtraIcons.RadioButtonChecked
-                else ExtraIcons.RadioButtonUnchecked,
+                imageVector = if (state == GroupItemState.Selected) Icons.Filled.RadioButton
+                else Icons.Regular.Circle,
                 contentDescription = null,
                 modifier = Modifier.padding(start = 4.dp)
             )

@@ -13,7 +13,8 @@ import io.github.composefluent.icons.regular.ArrowUndo
 import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.filled.Play
 import io.github.composefluent.icons.filled.Stop
-import androidx.compose.material3.Icon
+import io.github.composefluent.icons.regular.QuestionCircle
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,8 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
-import ua.syt0r.kanji.presentation.common.resources.icon.Help
 import ua.syt0r.kanji.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
 import ua.syt0r.kanji.presentation.common.ui.kanji.KanjiBackground
 
@@ -85,7 +84,7 @@ private fun BoxScope.SingleStrokeInputButtons(state: State<CharacterWriterState?
         IconButton(
             onClick = { coroutineScope.launch { it.notifyHintClick() } }
         ) {
-            Icon(ExtraIcons.Help, null)
+            Icon(Icons.Regular.QuestionCircle, null)
         }
     }
 

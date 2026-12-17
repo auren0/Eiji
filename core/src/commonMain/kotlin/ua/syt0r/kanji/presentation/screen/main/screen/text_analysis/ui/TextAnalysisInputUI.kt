@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ChevronRight
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

@@ -25,8 +25,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ChevronRight
+import androidx.compose.material.BottomSheetValue
 import androidx.compose.material.rememberBottomSheetScaffoldState
-import androidx.compose.material3.Icon
+import androidx.compose.material.rememberBottomSheetState
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +69,7 @@ import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.trackItemPosition
 import ua.syt0r.kanji.presentation.common.ui.FuriganaText
 import ua.syt0r.kanji.presentation.common.ui.LocalOrientation
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.ui.Material3BottomSheetScaffold
 import ua.syt0r.kanji.presentation.common.ui.Orientation
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_common.CharacterWritingProgress
@@ -93,7 +96,16 @@ fun LetterPracticeWritingUI(
     val infoSectionState = reviewState.asInfoSectionState(layoutConfiguration)
     val wordsBottomSheetState = reviewState.asWordsBottomSheetState()
 
-    val scaffoldState = rememberBottomSheetScaffoldState()
+    val bottomSheetAnimationSpec = Motion.tweenSpec<Float>(
+        ms = Motion.ScreenTransitionMs,
+        easing = Motion.EmphasizedDecelerate
+    )
+    val scaffoldState = rememberBottomSheetScaffoldState(
+        bottomSheetState = rememberBottomSheetState(
+            initialValue = BottomSheetValue.Collapsed,
+            animationSpec = bottomSheetAnimationSpec
+        )
+    )
     val coroutineScope = rememberCoroutineScope()
 
     if (scaffoldState.bottomSheetState.isExpanded) {

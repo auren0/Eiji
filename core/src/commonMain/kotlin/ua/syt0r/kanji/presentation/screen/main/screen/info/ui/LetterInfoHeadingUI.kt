@@ -20,9 +20,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.Copy
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -43,8 +44,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import ua.syt0r.kanji.presentation.common.AppListItem
 import ua.syt0r.kanji.presentation.common.resolveString
-import ua.syt0r.kanji.presentation.common.resources.icon.Copy
-import ua.syt0r.kanji.presentation.common.resources.icon.ExtraIcons
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.ui.kanji.AnimatedKanji
@@ -237,7 +236,7 @@ private fun CopyButton(
                     .size(24.dp)
                     .padding(2.dp)
             )
-            else Icon(ExtraIcons.Copy, null)
+            else Icon(Icons.Regular.Copy, null)
         }
     }
 
