@@ -157,7 +157,13 @@ fun AppTheme(
 
     val colors = when {
         systemDynamicScheme != null -> {
-            if (useAmoledTheme) systemDynamicScheme.toOledColorScheme() else systemDynamicScheme
+            when {
+                useAmoledTheme -> systemDynamicScheme.toOledColorScheme()
+                !effectiveDark && systemDynamicScheme.primary.isNeutralAccent() -> {
+                    systemDynamicScheme.withNeutralLightSurfaces()
+                }
+                else -> systemDynamicScheme
+            }
         }
 
         else -> {

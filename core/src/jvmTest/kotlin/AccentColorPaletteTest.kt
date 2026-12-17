@@ -52,6 +52,16 @@ class AccentColorPaletteTest {
     }
 
     @Test
+    fun `neutral light theme uses white surfaces and cards with visible outline`() {
+        val scheme = buildAccentColorScheme(seed = Color(0xFFFFFFFF), isDark = false, isOled = false)
+        assertEquals(Color.White, scheme.background)
+        assertEquals(Color.White, scheme.surface)
+        assertEquals(Color.White, scheme.surfaceContainerLow)
+        assertEquals(Color.White, scheme.surfaceContainer)
+        assertTrue(scheme.outlineVariant != Color.White)
+    }
+
+    @Test
     fun `chromatic seed keeps its hue and saturation`() {
         val teal = Color(0xFF018574)
         val darkScheme = buildAccentColorScheme(seed = teal, isDark = true, isOled = false)

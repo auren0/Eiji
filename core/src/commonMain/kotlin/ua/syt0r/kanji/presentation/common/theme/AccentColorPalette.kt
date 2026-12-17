@@ -116,26 +116,50 @@ fun ColorScheme.toOledColorScheme(): ColorScheme = copy(
     surfaceTint = Color.Transparent
 )
 
+fun Color.isNeutralAccent(): Boolean {
+    val hsl = toHsl()
+    val chroma = maxOf(red, green, blue) - minOf(red, green, blue)
+    return hsl.saturation < 0.08f || chroma < 0.06f
+}
+
+fun ColorScheme.withNeutralLightSurfaces(): ColorScheme = copy(
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF141416),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF141416),
+    surfaceDim = Color(0xFFF5F5F7),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFFFFFF),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFFAFAFC),
+    surfaceContainerHighest = Color(0xFFF2F2F5),
+    surfaceVariant = Color(0xFFF4F4F6),
+    onSurfaceVariant = Color(0xFF55555A),
+    outline = Color(0xFF8C8C92),
+    outlineVariant = Color(0xFFD2D2D8),
+    surfaceTint = Color.Transparent
+)
+
 fun buildAccentColorScheme(
     seed: Color,
     isDark: Boolean,
     isOled: Boolean
 ): ColorScheme {
     val hsl = seed.toHsl()
-    val chroma = maxOf(seed.red, seed.green, seed.blue) - minOf(seed.red, seed.green, seed.blue)
-    val isNeutral = hsl.saturation < 0.08f || chroma < 0.06f
+    val isNeutral = seed.isNeutralAccent()
 
     val scheme = if (isNeutral) {
         if (!isDark) {
-            val primaryLightness = hsl.lightness.coerceIn(0.30f, 0.44f)
+            val primaryLightness = hsl.lightness.coerceIn(0.28f, 0.40f)
             val primary = hslToColor(0f, 0f, primaryLightness)
-            val primaryContainer = hslToColor(0f, 0f, 0.89f)
+            val primaryContainer = hslToColor(0f, 0f, 0.93f)
             val onPrimaryContainer = hslToColor(0f, 0f, 0.14f)
             val secondary = hslToColor(0f, 0f, 0.42f)
-            val secondaryContainer = hslToColor(0f, 0f, 0.91f)
+            val secondaryContainer = hslToColor(0f, 0f, 0.94f)
             val onSecondaryContainer = hslToColor(0f, 0f, 0.18f)
             val tertiary = hslToColor(0f, 0f, 0.36f)
-            val tertiaryContainer = hslToColor(0f, 0f, 0.87f)
+            val tertiaryContainer = hslToColor(0f, 0f, 0.92f)
             val onTertiaryContainer = hslToColor(0f, 0f, 0.15f)
             val inversePrimary = hslToColor(0f, 0f, 0.78f)
 
@@ -156,24 +180,10 @@ fun buildAccentColorScheme(
                 errorContainer = md_theme_light_errorContainer,
                 onError = md_theme_light_onError,
                 onErrorContainer = md_theme_light_onErrorContainer,
-                background = md_theme_light_background,
-                onBackground = md_theme_light_onBackground,
-                surface = md_theme_light_surface,
-                onSurface = md_theme_light_onSurface,
-                surfaceVariant = md_theme_light_surfaceVariant,
-                onSurfaceVariant = md_theme_light_onSurfaceVariant,
-                surfaceContainerLowest = Color(0xFFFFFFFF),
-                surfaceContainerLow = Color(0xFFF5F6F7),
-                surfaceContainer = Color(0xFFF0F1F3),
-                surfaceContainerHigh = Color(0xFFE9EBEE),
-                surfaceContainerHighest = md_theme_light_surfaceVariant,
-                surfaceDim = lightSurfaceDim,
-                outline = Color(0xFF76767A),
-                outlineVariant = md_theme_light_outline_variant,
                 inverseOnSurface = Color(0xFFF4F4F6),
                 inverseSurface = Color(0xFF2C2C2E),
                 inversePrimary = inversePrimary,
-            )
+            ).withNeutralLightSurfaces()
         } else {
             val primaryLightness = hsl.lightness.coerceIn(0.68f, 0.80f)
             val primary = hslToColor(0f, 0f, primaryLightness)
