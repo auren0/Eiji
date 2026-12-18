@@ -1,18 +1,15 @@
 package ua.syt0r.kanji.core.sync.use_case
 
-import io.ktor.utils.io.readByteArray
-import io.ktor.utils.io.readInt
-import io.ktor.utils.io.readShort
-import ua.syt0r.kanji.core.ApiRequestIssue
-import ua.syt0r.kanji.core.ApiSyncDataInfo
-import ua.syt0r.kanji.core.NetworkApi
+import kotlinx.datetime.Instant
 import ua.syt0r.kanji.core.backup.BackupManager
 import ua.syt0r.kanji.core.file.PlatformFileHandler
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.sync.CurrentSyncDataVersion
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
-import ua.syt0r.kanji.core.toPreferencesType
+import ua.syt0r.kanji.core.sync.SyncIssue
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupFileProvider
+import ua.syt0r.kanji.core.sync.google.GoogleDriveSyncApi
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
-import ua.syt0r.kanji.presentation.common.json
 
 interface ApplyRemoteSyncDataUseCase {
     suspend operator fun invoke(): ApplySyncResult
@@ -20,13 +17,15 @@ interface ApplyRemoteSyncDataUseCase {
 
 sealed interface ApplySyncResult {
     data object Success : ApplySyncResult
-    data class Fail(val issue: ApiRequestIssue) : ApplySyncResult
+    data class Fail(val issue: SyncIssue) : ApplySyncResult
 }
 
 class DefaultApplyRemoteSyncDataUseCase(
-    private val networkApi: NetworkApi,
+    private val googleDriveSyncApi: GoogleDriveSyncApi,
     private val appPreferences: PreferencesContract.AppPreferences,
+    private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase,
     private val syncBackupFileProvider: SyncBackupFileProvider,
+    private val syncSafetyBackupFileProvider: SyncSafetyBackupFileProvider,
     private val platformFileHandler: PlatformFileHandler,
     private val backupManager: BackupManager
 ) : ApplyRemoteSyncDataUseCase {
@@ -36,35 +35,45 @@ class DefaultApplyRemoteSyncDataUseCase(
 
         val syncBackupFile = syncBackupFileProvider()
 
-        val result = networkApi.getSyncData().mapCatching {
-            val channel = it.value
-            appPreferences.subscriptionAlert.set(it.alert)
+        return try {
+            val remoteFile = googleDriveSyncApi.getRemoteSyncFile().getOrThrow()
+                ?: error("Remote backup not found on Google Drive")
 
-            val jsonLength = channel.readInt()
-            Logger.d("jsonLength[$jsonLength]")
-            val jsonLengthBytes = channel.readShort().toInt()
-            Logger.d("jsonLengthBytes[$jsonLengthBytes]")
-
-            val infoJson = channel.readByteArray(jsonLengthBytes).decodeToString()
-            Logger.d("infoJson[$infoJson]")
-
-            val syncDataInfo = json.decodeFromString<ApiSyncDataInfo>(infoJson)
-                .toPreferencesType()
-
+            val channel = googleDriveSyncApi.downloadSyncFile(remoteFile.fileId).getOrThrow()
             platformFileHandler.write(syncBackupFile, channel)
+
+            // Validate downloaded archive before touching local data
+            val remoteBackupInfo = backupManager.readInfoFrom(syncBackupFile)
+            if (remoteBackupInfo.databaseVersion > CurrentSyncDataVersion) {
+                error("Remote backup DB version ${remoteBackupInfo.databaseVersion} is newer than supported $CurrentSyncDataVersion")
+            }
+
+            // Always save a persistent local safety backup before applying remote data
+            val safetyBackupFile = syncSafetyBackupFileProvider()
+            Logger.d("Saving local safety backup before applying remote sync data")
+            backupManager.backupTo(safetyBackupFile)
 
             backupManager.restoreFrom(syncBackupFile)
 
-            appPreferences.lastSyncedDataInfo.set(syncDataInfo)
+            val remoteMeta = remoteFile.syncDataInfo
+            val syncedInfo = if (remoteMeta != null) {
+                appPreferences.localDataId.set(remoteMeta.dataId)
+                appPreferences.localDataTimestamp.set(
+                    remoteMeta.dataTimestamp?.let { Instant.fromEpochMilliseconds(it) }
+                )
+                remoteMeta
+            } else {
+                getLocalSyncDataInfoUseCase()
+            }
+            appPreferences.lastSyncedDataInfo.set(syncedInfo)
 
             ApplySyncResult.Success
-        }.getOrElse {
-            ApplySyncResult.Fail(ApiRequestIssue.classify(it))
+        } catch (t: Throwable) {
+            Logger.d("Apply remote sync failed: ${t.message}")
+            ApplySyncResult.Fail(SyncIssue.classify(t))
+        } finally {
+            runCatching { platformFileHandler.delete(syncBackupFile) }
         }
-
-        platformFileHandler.delete(syncBackupFile)
-
-        return result
     }
 
 }

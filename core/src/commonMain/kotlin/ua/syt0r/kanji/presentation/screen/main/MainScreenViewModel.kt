@@ -1,6 +1,5 @@
 package ua.syt0r.kanji.presentation.screen.main
 
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.CoroutineScope
@@ -11,12 +10,8 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
@@ -25,28 +20,24 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import ua.syt0r.kanji.BuildConfig
 import ua.syt0r.kanji.Res
-import ua.syt0r.kanji.core.AccountManager
-import ua.syt0r.kanji.core.ApiRequestIssue
 import ua.syt0r.kanji.core.emitWhenWithSubscribers
 import ua.syt0r.kanji.core.format
 import ua.syt0r.kanji.core.sync.SyncConflictResolveStrategy
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
 import ua.syt0r.kanji.core.sync.SyncFeatureState
+import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.SyncManager
 import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.user_data.database.DatabaseMigrationState
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.presentation.common.resources.string.getStrings
-import ua.syt0r.kanji.snackbar_sub_expired_action
-import ua.syt0r.kanji.snackbar_sub_expired_message
 import ua.syt0r.kanji.update_snackbar_action
 import ua.syt0r.kanji.update_snackbar_title
 
 class MainScreenViewModel(
     private val viewModelScope: CoroutineScope,
     appPreferences: PreferencesContract.AppPreferences,
-    accountManager: AccountManager,
     migrationObservable: UserDataDatabaseContract.MigrationObservable,
     private val syncManager: SyncManager
 ) : MainContract.ViewModel {
@@ -84,17 +75,6 @@ class MainScreenViewModel(
             _notifications.emitWhenWithSubscribers(notification)
         }
 
-        appPreferences.subscriptionAlert.onModified
-            .distinctUntilChanged()
-            .drop(1)
-            .filterNotNull()
-            .map { notifySubscriptionAlert(it) }
-            .launchIn(viewModelScope)
-
-        accountManager.subscriptionExpirationEvents
-            .onEach { notifySubscriptionExpiration() }
-            .launchIn(viewModelScope)
-
         syncManager.state
             .flatMapLatest { syncDialogStateFlow(it) }
             .onEach { _syncDialogState.value = it }
@@ -104,9 +84,13 @@ class MainScreenViewModel(
     override fun cancelSync() {
         when (val syncState = syncManager.state.value) {
             SyncFeatureState.Disabled,
-            SyncFeatureState.Loading -> Unit
+            SyncFeatureState.Loading -> _syncDialogState.value = SyncDialogState.Hidden
 
-            is SyncFeatureState.Enabled -> syncState.cancel()
+            is SyncFeatureState.Enabled -> {
+                _syncDialogState.value = SyncDialogState.Hidden
+                syncState.cancel()
+            }
+
             is SyncFeatureState.Error -> _syncDialogState.value = SyncDialogState.Hidden
         }
     }
@@ -142,13 +126,17 @@ class MainScreenViewModel(
     private suspend fun ProducerScope<SyncDialogState>.handleEnabledSyncState(
         syncState: SyncState
     ) {
-        val a = when (syncState) {
-            SyncState.Refreshing,
+        val dialogState = when (syncState) {
+            is SyncState.Refreshing,
             SyncState.Canceled,
             is SyncState.TrackingChanges -> SyncDialogState.Hidden
 
-            SyncState.Uploading -> SyncDialogState.Uploading
+            is SyncState.Uploading -> {
+                if (syncState.isSilent) SyncDialogState.Hidden else SyncDialogState.Uploading
+            }
+
             SyncState.Downloading -> SyncDialogState.Downloading
+
             is SyncState.Conflict -> {
                 when (syncState.diffType) {
                     SyncDataDiffType.RemoteUnsupported -> {
@@ -169,32 +157,13 @@ class MainScreenViewModel(
             }
 
             is SyncState.Error.Api -> {
-                notifySyncError(SyncDialogState.Error.Api(syncState.issue))
+                if (!syncState.isSilent) {
+                    notifySyncError(SyncDialogState.Error.Api(syncState.issue))
+                }
                 SyncDialogState.Hidden
             }
         }
-        send(a)
-    }
-
-    private suspend fun notifySubscriptionAlert(alert: String) {
-        val notification = MainSnackbarNotification(
-            message = alert,
-            isError = false,
-            handleAction = { MainDestination.Account() },
-            duration = SnackbarDuration.Indefinite
-        )
-        _notifications.emitWhenWithSubscribers(notification)
-    }
-
-    private suspend fun notifySubscriptionExpiration() {
-        val notification = MainSnackbarNotification(
-            message = getString(Res.string.snackbar_sub_expired_message),
-            actionLabel = getString(Res.string.snackbar_sub_expired_action),
-            isError = false,
-            handleAction = { MainDestination.Account() },
-            duration = SnackbarDuration.Indefinite
-        )
-        _notifications.emitWhenWithSubscribers(notification)
+        send(dialogState)
     }
 
     private fun notifySyncError(error: SyncDialogState.Error) {
@@ -202,10 +171,9 @@ class MainScreenViewModel(
         val issueDescription = when (error) {
             is SyncDialogState.Error.Api -> {
                 when (error.issue) {
-                    ApiRequestIssue.NoConnection -> strings.errorNoConnection
-                    ApiRequestIssue.NoSubscription -> strings.errorNoSubscription
-                    ApiRequestIssue.NotAuthenticated -> strings.errorNotAuthenticated
-                    is ApiRequestIssue.Other -> null
+                    SyncIssue.NoConnection -> strings.errorNoConnection
+                    SyncIssue.NotAuthenticated -> strings.errorNotAuthenticated
+                    is SyncIssue.Other -> null
                 }
             }
 

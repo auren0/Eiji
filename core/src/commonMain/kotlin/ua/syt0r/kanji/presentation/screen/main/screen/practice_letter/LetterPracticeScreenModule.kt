@@ -2,6 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.practice_letter
 
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
+import ua.syt0r.kanji.core.sync.SyncManager
 import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.use_case.DefaultGetLetterPracticeConfigurationUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_letter.use_case.DefaultGetLetterPracticeQueueDataUseCase
@@ -57,7 +58,8 @@ val letterPracticeScreenModule = module {
             srsScheduler = get(),
             getQueueItemDataUseCase = get(),
             reviewHistoryRepository = get(),
-            analyticsManager = get()
+            analyticsManager = get(),
+            onSessionFinished = { get<SyncManager>().syncAfterPractice() }
         )
     }
 

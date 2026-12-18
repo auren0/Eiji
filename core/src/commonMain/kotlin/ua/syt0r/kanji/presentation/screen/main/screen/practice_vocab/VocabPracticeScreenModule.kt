@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab
 
 import org.koin.dsl.module
+import ua.syt0r.kanji.core.sync.SyncManager
 import ua.syt0r.kanji.presentation.multiplatformViewModel
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeFlashcardDataUseCase
 import ua.syt0r.kanji.presentation.screen.main.screen.practice_vocab.use_case.DefaultGetVocabPracticeQueueDataUseCase
@@ -56,7 +57,8 @@ val vocabPracticeScreenModule = module {
             getWritingReviewStateUseCase = get(),
             getSummaryItemUseCase = get(),
             reviewHistoryRepository = get(),
-            analyticsManager = get()
+            analyticsManager = get(),
+            onSessionFinished = { get<SyncManager>().syncAfterPractice() }
         )
     }
 

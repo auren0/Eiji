@@ -38,14 +38,16 @@ class DefaultVocabPracticeQueue(
     private val getWritingReviewStateUseCase: GetVocabPracticeWritingDataUseCase,
     private val getSummaryItemUseCase: GetVocabPracticeSummaryItemUseCase,
     reviewHistoryRepository: ReviewHistoryRepository,
-    analyticsManager: AnalyticsManager
+    analyticsManager: AnalyticsManager,
+    onSessionFinished: () -> Unit = {}
 ) : BaseVocabPracticeQueue(
     practiceScope = coroutineScope,
     timeUtils = timeUtils,
     srsCardRepository = srsCardRepository,
     reviewHistoryRepository = reviewHistoryRepository,
     srsScheduler = srsScheduler,
-    analyticsManager = analyticsManager
+    analyticsManager = analyticsManager,
+    onSessionFinished = onSessionFinished
 ), VocabPracticeQueue {
 
     override suspend fun VocabPracticeQueueItemDescriptor.toQueueItem(): VocabPracticeQueueItem {

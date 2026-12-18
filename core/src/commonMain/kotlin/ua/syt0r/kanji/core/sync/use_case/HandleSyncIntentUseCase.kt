@@ -9,6 +9,7 @@ import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.sync.SyncConflictResolveStrategy
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
 import ua.syt0r.kanji.core.sync.SyncIntent
+import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.SyncState
 
 interface HandleSyncIntentUseCase {
@@ -29,8 +30,9 @@ class DefaultHandleSyncIntentUseCase(
 
         return when (intent) {
             SyncIntent.Cancel -> flowOf(SyncState.Canceled)
+
             SyncIntent.Refresh -> flow {
-                emit(SyncState.Refreshing)
+                emit(SyncState.Refreshing(isSilent = true))
                 Logger.d("Handling refresh intent")
 
                 val refreshResult = refreshSyncStateUseCase()
@@ -41,52 +43,73 @@ class DefaultHandleSyncIntentUseCase(
                     return@flow
                 }
 
-                val updatedSyncState = refreshResult.toActiveSyncState(coroutineScope)
-                emit(updatedSyncState)
+                emit(refreshResult.toActiveSyncState(coroutineScope, isSilent = true))
             }
 
-            SyncIntent.Sync -> flow {
-                emit(SyncState.Refreshing)
-                Logger.d("Handling sync intent")
+            SyncIntent.AutoSync -> flow {
+                emit(SyncState.Refreshing(isSilent = true))
+                Logger.d("Handling auto-sync intent")
 
                 val refreshResult = refreshSyncStateUseCase()
-                Logger.d("Refresh sync, refreshResult[$refreshResult]")
+                Logger.d("Auto-sync refreshResult[$refreshResult]")
 
-                val isNoRemoteData = refreshResult is SyncStateRefreshResult.NoRemoteData
-                val isRemoteDataNewer = refreshResult is SyncStateRefreshResult.WithRemoteData &&
+                val shouldAutoUpload = when (refreshResult) {
+                    is SyncStateRefreshResult.NoRemoteData -> {
+                        refreshResult.localDataInfo.dataTimestamp != null
+                    }
+
+                    is SyncStateRefreshResult.WithRemoteData -> {
                         refreshResult.diffType == SyncDataDiffType.LocalNewer
+                    }
 
-                val shouldUpload = isNoRemoteData || isRemoteDataNewer
+                    is SyncStateRefreshResult.Error -> false
+                }
 
-                if (shouldUpload) {
-                    handleUpload(coroutineScope)
+                if (shouldAutoUpload) {
+                    handleUpload(coroutineScope, isSilent = true)
                     return@flow
                 }
 
+                // Never overwrite local data silently: prompt user on RemoteNewer / Incompatible / RemoteUnsupported
                 refreshResult.asConflictSyncState()?.let {
                     emit(it)
                     return@flow
                 }
 
-                if (
-                    refreshResult is SyncStateRefreshResult.WithRemoteData &&
-                    refreshResult.diffType == SyncDataDiffType.RemoteNewer
-                ) {
-                    handleDownload(coroutineScope)
+                emit(refreshResult.toActiveSyncState(coroutineScope, isSilent = true))
+            }
+
+            SyncIntent.Sync -> flow {
+                emit(SyncState.Refreshing(isSilent = false))
+                Logger.d("Handling manual sync intent")
+
+                val refreshResult = refreshSyncStateUseCase()
+                Logger.d("Manual sync refreshResult[$refreshResult]")
+
+                val isNoRemoteData = refreshResult is SyncStateRefreshResult.NoRemoteData
+                val isLocalNewer = refreshResult is SyncStateRefreshResult.WithRemoteData &&
+                        refreshResult.diffType == SyncDataDiffType.LocalNewer
+
+                if (isNoRemoteData || isLocalNewer) {
+                    handleUpload(coroutineScope, isSilent = false)
                     return@flow
                 }
 
-                Logger.d("Data is the same, nothing to sync")
-                val updatedSyncState = refreshResult.toActiveSyncState(coroutineScope)
-                emit(updatedSyncState)
+                // Never overwrite local data silently: always ask user on RemoteNewer / Incompatible / RemoteUnsupported
+                refreshResult.asConflictSyncState()?.let {
+                    emit(it)
+                    return@flow
+                }
 
+                Logger.d("Data is already up to date")
+                emit(refreshResult.toActiveSyncState(coroutineScope, isSilent = false))
             }
 
             is SyncIntent.ResolveConflict -> flow {
-                Logger.d("Handling resolve conflict intent")
+                Logger.d("Handling resolve conflict intent: ${intent.strategy}")
                 when (intent.strategy) {
                     SyncConflictResolveStrategy.UploadLocal -> {
-                        handleUpload(coroutineScope)
+                        handleUpload(coroutineScope, isSilent = false)
                     }
 
                     SyncConflictResolveStrategy.DownloadRemote -> {
@@ -94,21 +117,26 @@ class DefaultHandleSyncIntentUseCase(
                     }
                 }
             }
-
         }
 
     }
 
-    private suspend fun FlowCollector<SyncState>.handleUpload(coroutineScope: CoroutineScope) {
+    private suspend fun FlowCollector<SyncState>.handleUpload(
+        coroutineScope: CoroutineScope,
+        isSilent: Boolean
+    ) {
         Logger.logMethod()
-        emit(SyncState.Uploading)
+        emit(SyncState.Uploading(isSilent = isSilent))
 
         val uploadResult = uploadSyncDataUseCase()
         Logger.d("uploadResult[$uploadResult]")
 
         val updatedSyncState = when (uploadResult) {
             UploadSyncDataResult.Success -> createTrackingChangesSyncStateUseCase(coroutineScope)
-            is UploadSyncDataResult.Fail -> SyncState.Error.Api(uploadResult.issue)
+            is UploadSyncDataResult.Fail -> SyncState.Error.Api(
+                issue = uploadResult.issue,
+                isSilent = isSilent && uploadResult.issue == SyncIssue.NoConnection
+            )
         }
 
         emit(updatedSyncState)
@@ -123,16 +151,15 @@ class DefaultHandleSyncIntentUseCase(
 
         val updatedSyncState = when (applySyncResult) {
             ApplySyncResult.Success -> createTrackingChangesSyncStateUseCase(coroutineScope)
-            is ApplySyncResult.Fail -> SyncState.Error.Api(applySyncResult.issue)
+            is ApplySyncResult.Fail -> SyncState.Error.Api(applySyncResult.issue, isSilent = false)
         }
 
-        Logger.d("emitting updated sync state >>")
         emit(updatedSyncState)
-        Logger.d("emitting updated sync state <<")
     }
 
     private suspend fun SyncStateRefreshResult.toActiveSyncState(
-        coroutineScope: CoroutineScope
+        coroutineScope: CoroutineScope,
+        isSilent: Boolean
     ): SyncState {
         return when (this) {
             is SyncStateRefreshResult.NoRemoteData -> {
@@ -143,7 +170,10 @@ class DefaultHandleSyncIntentUseCase(
                 createTrackingChangesSyncStateUseCase(coroutineScope)
             }
 
-            is SyncStateRefreshResult.Error -> SyncState.Error.Api(issue)
+            is SyncStateRefreshResult.Error -> SyncState.Error.Api(
+                issue = issue,
+                isSilent = isSilent && issue == SyncIssue.NoConnection
+            )
         }
     }
 

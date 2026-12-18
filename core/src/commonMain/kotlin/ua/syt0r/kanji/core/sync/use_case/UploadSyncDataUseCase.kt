@@ -1,13 +1,12 @@
 package ua.syt0r.kanji.core.sync.use_case
 
-import io.ktor.client.request.forms.ChannelProvider
-import ua.syt0r.kanji.core.ApiRequestIssue
-import ua.syt0r.kanji.core.NetworkApi
+import io.ktor.utils.io.toByteArray
 import ua.syt0r.kanji.core.backup.BackupManager
 import ua.syt0r.kanji.core.file.PlatformFileHandler
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
-import ua.syt0r.kanji.core.toApiType
+import ua.syt0r.kanji.core.sync.SyncIssue
+import ua.syt0r.kanji.core.sync.google.GoogleDriveSyncApi
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 
 interface UploadSyncDataUseCase {
@@ -16,13 +15,13 @@ interface UploadSyncDataUseCase {
 
 sealed interface UploadSyncDataResult {
     object Success : UploadSyncDataResult
-    data class Fail(val issue: ApiRequestIssue) : UploadSyncDataResult
+    data class Fail(val issue: SyncIssue) : UploadSyncDataResult
 }
 
 class DefaultUploadSyncDataUseCase(
     private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase,
     private val appPreferences: PreferencesContract.AppPreferences,
-    private val networkApi: NetworkApi,
+    private val googleDriveSyncApi: GoogleDriveSyncApi,
     private val syncBackupFileProvider: SyncBackupFileProvider,
     private val platformFileHandler: PlatformFileHandler,
     private val backupManager: BackupManager
@@ -31,24 +30,27 @@ class DefaultUploadSyncDataUseCase(
     override suspend fun invoke(): UploadSyncDataResult {
         Logger.logMethod()
         val backupFile = syncBackupFileProvider()
-        return runCatching {
+        return try {
             val localSyncDataInfo = getLocalSyncDataInfoUseCase()
             backupManager.backupTo(backupFile)
-            networkApi.updateSyncData(
-                syncDataInfo = localSyncDataInfo.toApiType(),
-                channelProvider = ChannelProvider { platformFileHandler.read(backupFile) }
-            )
-                .mapCatching { appPreferences.subscriptionAlert.set(it.alert) }
-                .getOrThrow()
+            val zipBytes = platformFileHandler.read(backupFile).toByteArray()
 
-            platformFileHandler.delete(backupFile)
+            val existingFile = googleDriveSyncApi.getRemoteSyncFile().getOrThrow()
+            googleDriveSyncApi.uploadSyncFile(
+                existingFileId = existingFile?.fileId,
+                syncDataInfo = localSyncDataInfo,
+                zipBytes = zipBytes,
+                extraFileIdsToDelete = existingFile?.extraDuplicateFileIds.orEmpty()
+            ).getOrThrow()
 
             appPreferences.lastSyncedDataInfo.set(localSyncDataInfo)
 
             UploadSyncDataResult.Success
-        }.getOrElse {
-            platformFileHandler.delete(backupFile)
-            UploadSyncDataResult.Fail(issue = ApiRequestIssue.classify(it))
+        } catch (t: Throwable) {
+            Logger.d("Upload sync failed: ${t.message}")
+            UploadSyncDataResult.Fail(issue = SyncIssue.classify(t))
+        } finally {
+            runCatching { platformFileHandler.delete(backupFile) }
         }
     }
 

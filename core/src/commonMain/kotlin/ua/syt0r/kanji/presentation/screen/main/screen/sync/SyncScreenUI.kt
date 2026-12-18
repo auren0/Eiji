@@ -2,182 +2,99 @@ package ua.syt0r.kanji.presentation.screen.main.screen.sync
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.CircleShape
-import io.github.composefluent.icons.Icons
-import io.github.composefluent.icons.regular.ArrowLeft
-import io.github.composefluent.icons.regular.ChevronRight
-import io.github.composefluent.icons.regular.Checkmark
-import io.github.composefluent.icons.filled.ErrorCircle
-import io.github.composefluent.icons.regular.Storage
-import io.github.composefluent.icons.regular.ArrowSync
-import io.github.composefluent.icons.regular.Cloud
-import io.github.composefluent.icons.filled.Stop
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.filled.ErrorCircle
+import io.github.composefluent.icons.filled.Stop
+import io.github.composefluent.icons.regular.ArrowLeft
+import io.github.composefluent.icons.regular.ArrowSync
+import io.github.composefluent.icons.regular.Checkmark
+import io.github.composefluent.icons.regular.Cloud
+import io.github.composefluent.icons.regular.CloudCheckmark
+import io.github.composefluent.icons.regular.CloudSync
+import io.github.composefluent.icons.regular.PersonCircle
+import io.github.composefluent.icons.regular.ShieldCheckmark
+import io.github.composefluent.icons.regular.SignOut
+import io.github.composefluent.icons.regular.Storage
 import kotlinx.datetime.Instant
 import kotlinx.datetime.format
-import ua.syt0r.kanji.core.ApiRequestIssue
 import ua.syt0r.kanji.core.format
+import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.toLocalDateTime
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSyncDataInfo
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
-import ua.syt0r.kanji.presentation.common.InvertedButton
-import ua.syt0r.kanji.presentation.common.ScrollableScreenContainer
-import ua.syt0r.kanji.presentation.common.clickable
-import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
-import ua.syt0r.kanji.presentation.common.theme.errorColors
+import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
+import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
-import ua.syt0r.kanji.presentation.common.theme.snapToBiggerContainerCrossfadeTransitionSpec
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SyncScreenUI(
     state: State<ScreenState>,
     onUpClick: () -> Unit,
-    navigateToAccountScreen: () -> Unit,
-    navigateToDiscord: () -> Unit,
-    sync: () -> Unit,
+    signIn: () -> Unit,
+    cancelSignIn: () -> Unit,
+    signOut: () -> Unit,
+    sync: () -> Unit
 ) {
 
     val strings = resolveString { this.sync }
-
-    ScreenContainer(
-        state = state,
-        onUpClick = onUpClick,
-        loading = { FancyLoading(Modifier.fillMaxSize().wrapContentSize()) },
-        guide = { screenState ->
-
-            ScrollableScreenContainer {
-
-                Text(
-                    text = strings.guideTitle,
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp)
-                )
-
-                Text(
-                    text = strings.guideMessage,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 16.dp)
-                )
-
-                GuideListItem(
-                    position = 1,
-                    headerText = strings.guideStepAccountTitle,
-                    supportText = strings.guideStepAccountTitle,
-                    isCompleted = screenState.isSignedIn,
-                    onClick = navigateToAccountScreen
-                )
-
-                GuideListItem(
-                    position = 2,
-                    headerText = strings.guideStepSubscriptionTitle,
-                    supportText = strings.guideStepSubscriptionMessage,
-                    isCompleted = false,
-                    onClick = navigateToDiscord
-                )
-
-            }
-
-        },
-        syncEnabled = { screenState ->
-            ScrollableScreenContainer {
-
-                val syncState = screenState.syncState.collectAsState().value
-                SyncStatusListItem(syncState)
-
-                if (syncState is SyncState.Error.Api) {
-                    SyncErrorListItem(
-                        issue = syncState.issue,
-                        navigateToAccountScreen = navigateToAccountScreen
-                    )
-                }
-
-                LocalSyncDataListItem(
-                    localData = screenState.localDataState.collectAsState().value
-                )
-
-                Spacer(Modifier.weight(1f))
-
-                InvertedButton(
-                    onClick = sync,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(strings.syncButton)
-                    Icon(Icons.Regular.ArrowSync, null)
-                }
-
-            }
-        },
-        accountError = {
-            ScrollableScreenContainer {
-                ListItem(
-                    leadingContent = { Icon(Icons.Filled.ErrorCircle, null) },
-                    headlineContent = { Text(strings.accountErrorMessage) },
-                    colors = ListItemDefaults.errorColors(),
-                    modifier = Modifier.clip(MaterialTheme.shapes.medium)
-                )
-            }
-        }
-    )
-
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ScreenContainer(
-    state: State<ScreenState>,
-    onUpClick: () -> Unit,
-    loading: @Composable () -> Unit,
-    guide: @Composable (screenState: ScreenState.Guide) -> Unit,
-    syncEnabled: @Composable (screenState: ScreenState.SyncEnabled) -> Unit,
-    accountError: @Composable () -> Unit
-) {
+    val reducedMotion = LocalReducedMotion.current
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(resolveString { sync.title }) },
+                title = { Text(strings.title) },
                 navigationIcon = {
-                    IconButton(onUpClick) {
+                    IconButton(onClick = onUpClick) {
                         Icon(Icons.Regular.ArrowLeft, null)
                     }
                 }
@@ -187,15 +104,41 @@ private fun ScreenContainer(
 
         AnimatedContent(
             targetState = state.value,
-            modifier = Modifier.padding(paddingValues).padding(horizontal = 20.dp),
-            transitionSpec = snapToBiggerContainerCrossfadeTransitionSpec()
+            contentKey = {
+                when (it) {
+                    ScreenState.Loading -> "loading"
+                    is ScreenState.SignedOut -> "signed_out"
+                    is ScreenState.SignedIn -> "signed_in"
+                }
+            },
+            transitionSpec = { Motion.fadeTransition(reducedMotion = reducedMotion) },
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            label = "SyncScreenState"
         ) { screenState ->
 
             when (screenState) {
-                ScreenState.Loading -> loading()
-                is ScreenState.Guide -> guide(screenState)
-                is ScreenState.SyncEnabled -> syncEnabled(screenState)
-                ScreenState.AccountError -> accountError()
+                ScreenState.Loading -> {
+                    FancyLoading(Modifier.fillMaxSize().wrapContentSize())
+                }
+
+                is ScreenState.SignedOut -> {
+                    SignedOutContent(
+                        state = screenState,
+                        signIn = signIn,
+                        cancelSignIn = cancelSignIn
+                    )
+                }
+
+                is ScreenState.SignedIn -> {
+                    SignedInContent(
+                        state = screenState,
+                        signIn = signIn,
+                        signOut = signOut,
+                        sync = sync
+                    )
+                }
             }
 
         }
@@ -205,95 +148,304 @@ private fun ScreenContainer(
 }
 
 @Composable
-private fun GuideListItem(
-    position: Int,
-    isCompleted: Boolean,
-    headerText: String,
-    supportText: String,
-    onClick: () -> Unit,
+private fun SyncScrollableColumn(
+    content: @Composable () -> Unit
 ) {
-    ListItem(
-        leadingContent = {
-            val textColor: Color
-            val bgColor: Color
-
-            when {
-                isCompleted -> {
-                    textColor = MaterialTheme.colorScheme.onPrimary
-                    bgColor = MaterialTheme.extraColorScheme.success
-                }
-
-                else -> {
-                    textColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    bgColor = MaterialTheme.colorScheme.surfaceVariant
-                }
-            }
-
-            Text(
-                text = position.toString(),
-                color = textColor,
-                style = MaterialTheme.typography.bodyMedium.copyCentered(),
-                modifier = Modifier
-                    .background(bgColor, CircleShape)
-                    .width(IntrinsicSize.Max)
-                    .aspectRatio(1f)
-                    .padding(8.dp)
-                    .wrapContentSize(unbounded = true)
-            )
-        },
-        headlineContent = { Text(headerText) },
-        supportingContent = { Text(supportText) },
-        trailingContent = { Icon(Icons.Regular.ChevronRight, null) },
+    Column(
         modifier = Modifier
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick = onClick)
-    )
-
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .wrapContentWidth()
+            .widthIn(max = Dimens.CompactContentWidth)
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ContentPadding, vertical = Dimens.SpacingBig),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
+    ) {
+        content()
+        Spacer(Modifier.height(Dimens.SpacingMid))
+    }
 }
 
 @Composable
-private fun SyncStatusListItem(syncState: SyncState) {
+private fun SignedOutContent(
+    state: ScreenState.SignedOut,
+    signIn: () -> Unit,
+    cancelSignIn: () -> Unit
+) {
+    val strings = resolveString { this.sync }
+    val localData = state.localDataState.collectAsState().value
 
-    val strings = resolveString { sync }
-    val statusMessage: String
-    val statusIndicator: @Composable () -> Unit
-
-    when (syncState) {
-        SyncState.Refreshing -> {
-            statusMessage = strings.statusMessageLoading
-            statusIndicator = {}
-        }
-
-        is SyncState.Conflict -> {
-            statusMessage = strings.statusMessageDataDiffer
-            statusIndicator = {}
-        }
-
-        is SyncState.TrackingChanges -> {
-            val uploadAvailable = syncState.uploadAvailable.collectAsState().value
-            when {
-                uploadAvailable -> {
-                    statusMessage = strings.statusMessageLocalNewer
-                    statusIndicator = {
-                        IndicatorCircle(
-                            MaterialTheme.extraColorScheme.due,
-                            modifier = Modifier.size(16.dp)
+    SyncScrollableColumn {
+        EijiCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Dimens.ContentPadding),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
+                ) {
+                    IconBadge(
+                        imageVector = Icons.Regular.CloudSync,
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text(
+                            text = strings.guideTitle,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = strings.googleDriveSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
 
-                else -> {
-                    statusMessage = strings.statusMessageUpToDate
-                    statusIndicator = {
+                Text(
+                    text = strings.guideMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                SafetyInfoRow(text = strings.offlineNote)
+
+                if (state.isSigningIn) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(Dimens.RadiusMedium))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                            .padding(Dimens.CardPadding),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Text(
+                            text = strings.signingInMessage,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = cancelSignIn) {
+                            Text(strings.cancelSignInButton)
+                        }
+                    }
+                } else {
+                    val signInInteraction = remember { MutableInteractionSource() }
+                    Button(
+                        onClick = signIn,
+                        enabled = !state.isConfigurationMissing,
+                        interactionSource = signInInteraction,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .pressScale(signInInteraction, pressedScale = 0.98f),
+                        shape = RoundedCornerShape(Dimens.RadiusMedium)
+                    ) {
+                        Icon(Icons.Regular.CloudSync, null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = strings.signInButton,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
+            }
+        }
+
+        if (state.isConfigurationMissing) {
+            ErrorBannerCard(
+                title = strings.notConfiguredTitle,
+                message = strings.notConfiguredMessage
+            )
+        } else if (state.errorMessage != null) {
+            ErrorBannerCard(
+                title = strings.errorOtherTitle,
+                message = state.errorMessage
+            )
+        }
+
+        LocalSyncDataCard(localData = localData)
+    }
+}
+
+@Composable
+private fun SignedInContent(
+    state: ScreenState.SignedIn,
+    signIn: () -> Unit,
+    signOut: () -> Unit,
+    sync: () -> Unit
+) {
+    val strings = resolveString { this.sync }
+    val syncState = state.syncState.collectAsState().value
+    val localData = state.localDataState.collectAsState().value
+
+    val isBusy = syncState is SyncState.Refreshing ||
+            syncState is SyncState.Uploading ||
+            syncState is SyncState.Downloading
+
+    SyncScrollableColumn {
+        // Connected Google Account Card
+        EijiCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Dimens.CardPadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+            ) {
+                IconBadge(
+                    imageVector = Icons.Regular.PersonCircle,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = strings.connectedAccountTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = state.email ?: strings.connectedAccountFallback,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                OutlinedButton(
+                    onClick = signOut,
+                    shape = RoundedCornerShape(Dimens.RadiusMedium)
+                ) {
+                    Icon(Icons.Regular.SignOut, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = strings.signOutButton,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                }
+            }
+        }
+
+        // Sync Status Card
+        SyncStatusCard(syncState = syncState)
+
+        // Error details if any
+        if (syncState is SyncState.Error.Api) {
+            SyncErrorCard(
+                issue = syncState.issue,
+                onReSignIn = signIn
+            )
+        }
+
+        // Local Data + Safety Backup Card
+        LocalSyncDataCard(
+            localData = localData,
+            showSafetyNote = true
+        )
+
+        // Primary Sync Now Button
+        val syncInteraction = remember { MutableInteractionSource() }
+        Button(
+            onClick = sync,
+            enabled = !isBusy,
+            interactionSource = syncInteraction,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .pressScale(syncInteraction, pressedScale = 0.98f),
+            shape = RoundedCornerShape(Dimens.RadiusMedium),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        ) {
+            if (isBusy) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp
+                )
+            } else {
+                Icon(Icons.Regular.ArrowSync, null)
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = strings.syncButton,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+    }
+}
+
+@Composable
+private fun SyncStatusCard(syncState: SyncState) {
+    val strings = resolveString { this.sync }
+
+    val statusMessage: String
+    val borderColor: Color?
+    val leadingIcon: ImageVector
+    val trailingContent: @Composable () -> Unit
+
+    when (syncState) {
+        is SyncState.Refreshing -> {
+            statusMessage = strings.statusMessageLoading
+            borderColor = null
+            leadingIcon = Icons.Regular.CloudSync
+            trailingContent = {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            }
+        }
+
+        is SyncState.Conflict -> {
+            statusMessage = strings.statusMessageDataDiffer
+            borderColor = MaterialTheme.extraColorScheme.due.copy(alpha = 0.5f)
+            leadingIcon = Icons.Regular.CloudSync
+            trailingContent = {
+                IndicatorCircle(MaterialTheme.extraColorScheme.due, modifier = Modifier.size(12.dp))
+            }
+        }
+
+        is SyncState.TrackingChanges -> {
+            val uploadAvailable = syncState.uploadAvailable.collectAsState().value
+            if (uploadAvailable) {
+                statusMessage = strings.statusMessageLocalNewer
+                borderColor = null
+                leadingIcon = Icons.Regular.Cloud
+                trailingContent = {
+                    IndicatorCircle(MaterialTheme.extraColorScheme.due, modifier = Modifier.size(12.dp))
+                }
+            } else {
+                statusMessage = strings.statusMessageUpToDate
+                borderColor = MaterialTheme.extraColorScheme.success.copy(alpha = 0.45f)
+                leadingIcon = Icons.Regular.CloudCheckmark
+                trailingContent = {
+                    Box(
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clip(RoundedCornerShape(Dimens.RadiusSmall))
+                            .background(MaterialTheme.extraColorScheme.success),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Icon(
                             imageVector = Icons.Regular.Checkmark,
                             contentDescription = null,
-                            modifier = Modifier
-                                .size(24.dp)
-                                .background(
-                                    color = MaterialTheme.extraColorScheme.success,
-                                    shape = MaterialTheme.shapes.small
-                                ),
+                            modifier = Modifier.size(16.dp),
                             tint = MaterialTheme.colorScheme.surface
                         )
                     }
@@ -303,123 +455,273 @@ private fun SyncStatusListItem(syncState: SyncState) {
 
         is SyncState.Error.Api -> {
             statusMessage = strings.statusMessageError
-            statusIndicator = { IndicatorCircle(MaterialTheme.colorScheme.error) }
+            borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+            leadingIcon = Icons.Regular.Cloud
+            trailingContent = {
+                IndicatorCircle(MaterialTheme.colorScheme.error, modifier = Modifier.size(12.dp))
+            }
         }
 
-        SyncState.Uploading -> {
+        is SyncState.Uploading -> {
             statusMessage = strings.statusMessageUploading
-            statusIndicator = {}
+            borderColor = null
+            leadingIcon = Icons.Regular.CloudSync
+            trailingContent = {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            }
         }
 
         SyncState.Downloading -> {
             statusMessage = strings.statusMessageDownloading
-            statusIndicator = {}
+            borderColor = null
+            leadingIcon = Icons.Regular.CloudSync
+            trailingContent = {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp
+                )
+            }
         }
 
         SyncState.Canceled -> {
             statusMessage = strings.statusMessageCanceled
-            statusIndicator = { Icon(Icons.Filled.Stop, null) }
+            borderColor = null
+            leadingIcon = Icons.Regular.Cloud
+            trailingContent = {
+                Icon(Icons.Filled.Stop, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
 
-    ListItem(
-        leadingContent = { Icon(Icons.Regular.Cloud, null) },
-        headlineContent = { Text(strings.statusTitle) },
-        supportingContent = { Text(statusMessage) },
-        trailingContent = statusIndicator
-    )
+    EijiCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = borderColor ?: MaterialTheme.colorScheme.outlineVariant
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.CardPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+        ) {
+            IconBadge(
+                imageVector = leadingIcon,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = strings.statusTitle,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = statusMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            trailingContent()
+        }
+    }
 }
 
-
 @Composable
-private fun SyncErrorListItem(
-    issue: ApiRequestIssue,
-    navigateToAccountScreen: () -> Unit
+private fun SyncErrorCard(
+    issue: SyncIssue,
+    onReSignIn: () -> Unit
 ) {
-    val strings = resolveString { sync }
+    val strings = resolveString { this.sync }
 
     val title: String
     val message: String
-    val trailingIcon: ImageVector?
-    val onClick: (() -> Unit)?
+    val showSignInAction: Boolean
 
     when (issue) {
-        ApiRequestIssue.NoConnection -> {
+        SyncIssue.NoConnection -> {
             title = strings.errorNoConnectionTitle
             message = strings.errorNoConnectionMessage
-            trailingIcon = null
-            onClick = null
+            showSignInAction = false
         }
 
-        ApiRequestIssue.NoSubscription -> {
-            title = strings.errorNoSubscriptionTitle
-            message = strings.errorNoSubscriptionMessage
-            trailingIcon = Icons.Regular.ChevronRight
-            onClick = navigateToAccountScreen
-        }
-
-        ApiRequestIssue.NotAuthenticated -> {
+        SyncIssue.NotAuthenticated -> {
             title = strings.errorSessionExpiredTitle
             message = strings.errorSessionExpiredMessage
-            trailingIcon = Icons.Regular.ChevronRight
-            onClick = navigateToAccountScreen
+            showSignInAction = true
         }
 
-        is ApiRequestIssue.Other -> {
+        is SyncIssue.Other -> {
             title = strings.errorOtherTitle
             message = issue.throwable.message ?: strings.errorOtherMessageFallback
-            trailingIcon = null
-            onClick = null
+            showSignInAction = false
         }
     }
 
-    ListItem(
-        leadingContent = { Icon(Icons.Filled.ErrorCircle, null) },
-        headlineContent = { Text(title) },
-        supportingContent = { Text(message) },
-        trailingContent = trailingIcon?.let {
-            { Icon(it, null) }
-        },
-        colors = ListItemDefaults.errorColors(),
-        modifier = Modifier
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick)
+    ErrorBannerCard(
+        title = title,
+        message = message,
+        actionLabel = if (showSignInAction) strings.signInButton else null,
+        onActionClick = if (showSignInAction) onReSignIn else null
     )
-
 }
 
 @Composable
-private fun LocalSyncDataListItem(
-    localData: PreferencesSyncDataInfo
+private fun ErrorBannerCard(
+    title: String,
+    message: String,
+    actionLabel: String? = null,
+    onActionClick: (() -> Unit)? = null
 ) {
-
-    val strings = resolveString { sync }
-
-    ListItem(
-        modifier = Modifier.clip(MaterialTheme.shapes.medium),
-        leadingContent = { Icon(Icons.Regular.Storage, null) },
-        headlineContent = { Text(strings.localDataTitle) },
-        supportingContent = {
-
-            Column {
-
-                Text(
-                    text = strings.localDataIdTemplate.format(localData.dataId),
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
+    EijiCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.CardPadding),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.ErrorCircle,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
                 )
-
-                val formattedTimestamp = localData.dataTimestamp
-                    ?.let { Instant.fromEpochMilliseconds(it) }
-                    ?.toLocalDateTime()
-                    ?.format(CommonDateTimeFormat)
-                    ?: "-"
-
                 Text(
-                    text = strings.localDataTimestampTemplate.format(formattedTimestamp)
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.error
                 )
-
+            }
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (actionLabel != null && onActionClick != null) {
+                OutlinedButton(
+                    onClick = onActionClick,
+                    shape = RoundedCornerShape(Dimens.RadiusMedium)
+                ) {
+                    Text(actionLabel)
+                }
             }
         }
-    )
+    }
+}
+
+@Composable
+private fun LocalSyncDataCard(
+    localData: PreferencesSyncDataInfo,
+    showSafetyNote: Boolean = false
+) {
+    val strings = resolveString { this.sync }
+    val formattedTimestamp = localData.dataTimestamp
+        ?.let { Instant.fromEpochMilliseconds(it) }
+        ?.toLocalDateTime()
+        ?.format(CommonDateTimeFormat)
+        ?: "-"
+
+    EijiCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.CardPadding),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+            ) {
+                IconBadge(
+                    imageVector = Icons.Regular.Storage,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = strings.localDataTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = strings.localDataIdTemplate.format(localData.dataId.ifBlank { "-" }),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = strings.localDataTimestampTemplate.format(formattedTimestamp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            if (showSafetyNote) {
+                SafetyInfoRow(text = strings.safetyBackupNote)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SafetyInfoRow(text: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.RadiusSmall))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f))
+            .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+    ) {
+        Icon(
+            imageVector = Icons.Regular.ShieldCheckmark,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.primary
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun IconBadge(
+    imageVector: ImageVector,
+    containerColor: Color,
+    contentColor: Color
+) {
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(RoundedCornerShape(Dimens.RadiusMedium))
+            .background(containerColor),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = imageVector,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(22.dp)
+        )
+    }
 }

@@ -66,7 +66,8 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     protected val srsScheduler: SrsScheduler,
     protected val srsCardRepository: SrsCardRepository,
     private val reviewHistoryRepository: ReviewHistoryRepository,
-    analyticsManager: AnalyticsManager
+    analyticsManager: AnalyticsManager,
+    private val onSessionFinished: () -> Unit = {}
 ) : PracticeQueue<State, Descriptor>
         where QueueItem : PracticeQueueItem<QueueItem>,
               SummaryItem : PracticeSummaryItem {
@@ -83,6 +84,7 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
     override val state: StateFlow<State> = _state
 
     private val reviewReporter = PracticeReviewReporter(analyticsManager)
+    private var sessionFinishNotified = false
 
     init {
         submittedAnswersChannel.consumeAsFlow()
@@ -118,8 +120,19 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             practiceScope.launch {
                 summaryItems.forEach { it.value.totalReviews.await() }
                 _state.value = getSummaryState()
+                notifySessionFinishedIfNeeded()
             }
-        } else _state.value = getSummaryState()
+        } else {
+            _state.value = getSummaryState()
+            notifySessionFinishedIfNeeded()
+        }
+    }
+
+    private fun notifySessionFinishedIfNeeded() {
+        if (!sessionFinishNotified && summaryItems.isNotEmpty()) {
+            sessionFinishNotified = true
+            onSessionFinished()
+        }
     }
 
     protected fun getProgress(): PracticeQueueProgress {
@@ -152,11 +165,18 @@ abstract class BasePracticeQueue<State, Descriptor, QueueItem, SummaryItem>(
             placeItemBackToQueue(updatedItem)
         }
 
-        updateState()
+        val isLastAnswer = queue.isEmpty()
+        if (!isLastAnswer) {
+            updateState()
+        }
 
         srsCardRepository.update(item.srsCardKey, answer.srsAnswer.card)
         saveReviewHistory(item, answer, instant, reviewDuration)
         reviewReporter.reportReview(updatedItem, answer, reviewDuration)
+
+        if (isLastAnswer) {
+            updateState()
+        }
     }
 
     private suspend fun updateState() {

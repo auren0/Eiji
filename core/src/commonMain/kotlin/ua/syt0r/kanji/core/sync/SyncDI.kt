@@ -1,6 +1,9 @@
 package ua.syt0r.kanji.core.sync
 
+import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
+import ua.syt0r.kanji.core.sync.google.DefaultGoogleDriveSyncApi
+import ua.syt0r.kanji.core.sync.google.GoogleDriveSyncApi
 import ua.syt0r.kanji.core.sync.use_case.ApplyRemoteSyncDataUseCase
 import ua.syt0r.kanji.core.sync.use_case.CreateTrackingChangesSyncStateUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultApplyRemoteSyncDataUseCase
@@ -16,9 +19,17 @@ import ua.syt0r.kanji.core.sync.use_case.UploadSyncDataUseCase
 
 fun Module.addSyncDefinitions() {
 
+    single<GoogleDriveSyncApi> {
+        DefaultGoogleDriveSyncApi(
+            googleAuthManager = get(),
+            httpClient = get(),
+            json = Json { ignoreUnknownKeys = true }
+        )
+    }
+
     single<SyncManager> {
         DefaultSyncManager(
-            accountManager = get(),
+            googleAuthManager = get(),
             handleSyncIntentUseCase = get()
         )
     }
@@ -49,7 +60,7 @@ fun Module.addSyncDefinitions() {
         DefaultRefreshSyncStateUseCase(
             appPreferences = get(),
             getLocalSyncDataInfoUseCase = get(),
-            networkApi = get()
+            googleDriveSyncApi = get()
         )
     }
 
@@ -57,7 +68,7 @@ fun Module.addSyncDefinitions() {
         DefaultUploadSyncDataUseCase(
             appPreferences = get(),
             getLocalSyncDataInfoUseCase = get(),
-            networkApi = get(),
+            googleDriveSyncApi = get(),
             syncBackupFileProvider = get(),
             platformFileHandler = get(),
             backupManager = get()
@@ -66,8 +77,10 @@ fun Module.addSyncDefinitions() {
 
     factory<ApplyRemoteSyncDataUseCase> {
         DefaultApplyRemoteSyncDataUseCase(
-            networkApi = get(),
+            googleDriveSyncApi = get(),
+            getLocalSyncDataInfoUseCase = get(),
             syncBackupFileProvider = get(),
+            syncSafetyBackupFileProvider = get(),
             platformFileHandler = get(),
             backupManager = get(),
             appPreferences = get()

@@ -8,3 +8,9 @@ class IosSyncBackupFileProvider : SyncBackupFileProvider {
         getPrivateAppDataDirPath() + "sync_backup.zip"
     )
 }
+
+class IosSyncSafetyBackupFileProvider : SyncSafetyBackupFileProvider {
+    override fun invoke(): PlatformFile = PlatformFile(
+        getPrivateAppDataDirPath() + "pre_sync_backup.zip"
+    )
+}

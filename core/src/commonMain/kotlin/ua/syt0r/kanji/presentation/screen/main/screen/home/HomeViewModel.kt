@@ -71,8 +71,8 @@ class HomeViewModel(
     private fun SyncFeatureState.Enabled.toSyncIconStateFlow(): Flow<SyncIconState> {
         return state.flatMapLatest {
             when (it) {
-                SyncState.Refreshing,
-                SyncState.Uploading,
+                is SyncState.Refreshing,
+                is SyncState.Uploading,
                 SyncState.Downloading -> flowOf(SyncIconState(true))
 
                 is SyncState.TrackingChanges -> it.uploadAvailable.map { uploadAvailable ->

@@ -8,23 +8,27 @@ interface SyncScreenContract {
 
     interface ViewModel {
         val state: StateFlow<ScreenState>
+        fun signIn()
+        fun cancelSignIn()
+        fun signOut()
         fun sync()
     }
 
     sealed interface ScreenState {
-        object Loading : ScreenState
+        data object Loading : ScreenState
 
-        data class Guide(
-            val isSignedIn: Boolean
-        ) : ScreenState
-
-        object AccountError : ScreenState
-
-        data class SyncEnabled(
-            val syncState: StateFlow<SyncState>,
+        data class SignedOut(
+            val isSigningIn: Boolean,
+            val errorMessage: String?,
+            val isConfigurationMissing: Boolean,
             val localDataState: StateFlow<PreferencesSyncDataInfo>
         ) : ScreenState
 
+        data class SignedIn(
+            val email: String?,
+            val syncState: StateFlow<SyncState>,
+            val localDataState: StateFlow<PreferencesSyncDataInfo>
+        ) : ScreenState
     }
 
 }

@@ -13,23 +13,23 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
-import ua.syt0r.kanji.core.AccountManager
-import ua.syt0r.kanji.core.AccountState
-import ua.syt0r.kanji.core.ApiRequestIssue
-import ua.syt0r.kanji.core.SubscriptionInfo
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.sync.google.GoogleAuthManager
+import ua.syt0r.kanji.core.sync.google.GoogleAuthState
 import ua.syt0r.kanji.core.sync.use_case.HandleSyncIntentUseCase
 
 interface SyncManager {
     val state: StateFlow<SyncFeatureState>
+    fun syncAfterPractice()
 }
 
 class DefaultSyncManager(
-    private val accountManager: AccountManager,
+    private val googleAuthManager: GoogleAuthManager,
     private val handleSyncIntentUseCase: HandleSyncIntentUseCase,
     dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : SyncManager {
@@ -43,6 +43,17 @@ class DefaultSyncManager(
         workerScope.launch { handleStateUpdates() }
     }
 
+    override fun syncAfterPractice() {
+        when (val current = _state.value) {
+            is SyncFeatureState.Enabled -> {
+                Logger.d("Triggering auto-sync after practice session")
+                current.autoSync()
+            }
+
+            else -> Unit
+        }
+    }
+
     private suspend fun handleStateUpdates() {
         syncFeatureStateFlow().collectLatest { syncFeatureState ->
             Logger.d("syncFeatureState[$syncFeatureState]")
@@ -51,45 +62,46 @@ class DefaultSyncManager(
     }
 
     private fun syncFeatureStateFlow(): Flow<SyncFeatureState> {
-        return accountManager.state.transformLatest { accountState ->
-            when (accountState) {
-                AccountState.LoggedOut,
-                is AccountState.Error -> {
-                    emit(SyncFeatureState.Disabled)
+        return googleAuthManager.state
+            .distinctUntilChangedBy { authState ->
+                when (authState) {
+                    GoogleAuthState.Loading -> 0
+                    is GoogleAuthState.SignedIn -> 1
+                    GoogleAuthState.SignedOut,
+                    GoogleAuthState.SigningIn,
+                    is GoogleAuthState.Error -> 2
                 }
+            }
+            .transformLatest { authState ->
+                when (authState) {
+                    GoogleAuthState.Loading -> {
+                        emit(SyncFeatureState.Loading)
+                    }
 
-                AccountState.Loading -> {
-                    emit(SyncFeatureState.Loading)
-                }
-
-                is AccountState.LoggedIn -> when (accountState.subscriptionInfo) {
-                    SubscriptionInfo.Inactive,
-                    is SubscriptionInfo.Expired -> {
+                    GoogleAuthState.SignedOut,
+                    GoogleAuthState.SigningIn,
+                    is GoogleAuthState.Error -> {
                         emit(SyncFeatureState.Disabled)
                     }
 
-                    is SubscriptionInfo.Active -> coroutineScope {
+                    is GoogleAuthState.SignedIn -> coroutineScope {
                         val enabledState = SyncEnabledState(
                             coroutineScope = this,
                             handleSyncIntentUseCase = handleSyncIntentUseCase,
-                            accountManager = accountManager,
-                            initialStateIssue = accountState.issue
+                            googleAuthManager = googleAuthManager
                         )
                         emit(enabledState)
                     }
                 }
             }
-        }
     }
-
 
 }
 
 private class SyncEnabledState(
     private val coroutineScope: CoroutineScope,
     private val handleSyncIntentUseCase: HandleSyncIntentUseCase,
-    private val accountManager: AccountManager,
-    initialStateIssue: ApiRequestIssue?
+    private val googleAuthManager: GoogleAuthManager
 ) : SyncFeatureState.Enabled {
 
     private data class IntentData(
@@ -101,9 +113,7 @@ private class SyncEnabledState(
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
 
-    private val _state = MutableStateFlow<SyncState>(
-        value = initialStateIssue?.let { SyncState.Error.Api(it) } ?: SyncState.Refreshing
-    )
+    private val _state = MutableStateFlow<SyncState>(SyncState.Refreshing(isSilent = true))
     override val state: StateFlow<SyncState> = _state
 
     init {
@@ -119,13 +129,16 @@ private class SyncEnabledState(
                 it.result?.complete(last)
             }
         }
-        if (initialStateIssue == null) {
-            coroutineScope.launch { intentJobChannel.send(IntentData(SyncIntent.Refresh)) }
-        }
+        // Sync automatically on app start (or right after signing in)
+        coroutineScope.launch { intentJobChannel.send(IntentData(SyncIntent.AutoSync)) }
     }
 
     override fun sync(): CompletableDeferred<SyncState> {
         return handleIntent(SyncIntent.Sync)
+    }
+
+    override fun autoSync(): CompletableDeferred<SyncState> {
+        return handleIntent(SyncIntent.AutoSync)
     }
 
     override fun resolveConflict(strategy: SyncConflictResolveStrategy) {
@@ -142,13 +155,11 @@ private class SyncEnabledState(
         return completableDeferred
     }
 
-    private fun SyncState.updateAppState() {
+    private suspend fun SyncState.updateAppState() {
         when (this) {
             is SyncState.Error.Api -> {
-                when (issue) {
-                    ApiRequestIssue.NotAuthenticated -> accountManager.invalidateAuth()
-                    ApiRequestIssue.NoSubscription -> accountManager.invalidateSubscription()
-                    else -> Unit
+                if (issue == SyncIssue.NotAuthenticated) {
+                    googleAuthManager.onAuthInvalidated()
                 }
             }
 

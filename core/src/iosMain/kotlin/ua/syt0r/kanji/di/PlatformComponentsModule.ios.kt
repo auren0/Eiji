@@ -19,16 +19,17 @@ import ua.syt0r.kanji.core.getPrivateAppDataDirPath
 import ua.syt0r.kanji.core.localFileUriToFilePath
 import ua.syt0r.kanji.core.logger.LoggerConfiguration
 import ua.syt0r.kanji.core.sync.IosSyncBackupFileProvider
+import ua.syt0r.kanji.core.sync.IosSyncSafetyBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupFileProvider
+import ua.syt0r.kanji.core.sync.google.GoogleAuthManager
+import ua.syt0r.kanji.core.sync.google.IosGoogleAuthManager
 import ua.syt0r.kanji.core.tts.KanaVoiceData
 import ua.syt0r.kanji.core.tts.Neural2BKanaVoiceData
 import ua.syt0r.kanji.core.user_data.database.UserDataDatabaseContract
 import ua.syt0r.kanji.core.user_data.preferences.DefaultUserPreferencesMigrationManager
-import ua.syt0r.kanji.presentation.IosAccountScreenContent
 import ua.syt0r.kanji.presentation.IosSponsorScreenContent
-import ua.syt0r.kanji.presentation.addAccountScreenComponents
 import ua.syt0r.kanji.presentation.backupScreenComponents
-import ua.syt0r.kanji.presentation.screen.main.screen.account.AccountScreenContract
 import ua.syt0r.kanji.presentation.screen.main.screen.sponsor.SponsorScreenContract
 
 @OptIn(ExperimentalResourceApi::class)
@@ -44,6 +45,14 @@ actual val platformComponentsModule: Module = module {
 
     single<SyncBackupFileProvider> {
         IosSyncBackupFileProvider()
+    }
+
+    single<SyncSafetyBackupFileProvider> {
+        IosSyncSafetyBackupFileProvider()
+    }
+
+    single<GoogleAuthManager> {
+        IosGoogleAuthManager()
     }
 
     single<DataStore<*>> {
@@ -71,8 +80,6 @@ actual val platformComponentsModule: Module = module {
     }
 
     single<SponsorScreenContract.Content> { IosSponsorScreenContent }
-    single<AccountScreenContract.Content> { IosAccountScreenContent }
     backupScreenComponents()
-    addAccountScreenComponents()
 
 }

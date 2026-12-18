@@ -3,8 +3,8 @@ package ua.syt0r.kanji.presentation.preview.screen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.tooling.preview.Preview
-import ua.syt0r.kanji.core.ApiRequestIssue
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.presentation.common.theme.AppTheme
 import ua.syt0r.kanji.presentation.screen.main.SyncDialogState
 import ua.syt0r.kanji.presentation.screen.main.features.SyncDialog
@@ -19,7 +19,7 @@ private fun BasePreview(
             state = rememberUpdatedState(state),
             cancelSync = { },
             resolveConflict = {},
-            navigateToAccount = {}
+            navigateToSyncSettings = {}
         )
     }
 }
@@ -32,19 +32,9 @@ private fun DownloadPreview() = BasePreview(
 
 @Preview
 @Composable
-private fun ErrorPreview(
-    issue: ApiRequestIssue = ApiRequestIssue.NoSubscription
-) = BasePreview(
-    state = SyncDialogState.Error.Api(
-        issue = issue
-    )
-)
-
-@Preview
-@Composable
 private fun AccountErrorPreview() = BasePreview(
     state = SyncDialogState.Error.Api(
-        issue = ApiRequestIssue.NotAuthenticated
+        issue = SyncIssue.NotAuthenticated
     )
 )
 
@@ -52,10 +42,9 @@ private fun AccountErrorPreview() = BasePreview(
 @Composable
 private fun OtherErrorPreview() = BasePreview(
     state = SyncDialogState.Error.Api(
-        issue = ApiRequestIssue.Other(Throwable("Other issue occured"))
+        issue = SyncIssue.Other(Throwable("Other issue occurred"))
     )
 )
-
 
 @Preview
 @Composable
@@ -82,4 +71,3 @@ private fun ConflictLocalPreview() = BasePreview(
 private fun RemoteUnsupportedPreview() = BasePreview(
     state = SyncDialogState.Error.Unsupported
 )
-

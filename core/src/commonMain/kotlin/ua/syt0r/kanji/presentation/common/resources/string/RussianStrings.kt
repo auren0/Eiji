@@ -368,10 +368,9 @@ object RussianFeedbackStrings : FeedbackStrings {
         }
         "$screenName, запись $id"
     }
-    override val messageLabel: String = "Введите сообщение"
-    override val button: String = "Отправить"
-    override val successMessage: String = "Отзыв отправлен"
-    override val errorMessage: (String?) -> String = { "Ошибка: $it" }
+    override val githubIssuesDescription: String =
+        "Сообщения об ошибках, правки словаря и предложения по Eiji принимаются в GitHub Issues."
+    override val githubIssuesButton: String = "Открыть GitHub Issues"
 }
 
 object RussianSponsorStrings : SponsorStrings {
@@ -753,72 +752,78 @@ object RussianAccountScreenStrings : AccountScreenStrings {
 }
 
 object RussianSyncScreenStrings : SyncScreenStrings {
-    override val title = "Синхронизация (Preview)"
-    override val guideTitle: String = "Синхронизируйте прогресс между устройствами"
+    override val title = "Синхронизация Google Диск"
+    override val guideTitle = "Синхронизация через Google Диск"
+    override val googleDriveSubtitle = "Скрытая папка приложения (drive.appdata)"
     override val guideMessage =
-        "Автоматически загружайте данные в облако, храните резервную копию и продолжайте обучение на любом устройстве"
-    override val guideStepAccountTitle = "Создайте аккаунт и войдите"
-    override val guideStepAccountMessage: String = "Перейти в аккаунт"
-    override val guideStepSubscriptionTitle =
-        "В будущем может потребоваться платная подписка"
-    override val guideStepSubscriptionMessage: String =
-        "Бесплатно во время превью; следите за новостями на сервере Discord"
-    override val accountErrorMessage: String = "Проблема с аккаунтом"
+        "Войдите через Google, чтобы сохранять и синхронизировать колоды, прогресс SRS и настройки между устройствами в приватной папке вашего Google Диска."
+    override val offlineNote =
+        "Необязательно: Eiji полностью работает офлайн без входа. Доступ запрашивается только к собственной папке приложения."
+    override val signInButton = "Войти через Google"
+    override val signingInMessage = "Ожидание входа через Google..."
+    override val cancelSignInButton = "Отмена"
+    override val signOutButton = "Выйти"
+    override val connectedAccountTitle = "Google Диск подключён"
+    override val connectedAccountFallback = "Приватная папка приложения"
+    override val notConfiguredTitle = "Синхронизация Google не настроена"
+    override val notConfiguredMessage =
+        "Учётные данные Google OAuth для Desktop не заданы при сборке."
+    override val safetyBackupNote =
+        "Перед применением данных из облака автоматически сохраняется локальная резервная копия."
     override val syncButton = "Синхронизировать"
     override val statusTitle = "Статус"
-    override val statusMessageLoading = "Проверка обновлений на сервере..."
-    override val statusMessageDataDiffer = "Локальные и удалённые данные различаются"
-    override val statusMessageLocalNewer = "Можно выгрузить обновлённые данные"
-    override val statusMessageUpToDate = "Данные актуальны"
-    override val statusMessageError = "Ошибка"
-    override val statusMessageUploading = "Выгрузка"
-    override val statusMessageDownloading = "Загрузка"
-    override val statusMessageCanceled = "Отменено, нажмите синхронизацию для повтора"
+    override val statusMessageLoading = "Проверка обновлений на Google Диске..."
+    override val statusMessageDataDiffer = "Локальные и облачные данные различаются"
+    override val statusMessageLocalNewer = "Есть локальные изменения для выгрузки"
+    override val statusMessageUpToDate = "Синхронизировано с Google Диском"
+    override val statusMessageError = "Ошибка синхронизации"
+    override val statusMessageUploading = "Выгрузка на Google Диск..."
+    override val statusMessageDownloading = "Загрузка с Google Диска..."
+    override val statusMessageCanceled = "Отменено. Нажмите «Синхронизировать» для повтора."
     override val localDataTitle = "Локальные данные"
     override val localDataIdTemplate = "ID: %s"
-    override val localDataTimestampTemplate = "Время: %s"
+    override val localDataTimestampTemplate = "Обновлено: %s"
 
     override val errorNoConnectionTitle = "Нет подключения"
-    override val errorNoConnectionMessage = "Не удалось связаться с сервером"
-    override val errorSessionExpiredTitle = "Сессия истекла"
-    override val errorSessionExpiredMessage = "Нажмите, чтобы войти снова"
-    override val errorNoSubscriptionTitle = "Статус подписки устарел"
-    override val errorNoSubscriptionMessage = "Обновите статус подписки на экране аккаунта"
-    override val errorOtherTitle = "Ошибка"
+    override val errorNoConnectionMessage =
+        "Не удалось связаться с Google Диском. Локальный прогресс сохранён офлайн."
+    override val errorSessionExpiredTitle = "Авторизация истекла"
+    override val errorSessionExpiredMessage = "Войдите через Google снова, чтобы продолжить синхронизацию."
+    override val errorOtherTitle = "Ошибка синхронизации"
     override val errorOtherMessageFallback = "Неизвестная ошибка"
 }
 
 object RussianSyncDialogStrings : SyncDialogStrings {
-    override val title = "Синхронизация"
+    override val title = "Синхронизация Google Диск"
     override val buttonCancel = "Отмена"
-    override val buttonUpload = "Выгрузить"
-    override val buttonDownload = "Загрузить"
-    override val buttonAccount = "Аккаунт"
-    override val uploadingMessage = "Выгрузка..."
-    override val downloadingMessage = "Загрузка..."
-    override val conflictRemoteNewerTitle = "Найдены новые данные"
-    override val conflictRemoteNewerMessage = "Данные на сервере новее вашей локальной копии"
+    override val buttonUpload = "Выгрузить локальные"
+    override val buttonDownload = "Загрузить с Диска"
+    override val buttonSyncSettings = "Настройки синхронизации"
+    override val uploadingMessage = "Выгрузка копии на Google Диск..."
+    override val downloadingMessage = "Создание страховочной копии и восстановление с Google Диска..."
+    override val conflictRemoteNewerTitle = "В облаке есть более новые данные"
+    override val conflictRemoteNewerMessage =
+        "Резервная копия на Google Диске новее вашей локальной. Применить данные из облака?"
     override val conflictIncompatibleTitle = "Конфликт данных"
     override val conflictIncompatibleMessage =
-        "И локальные, и удалённые данные изменились с последней синхронизации; объединить их невозможно"
+        "Локальные и облачные данные разошлись и не могут быть объединены автоматически. Выберите, какую копию оставить."
+    override val conflictRemoteTimeLabel = "Время копии в облаке"
+    override val safetyBackupNotice =
+        "Перед применением облачных данных автоматически сохраняется локальная резервная копия."
     override val errorNoNetworkTitle = "Нет сети"
-    override val errorNoNetworkMessage = "Не удалось установить сетевое подключение"
-    override val errorNoSubscriptionTitle = "Подписка истекла"
-    override val errorNoSubscriptionMessage =
-        "Подписка истекла, синхронизация отключена. Обновите статус подписки на экране аккаунта"
-    override val errorNotAuthenticatedTitle = "Сессия истекла"
-    override val errorNotAuthenticatedMessage = "Войдите в аккаунт снова, чтобы продолжить"
+    override val errorNoNetworkMessage = "Не удалось подключиться к Google Диску."
+    override val errorNotAuthenticatedTitle = "Авторизация истекла"
+    override val errorNotAuthenticatedMessage = "Войдите через Google снова в настройках синхронизации."
     override val errorUnexpectedErrorTitle = "Неожиданная ошибка"
     override val errorUnexpectedErrorMessage = "Неизвестная проблема"
-    override val errorUnsupportedDataTitle = "Данные на сервере не поддерживаются"
+    override val errorUnsupportedDataTitle = "Формат данных в облаке не поддерживается"
     override val errorUnsupportedDataMessage =
-        "Данные на сервере созданы в более новой версии приложения и несовместимы с текущей версией. Обновите приложение или перезапишите данные на сервере локальной копией"
+        "Копия на Google Диске создана в более новой версии Eiji и несовместима с текущей. Обновите приложение или перезапишите облако локальной копией."
 }
 
 object RussianSyncSnackbarStrings : SyncSnackbarStrings {
     override val errorNoConnection = "Нет подключения"
-    override val errorNoSubscription = "Подписка истекла"
-    override val errorNotAuthenticated = "Сессия устарела"
+    override val errorNotAuthenticated = "Авторизация Google истекла"
     override val errorDataNotSupported = "Формат данных не поддерживается"
     override val errorMessageTemplate = "Ошибка синхронизации: %s"
     override val errorMessageNoReason = "Ошибка синхронизации"

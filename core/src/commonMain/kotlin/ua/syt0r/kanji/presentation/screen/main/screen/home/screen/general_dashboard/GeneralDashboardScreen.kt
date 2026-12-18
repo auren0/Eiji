@@ -8,9 +8,6 @@ import ua.syt0r.kanji.presentation.screen.main.MainDestination
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 import ua.syt0r.kanji.presentation.screen.main.screen.deck_picker.data.DeckPickerScreenConfiguration
 
-
-private const val DownloadsUrl = "https://kanji-dojo.com/"
-
 @Composable
 fun GeneralDashboardScreen(
     mainNavigationState: MainNavigationState,
@@ -34,9 +31,7 @@ fun GeneralDashboardScreen(
         },
         navigateToLetterPractice = { mainNavigationState.navigate(it) },
         navigateToVocabPractice = { mainNavigationState.navigate(it) },
-        downloadsClick = { uriHandler.openUri(DownloadsUrl) },
-        socialClick = { uriHandler.openUri(it.url) },
-        textAnalysisClick = { mainNavigationState.navigate(MainDestination.TextAnalysis) }
+        socialClick = { uriHandler.openUri(it.url) }
     )
 
 }

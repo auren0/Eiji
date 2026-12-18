@@ -29,8 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LinearProgressIndicator
 import io.github.composefluent.icons.Icons
-import io.github.composefluent.icons.regular.ArrowDownload
-import io.github.composefluent.icons.regular.BookSearch
 import io.github.composefluent.icons.regular.ChevronRight
 import io.github.composefluent.icons.regular.MoreVertical
 import io.github.composefluent.icons.regular.Checkmark
@@ -77,7 +75,6 @@ import ua.syt0r.kanji.core.srs.LetterPracticeType
 import ua.syt0r.kanji.core.srs.VocabPracticeType
 import ua.syt0r.kanji.dialog_apply
 import ua.syt0r.kanji.dialog_cancel
-import ua.syt0r.kanji.general_dashboard_downloads
 import ua.syt0r.kanji.general_dashboard_header_reviews
 import ua.syt0r.kanji.general_dashboard_header_streak_current
 import ua.syt0r.kanji.general_dashboard_header_streak_longest
@@ -88,7 +85,6 @@ import ua.syt0r.kanji.general_dashboard_study_target_empty
 import ua.syt0r.kanji.general_dashboard_study_target_no_decks
 import ua.syt0r.kanji.general_dashboard_study_target_nothing_left
 import ua.syt0r.kanji.general_dashboard_study_target_title
-import ua.syt0r.kanji.general_dashboard_text_analysis
 import ua.syt0r.kanji.general_dashboard_tutorial
 import ua.syt0r.kanji.presentation.common.AppDropdownMenu
 import ua.syt0r.kanji.presentation.common.AppDropdownMenuItem
@@ -127,9 +123,7 @@ fun GeneralDashboardScreenUI(
     navigateToCreateVocabDeck: () -> Unit,
     navigateToLetterPractice: (MainDestination.LetterPractice) -> Unit,
     navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
-    downloadsClick: () -> Unit,
-    socialClick: (SocialButton) -> Unit,
-    textAnalysisClick: () -> Unit
+    socialClick: (SocialButton) -> Unit
 ) {
 
     var showTutorialDialog by remember { mutableStateOf(false) }
@@ -167,19 +161,7 @@ fun GeneralDashboardScreenUI(
 
         EijiCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                SettingsRow(
-                    title = stringResource(Res.string.general_dashboard_text_analysis),
-                    icon = Icons.Regular.BookSearch,
-                    onClick = textAnalysisClick
-                )
-                SettingsRowDivider()
                 SocialButton(selected = socialClick)
-                SettingsRowDivider()
-                SettingsRow(
-                    title = stringResource(Res.string.general_dashboard_downloads),
-                    icon = Icons.Regular.ArrowDownload,
-                    onClick = downloadsClick
-                )
                 SettingsRowDivider()
                 SettingsRow(
                     title = stringResource(Res.string.general_dashboard_tutorial),

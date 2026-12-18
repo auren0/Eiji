@@ -1,5 +1,6 @@
 @file:OptIn(ExperimentalBuildToolsApi::class)
 
+import java.util.Properties
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 
 plugins {
@@ -84,13 +85,14 @@ kotlin {
                 api(libs.core.ktx)
                 api(libs.appcompat)
                 implementation(libs.media3.exoplayer)
+                implementation(libs.play.services.auth)
             }
         }
         val jvmMain by getting {
             dependencies {
                 implementation(compose.desktop.currentOs)
                 implementation(libs.sqldelight.jvm.sqlite.driver)
-                implementation(libs.ktor.server.netty)
+                implementation(libs.jna.platform)
                 implementation(libs.filekit.dialogs)
             }
         }
@@ -168,10 +170,27 @@ buildConfig {
         )
     }
 
+    val localProperties = Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) {
+            file.inputStream().use { load(it) }
+        }
+    }
+    val googleDesktopClientId = localProperties.getProperty("google.desktop.clientId") ?: ""
+    val googleDesktopClientSecret = localProperties.getProperty("google.desktop.clientSecret") ?: ""
+
     sourceSets.getByName("jvmMain") {
         buildConfigField(
             name = kanaVoiceFieldName,
             value = AppAssets.kanaVoiceWav.fileName
+        )
+        buildConfigField(
+            name = "googleDesktopClientId",
+            value = googleDesktopClientId
+        )
+        buildConfigField(
+            name = "googleDesktopClientSecret",
+            value = googleDesktopClientSecret
         )
     }
 

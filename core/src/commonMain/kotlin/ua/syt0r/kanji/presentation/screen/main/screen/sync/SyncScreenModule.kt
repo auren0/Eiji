@@ -8,7 +8,7 @@ val syncScreenModule = module {
     multiplatformViewModel<SyncScreenContract.ViewModel> {
         SyncScreenViewModel(
             coroutineScope = it.component1(),
-            accountManager = get(),
+            googleAuthManager = get(),
             syncManager = get(),
             appPreferences = get(),
             getLocalSyncDataInfoUseCase = get()

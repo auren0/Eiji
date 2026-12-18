@@ -349,10 +349,10 @@ object JapaneseBackupStrings : BackupStrings {
 object JapaneseFeedbackStrings : FeedbackStrings by EnglishFeedbackStrings {
     override val title: String = "フィードバック"
     override val topicTitle: String = "トピック"
-    override val messageLabel: String = "ここにフィードバックを入力してください"
-    override val button: String = "送信"
-    override val successMessage: String = "フィードバックを送信しました"
-    override val errorMessage: (String?) -> String = { "エラー: $it" }
+    override val topicGeneral: String = "全般"
+    override val githubIssuesDescription: String =
+        "Eijiの不具合報告、辞書の修正依頼、機能リクエストはGitHub Issuesで受け付けています。"
+    override val githubIssuesButton: String = "GitHub Issuesを開く"
 }
 
 object JapaneseSponsorStrings : SponsorStrings by EnglishSponsorStrings
@@ -729,74 +729,80 @@ object JapaneseAccountScreenStrings : AccountScreenStrings {
 }
 
 object JapaneseSyncScreenStrings : SyncScreenStrings {
-    override val title = "同期（プレビュー）"
-    override val guideTitle: String = "進捗をデバイス間で同期する"
+    override val title = "Googleドライブ同期"
+    override val guideTitle = "Googleドライブで学習進捗を同期"
+    override val googleDriveSubtitle = "アプリ専用データフォルダ (drive.appdata)"
     override val guideMessage =
-        "データを自動的にクラウドにアップロードし、バックアップとして保存し、すべてのデバイス間で同期を保つ"
-    override val guideStepAccountTitle = "アカウントを作成してログインする"
-    override val guideStepAccountMessage: String = "アカウント画面に移動する"
-    override val guideStepSubscriptionTitle =
-        "サブスクリプションを購入する（プレビュー期間中は無料）"
-    override val guideStepSubscriptionMessage: String =
-        "更新情報はDiscordで確認してください"
-    override val accountErrorMessage: String = "アカウントに問題があります"
+        "Googleにログインすると、ご自身のGoogleドライブのアプリ専用フォルダを使ってデッキ、SRSの進捗、設定を端末間でバックアップ・同期できます。"
+    override val offlineNote =
+        "任意：ログインなしでもEijiは完全にオフラインで利用できます。Eijiの専用フォルダ以外に一切アクセスしません。"
+    override val signInButton = "Googleでログイン"
+    override val signingInMessage = "Googleのログインを待機中..."
+    override val cancelSignInButton = "キャンセル"
+    override val signOutButton = "ログアウト"
+    override val connectedAccountTitle = "Googleドライブ接続済み"
+    override val connectedAccountFallback = "アプリ専用データフォルダ"
+    override val notConfiguredTitle = "Google同期が未設定です"
+    override val notConfiguredMessage =
+        "ビルド時にデスクトップ用のGoogle OAuth認証情報が設定されていません。"
+    override val safetyBackupNote =
+        "クラウドのデータを適用する前に、ローカルの安全バックアップが自動で保存されます。"
     override val syncButton = "今すぐ同期"
     override val statusTitle = "ステータス"
-    override val statusMessageLoading = "サーバーの更新を確認中..."
-    override val statusMessageDataDiffer = "ローカルデータとリモートデータが異なります"
-    override val statusMessageLocalNewer = "更新されたデータをアップロードできます"
-    override val statusMessageUpToDate = "サーバーと同期済み"
-    override val statusMessageError = "エラー"
-    override val statusMessageUploading = "アップロード中"
-    override val statusMessageDownloading = "ダウンロード中"
+    override val statusMessageLoading = "Googleドライブの更新を確認中..."
+    override val statusMessageDataDiffer = "ローカルデータとクラウドデータが異なります"
+    override val statusMessageLocalNewer = "アップロード可能なローカル変更があります"
+    override val statusMessageUpToDate = "Googleドライブと同期済み"
+    override val statusMessageError = "同期エラー"
+    override val statusMessageUploading = "Googleドライブにアップロード中..."
+    override val statusMessageDownloading = "Googleドライブからダウンロード中..."
     override val statusMessageCanceled =
-        "キャンセルされました。再開するには同期ボタンをクリックしてください"
+        "キャンセルされました。「今すぐ同期」をタップして再試行してください。"
     override val localDataTitle = "ローカルデータ"
     override val localDataIdTemplate = "ID: %s"
-    override val localDataTimestampTemplate = "タイムスタンプ: %s"
+    override val localDataTimestampTemplate = "更新日時: %s"
 
     override val errorNoConnectionTitle = "接続なし"
-    override val errorNoConnectionMessage = "サーバーにアクセスできませんでした"
-    override val errorSessionExpiredTitle = "セッションの有効期限が切れました"
-    override val errorSessionExpiredMessage = "再ログインするにはクリックしてください"
-    override val errorNoSubscriptionTitle = "サブスクリプションの状態が古いです"
-    override val errorNoSubscriptionMessage = "アカウント画面でサブスクリプションを更新してください"
-    override val errorOtherTitle = "エラー"
+    override val errorNoConnectionMessage =
+        "Googleドライブに接続できませんでした。ローカルのデータはオフラインで安全に保持されます。"
+    override val errorSessionExpiredTitle = "認証の有効期限切れ"
+    override val errorSessionExpiredMessage = "同期を再開するにはGoogleで再ログインしてください。"
+    override val errorOtherTitle = "同期エラー"
     override val errorOtherMessageFallback = "不明なエラー"
 }
 
 object JapaneseSyncDialogStrings : SyncDialogStrings {
-    override val title = "同期"
+    override val title = "Googleドライブ同期"
     override val buttonCancel = "キャンセル"
-    override val buttonUpload = "アップロード"
-    override val buttonDownload = "ダウンロード"
-    override val buttonAccount = "アカウント"
-    override val uploadingMessage = "アップロード中..."
-    override val downloadingMessage = "ダウンロード中..."
-    override val conflictRemoteNewerTitle = "新しいデータが見つかりました"
-    override val conflictRemoteNewerMessage = "サーバー上のデータはローカルコピーより新しいです"
+    override val buttonUpload = "ローカルをアップロード"
+    override val buttonDownload = "ドライブから復元"
+    override val buttonSyncSettings = "同期設定を開く"
+    override val uploadingMessage = "Googleドライブにバックアップをアップロード中..."
+    override val downloadingMessage = "ローカルの安全バックアップを作成し、Googleドライブから復元中..."
+    override val conflictRemoteNewerTitle = "新しいクラウドデータが見つかりました"
+    override val conflictRemoteNewerMessage =
+        "Googleドライブのバックアップはローカルより新しいです。クラウドデータを適用しますか？"
     override val conflictIncompatibleTitle = "データの競合"
     override val conflictIncompatibleMessage =
-        "リモートとローカルの両方のデータが変更されました。結果をマージできません"
+        "ローカルとGoogleドライブの両方でデータが変更されており、自動マージできません。残すデータを選択してください。"
+    override val conflictRemoteTimeLabel = "クラウドのバックアップ日時"
+    override val safetyBackupNotice =
+        "クラウドデータを適用する前に、ローカルの安全バックアップが自動で保存されます。"
     override val errorNoNetworkTitle = "ネットワークなし"
-    override val errorNoNetworkMessage = "ネットワーク接続を確立できませんでした"
-    override val errorNoSubscriptionTitle = "サブスクリプションの期限切れ"
-    override val errorNoSubscriptionMessage =
-        "サブスクリプションの期限が切れました。同期は無効になります。アカウント画面でサブスクリプションの状態を更新してください"
-    override val errorNotAuthenticatedTitle = "セッションの有効期限が切れました"
-    override val errorNotAuthenticatedMessage = "アカウントに再ログインしてください"
+    override val errorNoNetworkMessage = "Googleドライブに接続できませんでした。"
+    override val errorNotAuthenticatedTitle = "認証の有効期限切れ"
+    override val errorNotAuthenticatedMessage = "続行するには同期設定からGoogleで再ログインしてください。"
     override val errorUnexpectedErrorTitle = "予期しないエラー"
     override val errorUnexpectedErrorMessage = "不明な問題が発生しました"
-    override val errorUnsupportedDataTitle = "サーバー上のデータはサポートされていません"
+    override val errorUnsupportedDataTitle = "クラウドデータは非対応です"
     override val errorUnsupportedDataMessage =
-        "サーバー上のデータはアプリの新しいバージョンで作成されました。現在インストールされているバージョンと互換性がありません。データを取得するにはアプリを更新するか、ローカルデータをサーバーにアップロードしてください"
+        "Googleドライブのバックアップはより新しいバージョンのEijiで作成されており、このバージョンでは読み込めません。アプリを更新するか、ローカルデータで上書きしてください。"
 }
 
 object JapaneseSyncSnackbarStrings : SyncSnackbarStrings {
     override val errorNoConnection = "接続なし"
-    override val errorNoSubscription = "サブスクリプションの期限切れ"
-    override val errorNotAuthenticated = "ログインデータの有効期限切れ"
-    override val errorDataNotSupported = "リモートデータがサポートされていません"
+    override val errorNotAuthenticated = "Google認証の有効期限切れ"
+    override val errorDataNotSupported = "クラウドデータが非対応です"
     override val errorMessageTemplate = "同期エラー: %s"
     override val errorMessageNoReason = "同期エラー"
     override val actionButton = "詳細"

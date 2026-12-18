@@ -48,7 +48,6 @@ import io.github.composefluent.icons.regular.BookInformation
 import io.github.composefluent.icons.regular.Chat
 import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.regular.CloudSync
-import io.github.composefluent.icons.regular.PersonCircle
 import io.github.composefluent.icons.regular.Settings
 import io.github.composefluent.icons.regular.Storage
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
@@ -71,7 +70,6 @@ import kotlin.enums.EnumEntries
 fun SettingsScreenUI(
     state: State<ScreenState>,
     onBackupButtonClick: () -> Unit,
-    onAccountButtonClick: () -> Unit,
     onSyncButtonClick: () -> Unit,
     onFeedbackButtonClick: () -> Unit,
     onAboutButtonClick: () -> Unit,
@@ -124,8 +122,6 @@ fun SettingsScreenUI(
                 val dataAndSyncSection: @Composable () -> Unit = {
                     SettingsSectionCard(title = resolveString { settings.sectionDataAndSync }) {
                         SettingsBackupButton(onBackupButtonClick)
-                        SettingsRowDivider()
-                        SettingsAccountButton(onAccountButtonClick)
                         SettingsRowDivider()
                         SettingsSyncButton(onSyncButtonClick)
                         extraDataItems.forEach { item ->
@@ -261,16 +257,6 @@ fun SettingsBackupButton(onClick: () -> Unit) {
         title = resolveString { settings.backupTitle },
         description = resolveString { settings.backupDescription },
         icon = Icons.Regular.Storage,
-        onClick = onClick
-    )
-}
-
-@Composable
-fun SettingsAccountButton(onClick: () -> Unit) {
-    SettingsRow(
-        title = resolveString { settings.account },
-        description = resolveString { settings.accountDescription },
-        icon = Icons.Regular.PersonCircle,
         onClick = onClick
     )
 }

@@ -1,53 +1,59 @@
 package ua.syt0r.kanji.presentation.screen.main.features
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import io.github.composefluent.icons.Icons
-import io.github.composefluent.icons.regular.PersonCircle
-import io.github.composefluent.icons.regular.Dismiss
-import io.github.composefluent.icons.regular.CloudArrowDown
-import io.github.composefluent.icons.regular.CloudSync
-import io.github.composefluent.icons.regular.CloudArrowUp
-import io.github.composefluent.icons.regular.CloudError
-import androidx.compose.material3.ExperimentalMaterial3Api
-import ua.syt0r.kanji.presentation.common.ui.Icon
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ua.syt0r.kanji.core.ApiRequestIssue
+import io.github.composefluent.icons.Icons
+import io.github.composefluent.icons.regular.CloudArrowDown
+import io.github.composefluent.icons.regular.CloudArrowUp
+import io.github.composefluent.icons.regular.CloudError
+import io.github.composefluent.icons.regular.CloudSync
+import io.github.composefluent.icons.regular.Dismiss
+import kotlinx.datetime.format
 import ua.syt0r.kanji.core.sync.SyncConflictResolveStrategy
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncIssue
+import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
-import ua.syt0r.kanji.presentation.common.clickable
 import ua.syt0r.kanji.presentation.common.copyCentered
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.pressScale
+import ua.syt0r.kanji.presentation.common.ui.Icon
 import ua.syt0r.kanji.presentation.screen.main.SyncDialogState
 
-
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SyncDialog(
     state: State<SyncDialogState>,
     cancelSync: () -> Unit,
     resolveConflict: (SyncConflictResolveStrategy) -> Unit,
-    navigateToAccount: () -> Unit
+    navigateToSyncSettings: () -> Unit
 ) {
 
     val strings = resolveString { syncDialog }
@@ -108,10 +114,24 @@ fun SyncDialog(
                     else -> error("Unexpected diffType[${currentState.diffType}] for conflict state")
                 }
 
+                val subtitle = buildString {
+                    append(message)
+                    currentState.remoteDataTime?.let {
+                        append("\n\n")
+                        append(strings.conflictRemoteTimeLabel)
+                        append(": ")
+                        append(it.format(CommonDateTimeFormat))
+                    }
+                    append("\n")
+                    append(strings.safetyBackupNotice)
+                }
+
                 MessageLayout(
                     title = title,
-                    message = message,
-                    imageVector = Icons.Regular.CloudSync
+                    message = subtitle,
+                    imageVector = Icons.Regular.CloudSync,
+                    iconTint = MaterialTheme.colorScheme.primary,
+                    iconContainerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             }
             dialogButtons = {
@@ -119,7 +139,8 @@ fun SyncDialog(
                     DialogButton(
                         onClick = { resolveConflict(SyncConflictResolveStrategy.UploadLocal) },
                         imageVector = Icons.Regular.CloudArrowUp,
-                        label = strings.buttonUpload
+                        label = strings.buttonUpload,
+                        emphasized = false
                     )
                 }
 
@@ -132,7 +153,8 @@ fun SyncDialog(
                     DialogButton(
                         onClick = { resolveConflict(SyncConflictResolveStrategy.DownloadRemote) },
                         imageVector = Icons.Regular.CloudArrowDown,
-                        label = strings.buttonDownload
+                        label = strings.buttonDownload,
+                        emphasized = true
                     )
                 }
                 DialogButton(
@@ -149,22 +171,17 @@ fun SyncDialog(
                 val message: String
 
                 when (val issue = currentState.issue) {
-                    ApiRequestIssue.NoConnection -> {
+                    SyncIssue.NoConnection -> {
                         title = strings.errorNoNetworkTitle
                         message = strings.errorNoNetworkMessage
                     }
 
-                    ApiRequestIssue.NoSubscription -> {
-                        title = strings.errorNoSubscriptionTitle
-                        message = strings.errorNoSubscriptionMessage
+                    SyncIssue.NotAuthenticated -> {
+                        title = strings.errorNotAuthenticatedTitle
+                        message = strings.errorNotAuthenticatedMessage
                     }
 
-                    ApiRequestIssue.NotAuthenticated -> {
-                        title = strings.errorNoNetworkTitle
-                        message = strings.errorNoNetworkMessage
-                    }
-
-                    is ApiRequestIssue.Other -> {
+                    is SyncIssue.Other -> {
                         title = strings.errorUnexpectedErrorTitle
                         message = issue.throwable.message ?: strings.errorUnexpectedErrorMessage
                     }
@@ -173,21 +190,19 @@ fun SyncDialog(
                 MessageLayout(
                     title = title,
                     message = message,
-                    imageVector = Icons.Regular.CloudError
+                    imageVector = Icons.Regular.CloudError,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    iconContainerColor = MaterialTheme.colorScheme.errorContainer
                 )
             }
             dialogButtons = {
-                when (currentState.issue) {
-                    ApiRequestIssue.NoSubscription,
-                    ApiRequestIssue.NotAuthenticated -> {
-                        DialogButton(
-                            onClick = navigateToAccount,
-                            imageVector = Icons.Regular.PersonCircle,
-                            label = strings.buttonAccount
-                        )
-                    }
-
-                    else -> Unit
+                if (currentState.issue == SyncIssue.NotAuthenticated) {
+                    DialogButton(
+                        onClick = navigateToSyncSettings,
+                        imageVector = Icons.Regular.CloudSync,
+                        label = strings.buttonSyncSettings,
+                        emphasized = true
+                    )
                 }
                 DialogButton(
                     onClick = cancelSync,
@@ -202,6 +217,9 @@ fun SyncDialog(
                 MessageLayout(
                     title = strings.errorUnsupportedDataTitle,
                     message = strings.errorUnsupportedDataMessage,
+                    imageVector = Icons.Regular.CloudError,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    iconContainerColor = MaterialTheme.colorScheme.errorContainer
                 )
             }
             dialogButtons = {
@@ -224,10 +242,10 @@ fun SyncDialog(
         title = { Text(strings.title) },
         content = {
             Column(
-                modifier = Modifier
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
             ) {
                 dialogContent()
-                Spacer(Modifier.height(Dimens.ContentPaddingSmall))
+                Spacer(Modifier.height(Dimens.SpacingMid))
                 dialogButtons()
             }
         },
@@ -236,30 +254,48 @@ fun SyncDialog(
 
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun DialogButton(
     onClick: () -> Unit,
     imageVector: ImageVector,
-    label: String
+    label: String,
+    emphasized: Boolean = false
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val bgColor = if (emphasized) {
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val contentColor = if (emphasized) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
-            .clickable(onClick)
-            .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingBig),
+            .pressScale(interactionSource, pressedScale = 0.98f)
+            .clip(RoundedCornerShape(Dimens.RadiusMedium))
+            .background(bgColor)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = LocalIndication.current,
+                onClick = onClick
+            )
+            .padding(horizontal = Dimens.SpacingLarge, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+        horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
     ) {
         Icon(
             imageVector = imageVector,
-            contentDescription = null
+            contentDescription = null,
+            tint = contentColor
         )
         Text(
             text = label,
-            modifier = Modifier,
-            style = MaterialTheme.typography.labelLarge.copyCentered()
+            style = MaterialTheme.typography.labelLarge.copyCentered(),
+            color = contentColor
         )
     }
 }
@@ -270,24 +306,38 @@ private fun LoadingLayout(
     message: String
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingBig),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Dimens.SpacingBig)
+            .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingSmall)
     ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = null,
-            modifier = Modifier.size(60.dp),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
-        androidx.compose.material.LinearProgressIndicator(
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(Dimens.RadiusCard))
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+        }
+        LinearProgressIndicator(
+            modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.primary,
-            backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
+            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             strokeCap = StrokeCap.Round
         )
-        Text(message)
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -295,7 +345,9 @@ private fun LoadingLayout(
 private fun MessageLayout(
     title: String,
     message: String,
-    imageVector: ImageVector = Icons.Regular.CloudSync
+    imageVector: ImageVector = Icons.Regular.CloudSync,
+    iconTint: Color = MaterialTheme.colorScheme.primary,
+    iconContainerColor: Color = MaterialTheme.colorScheme.primaryContainer
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -303,18 +355,26 @@ private fun MessageLayout(
             .fillMaxWidth()
             .padding(horizontal = Dimens.SpacingBig)
     ) {
-
-        Icon(
-            imageVector = imageVector,
-            contentDescription = null,
+        Box(
             modifier = Modifier
-                .padding(bottom = Dimens.ContentPaddingSmall)
-                .size(60.dp)
-        )
+                .padding(bottom = Dimens.SpacingBig)
+                .size(56.dp)
+                .clip(RoundedCornerShape(Dimens.RadiusCard))
+                .background(iconContainerColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = imageVector,
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = iconTint
+            )
+        }
 
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = Dimens.SpacingSmall)
         )
 
@@ -322,7 +382,7 @@ private fun MessageLayout(
             text = message,
             style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

@@ -26,7 +26,14 @@ import ua.syt0r.kanji.core.notification.ReminderNotificationHandleScheduledActio
 import ua.syt0r.kanji.core.notification.ReminderNotificationManager
 import ua.syt0r.kanji.core.notification.ReminderNotificationScheduler
 import ua.syt0r.kanji.core.sync.AndroidSyncBackupFileProvider
+import ua.syt0r.kanji.core.sync.AndroidSyncSafetyBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupFileProvider
+import ua.syt0r.kanji.core.sync.google.AndroidGoogleAuthActivityBridge
+import ua.syt0r.kanji.core.sync.google.AndroidGoogleAuthManager
+import ua.syt0r.kanji.core.sync.google.AndroidGoogleAuthTokenStorage
+import ua.syt0r.kanji.core.sync.google.GoogleAuthManager
+import ua.syt0r.kanji.core.sync.google.GoogleAuthTokenStorage
 import ua.syt0r.kanji.core.theme_manager.ThemeManager
 import ua.syt0r.kanji.core.tts.AndroidKanaTtsManager
 import ua.syt0r.kanji.core.tts.KanaTtsManager
@@ -47,6 +54,30 @@ actual val platformComponentsModule: Module = module {
     factory<SyncBackupFileProvider> {
         AndroidSyncBackupFileProvider(
             context = androidContext()
+        )
+    }
+
+    factory<SyncSafetyBackupFileProvider> {
+        AndroidSyncSafetyBackupFileProvider(
+            context = androidContext()
+        )
+    }
+
+    single { AndroidGoogleAuthActivityBridge() }
+
+    single<GoogleAuthTokenStorage> {
+        AndroidGoogleAuthTokenStorage(
+            context = androidContext()
+        )
+    }
+
+    single<GoogleAuthManager> {
+        AndroidGoogleAuthManager(
+            context = androidContext(),
+            activityBridge = get(),
+            tokenStorage = get(),
+            appPreferences = get(),
+            httpClient = get()
         )
     }
 

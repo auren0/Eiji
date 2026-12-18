@@ -121,13 +121,18 @@ interface SyncScreenStrings {
     val title: String
 
     val guideTitle: String
+    val googleDriveSubtitle: String
     val guideMessage: String
-    val guideStepAccountTitle: String
-    val guideStepAccountMessage: String
-    val guideStepSubscriptionTitle: String
-    val guideStepSubscriptionMessage: String
-
-    val accountErrorMessage: String
+    val offlineNote: String
+    val signInButton: String
+    val signingInMessage: String
+    val cancelSignInButton: String
+    val signOutButton: String
+    val connectedAccountTitle: String
+    val connectedAccountFallback: String
+    val notConfiguredTitle: String
+    val notConfiguredMessage: String
+    val safetyBackupNote: String
 
     val statusTitle: String
     val statusMessageLoading: String
@@ -149,8 +154,6 @@ interface SyncScreenStrings {
     val errorNoConnectionMessage: String
     val errorSessionExpiredTitle: String
     val errorSessionExpiredMessage: String
-    val errorNoSubscriptionTitle: String
-    val errorNoSubscriptionMessage: String
     val errorOtherTitle: String
     val errorOtherMessageFallback: String
 
@@ -161,17 +164,17 @@ interface SyncDialogStrings {
     val buttonCancel: String
     val buttonUpload: String
     val buttonDownload: String
-    val buttonAccount: String
+    val buttonSyncSettings: String
     val uploadingMessage: String
     val downloadingMessage: String
     val conflictRemoteNewerTitle: String
     val conflictRemoteNewerMessage: String
     val conflictIncompatibleTitle: String
     val conflictIncompatibleMessage: String
+    val conflictRemoteTimeLabel: String
+    val safetyBackupNotice: String
     val errorNoNetworkTitle: String
     val errorNoNetworkMessage: String
-    val errorNoSubscriptionTitle: String
-    val errorNoSubscriptionMessage: String
     val errorNotAuthenticatedTitle: String
     val errorNotAuthenticatedMessage: String
     val errorUnexpectedErrorTitle: String
@@ -182,7 +185,6 @@ interface SyncDialogStrings {
 
 interface SyncSnackbarStrings {
     val errorNoConnection: String
-    val errorNoSubscription: String
     val errorNotAuthenticated: String
     val errorDataNotSupported: String
     val errorMessageTemplate: String
@@ -211,12 +213,8 @@ interface FeedbackStrings {
     val topicTitle: String
     val topicGeneral: String
     val topicExpression: (id: Long, screen: FeedbackScreen) -> String
-    val messageLabel: String
-    val messageSupportingText: (messageLength: Int, maxLength: Int) -> String
-        get() = { messageLength, maxLength -> "$messageLength/$maxLength" }
-    val button: String
-    val successMessage: String
-    val errorMessage: (String?) -> String
+    val githubIssuesDescription: String
+    val githubIssuesButton: String
 }
 
 interface HomeStrings {

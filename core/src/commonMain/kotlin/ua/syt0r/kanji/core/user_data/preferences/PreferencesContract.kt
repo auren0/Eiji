@@ -10,11 +10,6 @@ interface PreferencesContract {
 
     interface AppPreferences {
 
-        val refreshToken: SuspendedProperty<String?>
-        val idToken: SuspendedProperty<String?>
-        val userInfo: SuspendedProperty<PreferencesUserInfo?>
-        val subscriptionAlert: SuspendedProperty<String?>
-
         val localDataId: SuspendedProperty<String>
         val localDataTimestamp: SuspendedProperty<Instant?>
         val lastSyncedDataInfo: SuspendedProperty<PreferencesSyncDataInfo?>
@@ -120,12 +115,4 @@ data class PreferencesSyncDataInfo(
     val dataId: String,
     val dataVersion: Long,
     val dataTimestamp: Long?
-)
-
-
-@Serializable
-data class PreferencesUserInfo(
-    val email: String,
-    val subscriptionEnabled: Boolean,
-    val subscriptionDue: Long?
 )

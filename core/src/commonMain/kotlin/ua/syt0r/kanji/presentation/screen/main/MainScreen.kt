@@ -77,9 +77,9 @@ fun MainScreen(
         state = viewModel.syncDialogState.collectAsState(),
         cancelSync = viewModel::cancelSync,
         resolveConflict = viewModel::resolveSyncConflict,
-        navigateToAccount = {
+        navigateToSyncSettings = {
             viewModel.cancelSync()
-            navigationState.navigate(MainDestination.Account())
+            navigationState.navigate(MainDestination.Sync)
         }
     )
 

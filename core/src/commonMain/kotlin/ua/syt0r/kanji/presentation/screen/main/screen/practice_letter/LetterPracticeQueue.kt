@@ -32,14 +32,16 @@ class DefaultLetterPracticeQueue(
     reviewHistoryRepository: ReviewHistoryRepository,
     srsScheduler: SrsScheduler,
     private val getQueueItemDataUseCase: GetLetterPracticeQueueItemDataUseCase,
-    analyticsManager: AnalyticsManager
+    analyticsManager: AnalyticsManager,
+    onSessionFinished: () -> Unit = {}
 ) : BaseLetterPracticeQueue(
     practiceScope = coroutineScope,
     timeUtils = timeUtils,
     srsScheduler = srsScheduler,
     srsCardRepository = srsCardRepository,
     reviewHistoryRepository = reviewHistoryRepository,
-    analyticsManager = analyticsManager
+    analyticsManager = analyticsManager,
+    onSessionFinished = onSessionFinished
 ), LetterPracticeQueue {
 
     override suspend fun LetterPracticeQueueItemDescriptor.toQueueItem(): LetterPracticeQueueItem {

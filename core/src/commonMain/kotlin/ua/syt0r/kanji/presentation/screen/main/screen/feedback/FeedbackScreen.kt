@@ -1,23 +1,21 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.feedback
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import ua.syt0r.kanji.presentation.getMultiplatformViewModel
+import androidx.compose.ui.platform.LocalUriHandler
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
+
+const val EijiGithubIssuesUrl = "https://github.com/auren0/Eiji/issues"
 
 @Composable
 fun FeedbackScreen(
     feedbackTopic: FeedbackTopic,
-    mainNavigationState: MainNavigationState,
-    viewModel: FeedbackScreenContract.ViewModel = getMultiplatformViewModel()
+    mainNavigationState: MainNavigationState
 ) {
+    val uriHandler = LocalUriHandler.current
 
     FeedbackScreenUI(
         feedbackTopic = feedbackTopic,
-        feedbackState = viewModel.feedbackState.collectAsState(),
-        errorFlow = viewModel.errorFlow,
         navigateBack = { mainNavigationState.navigateBack() },
-        submitFeedback = { viewModel.sendFeedback(it) }
+        openGithubIssues = { url -> uriHandler.openUri(url) }
     )
-
 }

@@ -368,10 +368,9 @@ object EnglishFeedbackStrings : FeedbackStrings {
         }
         "$screenName, expression $id"
     }
-    override val messageLabel: String = "Enter feedback here"
-    override val button: String = "Send"
-    override val successMessage: String = "Feedback sent"
-    override val errorMessage: (String?) -> String = { "Error: $it" }
+    override val githubIssuesDescription: String =
+        "Bug reports, dictionary fixes, and feature requests for Eiji are tracked on GitHub Issues."
+    override val githubIssuesButton: String = "Open GitHub Issues"
 }
 
 object EnglishSponsorStrings : SponsorStrings {
@@ -785,74 +784,79 @@ object EnglishAccountScreenStrings : AccountScreenStrings {
 }
 
 object EnglishSyncScreenStrings : SyncScreenStrings {
-    override val title = "Sync (Preview)"
-    override val guideTitle: String = "Sync Your Progress Across Devices"
+    override val title = "Google Drive Sync"
+    override val guideTitle = "Sync Progress via Google Drive"
+    override val googleDriveSubtitle = "Private app data folder (drive.appdata)"
     override val guideMessage =
-        "Automatically upload your data to the cloud, keep it as a backup and stay in sync across all your devices"
-    override val guideStepAccountTitle = "Create account and sign in"
-    override val guideStepAccountMessage: String = "Go to account"
-    override val guideStepSubscriptionTitle =
-        "Might require a paid subscription in future"
-    override val guideStepSubscriptionMessage: String =
-        "Free during preview until further notice, follow announcements on our Discord server for updates"
-    override val accountErrorMessage: String = "There's an error with your account"
+        "Sign in with Google to back up and sync your decks, SRS progress, and settings across your devices using your own Google Drive app folder."
+    override val offlineNote =
+        "Optional: Eiji works completely offline without signing in. Only Eiji's private app folder is accessed."
+    override val signInButton = "Sign in with Google"
+    override val signingInMessage = "Waiting for Google sign-in..."
+    override val cancelSignInButton = "Cancel"
+    override val signOutButton = "Sign out"
+    override val connectedAccountTitle = "Google Drive Connected"
+    override val connectedAccountFallback = "Private app data folder"
+    override val notConfiguredTitle = "Google Sync Not Configured"
+    override val notConfiguredMessage =
+        "Desktop Google OAuth credentials were not provided at build time."
+    override val safetyBackupNote =
+        "A local safety backup is automatically saved before applying any remote data."
     override val syncButton = "Sync now"
     override val statusTitle = "Status"
-    override val statusMessageLoading = "Checking server for updates..."
-    override val statusMessageDataDiffer = "Local and remote data differs"
-    override val statusMessageLocalNewer = "Can upload updated data"
-    override val statusMessageUpToDate = "Up to date with the server"
-    override val statusMessageError = "Error"
-    override val statusMessageUploading = "Uploading"
-    override val statusMessageDownloading = "Downloading"
-    override val statusMessageCanceled = "Canceled, click on sync button to restart"
+    override val statusMessageLoading = "Checking Google Drive for updates..."
+    override val statusMessageDataDiffer = "Local and cloud data differ"
+    override val statusMessageLocalNewer = "Local changes ready to upload"
+    override val statusMessageUpToDate = "Up to date with Google Drive"
+    override val statusMessageError = "Sync error"
+    override val statusMessageUploading = "Uploading to Google Drive..."
+    override val statusMessageDownloading = "Downloading from Google Drive..."
+    override val statusMessageCanceled = "Canceled. Tap Sync now to try again."
     override val localDataTitle = "Local Data"
     override val localDataIdTemplate = "ID: %s"
-    override val localDataTimestampTemplate = "Timestamp: %s"
+    override val localDataTimestampTemplate = "Updated: %s"
 
     override val errorNoConnectionTitle = "No Connection"
-    override val errorNoConnectionMessage = "Couldn't access the server"
-    override val errorSessionExpiredTitle = "Session Expired"
-    override val errorSessionExpiredMessage = "Click to sign in again"
-    override val errorNoSubscriptionTitle = "Subscription status outdated"
-    override val errorNoSubscriptionMessage = "Update your subscription status on account screen"
-    override val errorOtherTitle = "Error"
+    override val errorNoConnectionMessage = "Couldn't reach Google Drive. Your local progress is safe offline."
+    override val errorSessionExpiredTitle = "Authorization Expired"
+    override val errorSessionExpiredMessage = "Sign in with Google again to resume syncing."
+    override val errorOtherTitle = "Sync Error"
     override val errorOtherMessageFallback = "Unknown error"
 }
 
 object EnglishSyncDialogStrings : SyncDialogStrings {
-    override val title = "Sync"
+    override val title = "Google Drive Sync"
     override val buttonCancel = "Cancel"
-    override val buttonUpload = "Upload"
-    override val buttonDownload = "Download"
-    override val buttonAccount = "Account"
-    override val uploadingMessage = "Uploading..."
-    override val downloadingMessage = "Downloading..."
-    override val conflictRemoteNewerTitle = "New Data Found"
-    override val conflictRemoteNewerMessage = "Data on the server is newer than your local copy"
-    override val conflictIncompatibleTitle = "Data Conflict"
+    override val buttonUpload = "Upload local"
+    override val buttonDownload = "Download from Drive"
+    override val buttonSyncSettings = "Open Sync Settings"
+    override val uploadingMessage = "Uploading backup to Google Drive..."
+    override val downloadingMessage = "Saving local safety backup and restoring from Google Drive..."
+    override val conflictRemoteNewerTitle = "Newer Cloud Data Found"
+    override val conflictRemoteNewerMessage =
+        "The backup on Google Drive is newer than your local copy. Apply the cloud backup?"
+    override val conflictIncompatibleTitle = "Sync Conflict"
     override val conflictIncompatibleMessage =
-        "Both remote and local data were changed since the last sync, result can't be merged"
+        "Local and Google Drive data have diverged and cannot be merged automatically. Choose which copy to keep."
+    override val conflictRemoteTimeLabel = "Cloud backup time"
+    override val safetyBackupNotice =
+        "Before applying cloud data, a local safety backup is saved automatically."
     override val errorNoNetworkTitle = "No Network"
-    override val errorNoNetworkMessage = "Couldn't establish network connection"
-    override val errorNoSubscriptionTitle = "Subscription Expired"
-    override val errorNoSubscriptionMessage =
-        "Your subscription has expired, sync will be disabled, refresh your subscription status on the Account screen"
-    override val errorNotAuthenticatedTitle = "Session Expired"
-    override val errorNotAuthenticatedMessage = "Sign in to your account again to continue"
+    override val errorNoNetworkMessage = "Couldn't connect to Google Drive."
+    override val errorNotAuthenticatedTitle = "Authorization Expired"
+    override val errorNotAuthenticatedMessage = "Sign in with Google again in Sync settings to continue."
     override val errorUnexpectedErrorTitle = "Unexpected Error"
     override val errorUnexpectedErrorMessage = "Unknown issue"
-    override val errorUnsupportedDataTitle = "Data on the server is unsupported"
+    override val errorUnsupportedDataTitle = "Cloud Data Is Unsupported"
     override val errorUnsupportedDataMessage =
-        "The data on the server was created using the newer version of the application and is not compatible with the currently installed version. Update the app to retrieve your data or upload your local data to the server"
+        "The backup on Google Drive was created by a newer version of Eiji and cannot be opened by this version. Update the app or overwrite it with your local copy."
 }
 
 object EnglishSyncSnackbarStrings : SyncSnackbarStrings {
-    override val errorNoConnection = "No Connection"
-    override val errorNoSubscription = "Subscription expired"
-    override val errorNotAuthenticated = "Sign in data expired"
-    override val errorDataNotSupported = "Remote data unsupported"
-    override val errorMessageTemplate = "Sync Error: %s"
-    override val errorMessageNoReason = "Sync Error"
+    override val errorNoConnection = "No connection"
+    override val errorNotAuthenticated = "Google authorization expired"
+    override val errorDataNotSupported = "Cloud data unsupported"
+    override val errorMessageTemplate = "Sync error: %s"
+    override val errorMessageNoReason = "Sync error"
     override val actionButton = "Details"
 }

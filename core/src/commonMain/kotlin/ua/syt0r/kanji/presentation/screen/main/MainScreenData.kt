@@ -3,8 +3,8 @@ package ua.syt0r.kanji.presentation.screen.main
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarVisuals
 import kotlinx.datetime.LocalDateTime
-import ua.syt0r.kanji.core.ApiRequestIssue
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncIssue
 
 data class MainSnackbarNotification(
     override val message: String,
@@ -30,7 +30,7 @@ sealed interface SyncDialogState {
 
     sealed interface Error : SyncDialogState {
         data object Unsupported : Error
-        data class Api(val issue: ApiRequestIssue) : Error
+        data class Api(val issue: SyncIssue) : Error
     }
 
 }
