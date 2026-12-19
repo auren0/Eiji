@@ -2,9 +2,13 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -15,6 +19,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,8 +53,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
@@ -1029,10 +1038,26 @@ private fun DockedTopIndicatorNavigationBar(
         animationSpec = indicatorFloatSpringSpec(reducedMotion),
         label = "topIndicatorIndex"
     )
+    val interactionSources = remember(availableTabs) {
+        availableTabs.map { MutableInteractionSource() }
+    }
+    val pressedStates = interactionSources.map { it.collectIsPressedAsState().value }
+    val isAnyPressed = pressedStates.any { it }
+    val indicatorPressProgress by animateFloatAsState(
+        targetValue = if (!reducedMotion && isAnyPressed) 1f else 0f,
+        animationSpec = when {
+            reducedMotion -> snap()
+            isAnyPressed -> tween(durationMillis = 80, easing = Motion.EmphasizedDecelerate)
+            else -> tween(durationMillis = 180, easing = Motion.StandardEasing)
+        },
+        label = "topIndicatorPressProgress"
+    )
+    val colorScheme = MaterialTheme.colorScheme
+    val isDark = colorScheme.background.luminance() < 0.5f
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = colorScheme.surfaceContainerLow,
         tonalElevation = 0.dp
     ) {
         Box(
@@ -1047,7 +1072,7 @@ private fun DockedTopIndicatorNavigationBar(
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
                     .height(1.dp)
-                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    .background(colorScheme.outlineVariant.copy(alpha = 0.45f))
             )
 
             EqualSlotBarLayout(
@@ -1060,29 +1085,83 @@ private fun DockedTopIndicatorNavigationBar(
                         (slotWidthPx - 16.dp.roundToPx()).coerceIn(24.dp.roundToPx(), 40.dp.roundToPx())
                     }
                 },
-                indicatorHeight = { with(density) { 3.dp.roundToPx() } },
+                indicatorHeight = { with(density) { 16.dp.roundToPx() } },
                 indicatorTopY = { _, _ -> 0 },
                 indicator = {
+                    val primaryColor = colorScheme.primary
+                    val glowAlpha = if (reducedMotion) 0f else indicatorPressProgress * (if (isDark) 0.42f else 0.30f)
+                    val thicknessDp = (3f + 1.5f * indicatorPressProgress).dp
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp))
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
+                            .drawBehind {
+                                if (glowAlpha > 0.001f) {
+                                    drawRect(
+                                        brush = Brush.radialGradient(
+                                            colors = listOf(
+                                                primaryColor.copy(alpha = glowAlpha),
+                                                primaryColor.copy(alpha = glowAlpha * 0.35f),
+                                                Color.Transparent
+                                            ),
+                                            center = Offset(size.width / 2f, 0f),
+                                            radius = maxOf(size.width * 0.65f, size.height)
+                                        )
+                                    )
+                                }
+                            },
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(thicknessDp)
+                                .clip(RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp))
+                                .background(primaryColor)
+                        )
+                    }
                 },
                 tabsContent = {
                     Row(
                         modifier = Modifier.fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        availableTabs.forEach { tab ->
+                        availableTabs.forEachIndexed { index, tab ->
                             val isSelected = tab == selectedTab
-                            val interactionSource = remember { MutableInteractionSource() }
+                            val interactionSource = interactionSources[index]
+                            val isPressed = pressedStates[index]
+                            val pressScale by animateFloatAsState(
+                                targetValue = if (!reducedMotion && isPressed) 0.88f else 1f,
+                                animationSpec = when {
+                                    reducedMotion -> snap()
+                                    isPressed -> spring(dampingRatio = 0.75f, stiffness = 400f)
+                                    else -> spring(dampingRatio = 0.55f, stiffness = 480f)
+                                },
+                                label = "topIndicatorPressScale"
+                            )
+                            var wasSelected by remember { mutableStateOf(isSelected) }
+                            val iconPopScale = remember { Animatable(1f) }
+                            LaunchedEffect(isSelected, reducedMotion) {
+                                if (isSelected && !wasSelected && !reducedMotion) {
+                                    iconPopScale.snapTo(0.85f)
+                                    iconPopScale.animateTo(
+                                        targetValue = 1f,
+                                        animationSpec = keyframes {
+                                            durationMillis = 250
+                                            0.85f at 0
+                                            1.05f at 140 using FastOutSlowInEasing
+                                            1.0f at 250 using FastOutSlowInEasing
+                                        }
+                                    )
+                                } else if (!isSelected || reducedMotion) {
+                                    iconPopScale.snapTo(1f)
+                                }
+                                wasSelected = isSelected
+                            }
                             val contentColor by animateColorAsState(
                                 targetValue = if (isSelected) {
-                                    MaterialTheme.colorScheme.primary
+                                    colorScheme.primary
                                 } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    colorScheme.onSurfaceVariant
                                 },
                                 animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
                                 label = "topIndicatorTabColor"
@@ -1094,10 +1173,9 @@ private fun DockedTopIndicatorNavigationBar(
                                     .weight(1f)
                                     .fillMaxHeight()
                                     .heightIn(min = 48.dp)
-                                    .pressScale(interactionSource, pressedScale = 0.94f)
                                     .clickable(
                                         interactionSource = interactionSource,
-                                        indication = LocalIndication.current,
+                                        indication = null,
                                         onClick = { onTabSelected(tab) }
                                     )
                                     .testTag(tab.buttonTestTag),
@@ -1110,8 +1188,20 @@ private fun DockedTopIndicatorNavigationBar(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 2.dp, vertical = 4.dp)
+                                            .graphicsLayer {
+                                                scaleX = pressScale
+                                                scaleY = pressScale
+                                            }
                                     ) {
-                                        tab.iconContent(isSelected)
+                                        Box(
+                                            modifier = Modifier.graphicsLayer {
+                                                scaleX = iconPopScale.value
+                                                scaleY = iconPopScale.value
+                                            },
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            tab.iconContent(isSelected)
+                                        }
                                         AnimatedNavBarLabel(
                                             visible = showLabel,
                                             text = resolveString(tab.titleResolver),
