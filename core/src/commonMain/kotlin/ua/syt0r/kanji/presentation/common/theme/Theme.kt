@@ -194,6 +194,11 @@ fun AppTheme(
         colorScheme = colors,
         typography = appTypography,
         content = {
+            PlatformWindowThemeEffect(
+                isDarkTheme = effectiveDark,
+                surfaceColor = colors.surface,
+                onSurfaceColor = colors.onSurface
+            )
             val hapticIndication = rememberHapticIndication(
                 delegate = LocalIndication.current,
                 hapticFeedback = appHapticFeedback

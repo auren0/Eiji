@@ -2,6 +2,7 @@ package ua.syt0r.kanji.desktopApp
 
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -16,6 +17,7 @@ import ua.syt0r.kanji.core.theme_manager.refreshDesktopSystemAccentAsync
 import ua.syt0r.kanji.di.appModules
 import ua.syt0r.kanji.presentation.KanjiDojoApp
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.LocalDesktopWindow
 import ua.syt0r.kanji.presentation.screen.main.screen.credits.GetCreditLibrariesUseCase
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
@@ -52,9 +54,11 @@ fun main(args: Array<String>) = application {
             onDispose { window.removeWindowFocusListener(listener) }
         }
 
-        KanjiDojoApp(
-            windowSizeClass = calculateWindowSizeClass()
-        )
+        CompositionLocalProvider(LocalDesktopWindow provides window) {
+            KanjiDojoApp(
+                windowSizeClass = calculateWindowSizeClass()
+            )
+        }
 
     }
 
