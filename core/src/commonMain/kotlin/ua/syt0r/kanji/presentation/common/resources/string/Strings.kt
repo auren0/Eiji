@@ -137,6 +137,7 @@ interface SyncScreenStrings {
     val safetyBackupNote: String
 
     val statusTitle: String
+    val statusMessageIdle: String
     val statusMessageLoading: String
     val statusMessageDataDiffer: String
     val statusMessageLocalNewer: String
@@ -159,6 +160,16 @@ interface SyncScreenStrings {
     val errorOtherTitle: String
     val errorOtherMessageFallback: String
 
+    val safetyBackupsTitle: String
+    val safetyBackupsSubtitle: String
+    val safetyBackupsEmpty: String
+    val safetyBackupRestoreButton: String
+    val safetyBackupRestoreConfirmTitle: String
+    val safetyBackupRestoreConfirmMessage: String
+    val safetyBackupRestoreConfirmButton: String
+    val safetyBackupRestoreSuccess: String
+    val safetyBackupRestoreError: String
+
 }
 
 interface SyncDialogStrings {
@@ -173,6 +184,16 @@ interface SyncDialogStrings {
     val conflictRemoteNewerMessage: String
     val conflictIncompatibleTitle: String
     val conflictIncompatibleMessage: String
+    val conflictConfirmUploadTitle: String
+    val conflictConfirmUploadMessage: String
+    val conflictLocalEmptyWarning: String
+    val conflictRemoteEmptyWarning: String
+    val conflictLocalSectionTitle: String
+    val conflictRemoteSectionTitle: String
+    val conflictCountsTemplate: String
+    val conflictCountsUnknown: String
+    val conflictNoRemoteBackup: String
+    val conflictUpdatedTemplate: String
     val conflictRemoteTimeLabel: String
     val safetyBackupNotice: String
     val errorNoNetworkTitle: String

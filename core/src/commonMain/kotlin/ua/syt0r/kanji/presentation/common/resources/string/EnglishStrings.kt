@@ -809,6 +809,7 @@ object EnglishSyncScreenStrings : SyncScreenStrings {
         "A local safety backup is automatically saved before applying any remote data."
     override val syncButton = "Sync now"
     override val statusTitle = "Status"
+    override val statusMessageIdle = "Auto-sync is disabled. Tap Sync now to sync manually."
     override val statusMessageLoading = "Checking Google Drive for updates..."
     override val statusMessageDataDiffer = "Local and cloud data differ"
     override val statusMessageLocalNewer = "Local changes ready to upload"
@@ -827,6 +828,18 @@ object EnglishSyncScreenStrings : SyncScreenStrings {
     override val errorSessionExpiredMessage = "Sign in with Google again to resume syncing."
     override val errorOtherTitle = "Sync Error"
     override val errorOtherMessageFallback = "Unknown error"
+
+    override val safetyBackupsTitle = "Restore from Safety Backup"
+    override val safetyBackupsSubtitle =
+        "Automatic local backups saved before applying remote data"
+    override val safetyBackupsEmpty = "No local safety backups found."
+    override val safetyBackupRestoreButton = "Restore"
+    override val safetyBackupRestoreConfirmTitle = "Restore Safety Backup?"
+    override val safetyBackupRestoreConfirmMessage =
+        "Your current local data will be replaced with the backup from %s (%s)."
+    override val safetyBackupRestoreConfirmButton = "Restore"
+    override val safetyBackupRestoreSuccess = "Safety backup restored."
+    override val safetyBackupRestoreError = "Restore failed: %s"
 }
 
 object EnglishSyncDialogStrings : SyncDialogStrings {
@@ -843,6 +856,19 @@ object EnglishSyncDialogStrings : SyncDialogStrings {
     override val conflictIncompatibleTitle = "Sync Conflict"
     override val conflictIncompatibleMessage =
         "Local and Google Drive data have diverged and cannot be merged automatically. Choose which copy to keep."
+    override val conflictConfirmUploadTitle = "Confirm Upload to Google Drive"
+    override val conflictConfirmUploadMessage =
+        "Review local and cloud data before uploading."
+    override val conflictLocalEmptyWarning =
+        "Warning: local data is empty (0 decks, 0 reviews). Uploading may overwrite cloud progress with empty data."
+    override val conflictRemoteEmptyWarning =
+        "Warning: cloud data is empty (0 decks, 0 reviews). Downloading will clear your local progress."
+    override val conflictLocalSectionTitle = "This device (Local)"
+    override val conflictRemoteSectionTitle = "Google Drive (Cloud)"
+    override val conflictCountsTemplate = "Decks: %s · Reviews: %s"
+    override val conflictCountsUnknown = "Decks / Reviews: unknown (older backup)"
+    override val conflictNoRemoteBackup = "No cloud backup yet"
+    override val conflictUpdatedTemplate = "Updated: %s"
     override val conflictRemoteTimeLabel = "Cloud backup time"
     override val safetyBackupNotice =
         "Before applying cloud data, a local safety backup is saved automatically."

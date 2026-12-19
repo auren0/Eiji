@@ -1,22 +1,40 @@
 import io.ktor.utils.io.ByteReadChannel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.Instant
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 import ua.syt0r.kanji.core.backup.BackupInfo
 import ua.syt0r.kanji.core.backup.BackupManager
 import ua.syt0r.kanji.core.file.PlatformFile
 import ua.syt0r.kanji.core.file.PlatformFileHandler
+import ua.syt0r.kanji.core.logger.LoggerConfiguration
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 import ua.syt0r.kanji.core.sync.CurrentSyncDataVersion
+import ua.syt0r.kanji.core.sync.DefaultSyncManager
+import ua.syt0r.kanji.core.sync.JvmSyncSafetyBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncConflictResolveStrategy
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncDataSummary
+import ua.syt0r.kanji.core.sync.SyncFeatureState
 import ua.syt0r.kanji.core.sync.SyncIntent
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupEntry
 import ua.syt0r.kanji.core.sync.SyncSafetyBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.sync.google.DefaultGoogleDriveSyncApi
+import ua.syt0r.kanji.core.sync.google.GoogleAuthManager
+import ua.syt0r.kanji.core.sync.google.GoogleAuthState
 import ua.syt0r.kanji.core.sync.google.GoogleDriveSyncApi
 import ua.syt0r.kanji.core.sync.google.JvmGoogleAuthTokenStorage
 import ua.syt0r.kanji.core.sync.google.RemoteSyncFile
@@ -26,20 +44,20 @@ import ua.syt0r.kanji.core.sync.use_case.ApplySyncResult
 import ua.syt0r.kanji.core.sync.use_case.CreateTrackingChangesSyncStateUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultApplyRemoteSyncDataUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultHandleSyncIntentUseCase
+import ua.syt0r.kanji.core.sync.use_case.DefaultUploadSyncDataUseCase
 import ua.syt0r.kanji.core.sync.use_case.GetLocalSyncDataInfoUseCase
+import ua.syt0r.kanji.core.sync.use_case.GetLocalSyncDataSummaryUseCase
+import ua.syt0r.kanji.core.sync.use_case.HandleSyncIntentUseCase
 import ua.syt0r.kanji.core.sync.use_case.RefreshSyncStateUseCase
 import ua.syt0r.kanji.core.sync.use_case.SyncStateRefreshResult
 import ua.syt0r.kanji.core.sync.use_case.UploadSyncDataResult
 import ua.syt0r.kanji.core.sync.use_case.UploadSyncDataUseCase
 import ua.syt0r.kanji.core.sync.use_case.computeSyncDataDiffType
+import ua.syt0r.kanji.core.sync.use_case.isSafeDirectUpload
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSyncDataInfo
 import java.io.File
 import java.nio.file.Files
-import org.koin.core.context.startKoin
-import org.koin.core.context.stopKoin
-import org.koin.dsl.module
-import ua.syt0r.kanji.core.logger.LoggerConfiguration
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -89,9 +107,182 @@ class GoogleSyncTest {
     }
 
     @Test
-    fun `autoSync never applies remote data silently on RemoteNewer or Incompatible`(): Unit = runBlocking {
+    fun `isSafeDirectUpload blocks empty local, unknown remote summary, or shrinking counts`() {
+        val empty = SyncDataSummary(decksCount = 0, reviewsCount = 0)
+        val small = SyncDataSummary(decksCount = 2, reviewsCount = 50)
+        val large = SyncDataSummary(decksCount = 5, reviewsCount = 200)
+
+        assertFalse(isSafeDirectUpload(empty, empty))
+        assertFalse(isSafeDirectUpload(empty, small))
+        assertFalse(isSafeDirectUpload(large, null))
+        assertFalse(isSafeDirectUpload(small, large))
+        assertFalse(isSafeDirectUpload(SyncDataSummary(5, 100), SyncDataSummary(5, 200)))
+        assertFalse(isSafeDirectUpload(SyncDataSummary(4, 300), SyncDataSummary(5, 200)))
+        assertTrue(isSafeDirectUpload(large, small))
+        assertTrue(isSafeDirectUpload(large, large))
+    }
+
+    @Test
+    fun `autoSync is disabled on start and after practice`(): Unit = runBlocking {
+        val receivedIntents = mutableListOf<SyncIntent>()
+        val fakeAuth = object : GoogleAuthManager {
+            override val state: StateFlow<GoogleAuthState> =
+                MutableStateFlow(GoogleAuthState.SignedIn("user@example.com"))
+            override val isConfigured: Boolean = true
+            override fun signIn() = Unit
+            override fun cancelSignIn() = Unit
+            override fun signOut() = Unit
+            override suspend fun getAccessToken(forceRefresh: Boolean) = Result.success("token")
+            override suspend fun onAuthInvalidated() = Unit
+        }
+        val fakeHandler = object : HandleSyncIntentUseCase {
+            override suspend fun invoke(coroutineScope: CoroutineScope, intent: SyncIntent): Flow<SyncState> {
+                receivedIntents += intent
+                return flowOf(SyncState.Idle)
+            }
+        }
+
+        val syncManager = DefaultSyncManager(
+            googleAuthManager = fakeAuth,
+            handleSyncIntentUseCase = fakeHandler,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        delay(50)
+        val enabled = assertIs<SyncFeatureState.Enabled>(syncManager.state.value)
+        assertEquals(SyncState.Idle, enabled.state.value)
+        assertTrue(receivedIntents.isEmpty(), "Auto-sync on start/sign-in must not run")
+
+        syncManager.syncAfterPractice()
+        delay(50)
+        assertTrue(receivedIntents.isEmpty(), "Auto-sync after practice must not run")
+        Unit
+    }
+
+    @Test
+    fun `empty local DB or NoRemoteData never uploads without confirmation showing counts`(): Unit = runBlocking {
+        val local = PreferencesSyncDataInfo("id-1", CurrentSyncDataVersion, 2000L)
+        val emptyLocalSummary = SyncDataSummary(decksCount = 0, reviewsCount = 0)
+        val nonEmptyLocalSummary = SyncDataSummary(decksCount = 3, reviewsCount = 80)
+        var uploadCalled = false
+        var applyCalled = false
+
+        fun makeHandler(refreshResult: SyncStateRefreshResult) = DefaultHandleSyncIntentUseCase(
+            refreshSyncStateUseCase = object : RefreshSyncStateUseCase {
+                override suspend fun invoke() = refreshResult
+            },
+            uploadSyncDataUseCase = object : UploadSyncDataUseCase {
+                override suspend fun invoke(): UploadSyncDataResult {
+                    uploadCalled = true
+                    return UploadSyncDataResult.Success
+                }
+            },
+            applyRemoteSyncDataUseCase = object : ApplyRemoteSyncDataUseCase {
+                override suspend fun invoke(): ApplySyncResult {
+                    applyCalled = true
+                    return ApplySyncResult.Success
+                }
+            },
+            createTrackingChangesSyncStateUseCase = object : CreateTrackingChangesSyncStateUseCase {
+                override suspend fun invoke(coroutineScope: CoroutineScope) =
+                    SyncState.TrackingChanges.WithRemoteData(MutableStateFlow(false))
+            }
+        )
+
+        // 1. NoRemoteData + empty local -> ConfirmUpload conflict, never uploads directly
+        val emptyNoRemoteHandler = makeHandler(
+            SyncStateRefreshResult.NoRemoteData(
+                localDataInfo = local,
+                cachedDataInfo = null,
+                localSummary = emptyLocalSummary
+            )
+        )
+        val autoStates = emptyNoRemoteHandler(this, SyncIntent.AutoSync).toList()
+        assertEquals(SyncState.Idle, autoStates.last())
+        assertFalse(uploadCalled)
+
+        val manualEmptyStates = emptyNoRemoteHandler(this, SyncIntent.Sync).toList()
+        val emptyConflict = assertIs<SyncState.Conflict>(manualEmptyStates.last())
+        assertEquals(SyncDataDiffType.ConfirmUpload, emptyConflict.diffType)
+        assertEquals(emptyLocalSummary, emptyConflict.localSummary)
+        assertNull(emptyConflict.remoteSummary)
+        assertFalse(uploadCalled)
+
+        // 2. NoRemoteData + non-empty local -> ConfirmUpload conflict showing counts before first upload
+        val nonEmptyNoRemoteHandler = makeHandler(
+            SyncStateRefreshResult.NoRemoteData(
+                localDataInfo = local,
+                cachedDataInfo = null,
+                localSummary = nonEmptyLocalSummary
+            )
+        )
+        val manualFirstUploadStates = nonEmptyNoRemoteHandler(this, SyncIntent.Sync).toList()
+        val firstConflict = assertIs<SyncState.Conflict>(manualFirstUploadStates.last())
+        assertEquals(SyncDataDiffType.ConfirmUpload, firstConflict.diffType)
+        assertEquals(nonEmptyLocalSummary, firstConflict.localSummary)
+        assertFalse(uploadCalled)
+
+        // 3. LocalNewer but local is EMPTY over non-empty cloud -> ConfirmUpload, never silently uploads
+        val remote = PreferencesSyncDataInfo("id-1", CurrentSyncDataVersion, 1000L)
+        val remoteSummary = SyncDataSummary(decksCount = 4, reviewsCount = 250)
+        val emptyOverRemoteHandler = makeHandler(
+            SyncStateRefreshResult.WithRemoteData(
+                diffType = SyncDataDiffType.LocalNewer,
+                localDataInfo = local,
+                cachedDataInfo = remote,
+                remoteDataInfo = remote,
+                localSummary = emptyLocalSummary,
+                remoteSummary = remoteSummary
+            )
+        )
+        val emptyOverRemoteStates = emptyOverRemoteHandler(this, SyncIntent.Sync).toList()
+        val emptyOverRemoteConflict = assertIs<SyncState.Conflict>(emptyOverRemoteStates.last())
+        assertEquals(SyncDataDiffType.ConfirmUpload, emptyOverRemoteConflict.diffType)
+        assertEquals(emptyLocalSummary, emptyOverRemoteConflict.localSummary)
+        assertEquals(remoteSummary, emptyOverRemoteConflict.remoteSummary)
+        assertFalse(uploadCalled)
+
+        // 4. LocalNewer with unknown (legacy) remote summary -> ConfirmUpload, never silently uploads
+        val unknownRemoteHandler = makeHandler(
+            SyncStateRefreshResult.WithRemoteData(
+                diffType = SyncDataDiffType.LocalNewer,
+                localDataInfo = local,
+                cachedDataInfo = remote,
+                remoteDataInfo = remote,
+                localSummary = nonEmptyLocalSummary,
+                remoteSummary = null
+            )
+        )
+        val unknownRemoteStates = unknownRemoteHandler(this, SyncIntent.Sync).toList()
+        val unknownConflict = assertIs<SyncState.Conflict>(unknownRemoteStates.last())
+        assertEquals(SyncDataDiffType.ConfirmUpload, unknownConflict.diffType)
+        assertNull(unknownConflict.remoteSummary)
+        assertFalse(uploadCalled)
+
+        // 5. LocalNewer with clearly growing non-empty local vs known remote -> allowed on manual Sync
+        val safeGrowingHandler = makeHandler(
+            SyncStateRefreshResult.WithRemoteData(
+                diffType = SyncDataDiffType.LocalNewer,
+                localDataInfo = local,
+                cachedDataInfo = remote,
+                remoteDataInfo = remote,
+                localSummary = SyncDataSummary(decksCount = 4, reviewsCount = 260),
+                remoteSummary = remoteSummary
+            )
+        )
+        val safeStates = safeGrowingHandler(this, SyncIntent.Sync).toList()
+        assertIs<SyncState.TrackingChanges.WithRemoteData>(safeStates.last())
+        assertTrue(uploadCalled)
+        assertFalse(applyCalled)
+        Unit
+    }
+
+    @Test
+    fun `never applies remote data without conflict dialog showing both sides counts`(): Unit = runBlocking {
         val local = PreferencesSyncDataInfo("id-1", CurrentSyncDataVersion, 1000L)
         val remote = PreferencesSyncDataInfo("id-1", CurrentSyncDataVersion, 2000L)
+        val localSummary = SyncDataSummary(decksCount = 5, reviewsCount = 300)
+        val remoteSummary = SyncDataSummary(decksCount = 0, reviewsCount = 0)
         var applyCalled = false
         var uploadCalled = false
 
@@ -101,7 +292,9 @@ class GoogleSyncTest {
                     diffType = SyncDataDiffType.RemoteNewer,
                     localDataInfo = local,
                     cachedDataInfo = local,
-                    remoteDataInfo = remote
+                    remoteDataInfo = remote,
+                    localSummary = localSummary,
+                    remoteSummary = remoteSummary
                 )
             },
             uploadSyncDataUseCase = object : UploadSyncDataUseCase {
@@ -117,24 +310,123 @@ class GoogleSyncTest {
                 }
             },
             createTrackingChangesSyncStateUseCase = object : CreateTrackingChangesSyncStateUseCase {
-                override suspend fun invoke(coroutineScope: kotlinx.coroutines.CoroutineScope) =
-                    SyncState.TrackingChanges.WithRemoteData(kotlinx.coroutines.flow.MutableStateFlow(false))
+                override suspend fun invoke(coroutineScope: CoroutineScope) =
+                    SyncState.TrackingChanges.WithRemoteData(MutableStateFlow(false))
             }
         )
 
         val autoStates = handler(this, SyncIntent.AutoSync).toList()
-        assertIs<SyncState.Conflict>(autoStates.last())
+        assertEquals(SyncState.Idle, autoStates.last())
         assertFalse(applyCalled)
         assertFalse(uploadCalled)
 
         val manualStates = handler(this, SyncIntent.Sync).toList()
-        assertIs<SyncState.Conflict>(manualStates.last())
+        val conflict = assertIs<SyncState.Conflict>(manualStates.last())
+        assertEquals(SyncDataDiffType.RemoteNewer, conflict.diffType)
+        assertEquals(localSummary, conflict.localSummary)
+        assertEquals(remoteSummary, conflict.remoteSummary)
         assertFalse(applyCalled)
 
         val resolveStates = handler(this, SyncIntent.ResolveConflict(SyncConflictResolveStrategy.DownloadRemote)).toList()
         assertTrue(applyCalled)
         assertIs<SyncState.TrackingChanges.WithRemoteData>(resolveStates.last())
         Unit
+    }
+
+    @Test
+    fun `uploadSyncData backs up previous cloud version before overwriting and aborts if backup fails`(): Unit = runBlocking {
+        val tempDir = Files.createTempDirectory("eiji-upload-sync-test").toFile()
+        try {
+            val backupFile = PlatformFile(File(tempDir, "sync.zip"))
+            val existingRemote = RemoteSyncFile(
+                fileId = "cloud-file-1",
+                syncDataInfo = PreferencesSyncDataInfo("id-1", CurrentSyncDataVersion, 1000L),
+                summary = SyncDataSummary(decksCount = 3, reviewsCount = 100)
+            )
+            val localMeta = PreferencesSyncDataInfo("id-1", CurrentSyncDataVersion, 2000L)
+            val localSummary = SyncDataSummary(decksCount = 4, reviewsCount = 150)
+
+            val callOrder = mutableListOf<String>()
+            var failCloudBackup = false
+            var uploadedSummary: SyncDataSummary? = null
+
+            val fakeDrive = object : GoogleDriveSyncApi {
+                override suspend fun getRemoteSyncFile() = Result.success(existingRemote)
+                override suspend fun downloadSyncFile(fileId: String) = error("Not called directly")
+                override suspend fun backupRemoteSyncFile(remoteFile: RemoteSyncFile): Result<Unit> {
+                    callOrder += "backupRemote:${remoteFile.fileId}"
+                    return if (failCloudBackup) {
+                        Result.failure(IllegalStateException("Drive backup failed"))
+                    } else {
+                        Result.success(Unit)
+                    }
+                }
+
+                override suspend fun uploadSyncFile(
+                    existingFileId: String?,
+                    syncDataInfo: PreferencesSyncDataInfo,
+                    summary: SyncDataSummary,
+                    zipBytes: ByteArray,
+                    extraFileIdsToDelete: List<String>
+                ): Result<RemoteSyncFile> {
+                    callOrder += "upload:$existingFileId"
+                    uploadedSummary = summary
+                    return Result.success(RemoteSyncFile(existingFileId ?: "new-id", syncDataInfo, summary))
+                }
+            }
+
+            val fakeBackup = object : BackupManager {
+                override suspend fun backupTo(location: PlatformFile) {
+                    location.javaFile.writeBytes(byteArrayOf(0x50, 0x4B, 0x03, 0x04))
+                }
+
+                override suspend fun readInfoFrom(location: PlatformFile) = error("Not used")
+                override suspend fun restoreFrom(location: PlatformFile) = error("Not used")
+            }
+
+            val fakeFileHandler = object : PlatformFileHandler {
+                override fun read(file: PlatformFile) = ByteReadChannel(file.javaFile.readBytes())
+                override suspend fun write(file: PlatformFile, channel: ByteReadChannel) = Unit
+                override fun delete(file: PlatformFile) {
+                    file.javaFile.delete()
+                }
+            }
+
+            val lastSyncedProp = InMemorySuspendedProperty<PreferencesSyncDataInfo?>(null)
+            val prefs = createFakePrefs(lastSyncedProp = lastSyncedProp)
+
+            val useCase = DefaultUploadSyncDataUseCase(
+                getLocalSyncDataInfoUseCase = object : GetLocalSyncDataInfoUseCase {
+                    override suspend fun invoke() = localMeta
+                },
+                getLocalSyncDataSummaryUseCase = object : GetLocalSyncDataSummaryUseCase {
+                    override suspend fun invoke() = localSummary
+                },
+                appPreferences = prefs,
+                googleDriveSyncApi = fakeDrive,
+                syncBackupFileProvider = object : SyncBackupFileProvider {
+                    override fun invoke() = backupFile
+                },
+                platformFileHandler = fakeFileHandler,
+                backupManager = fakeBackup
+            )
+
+            // Success case: cloud backup MUST run BEFORE upload
+            val ok = useCase()
+            assertIs<UploadSyncDataResult.Success>(ok)
+            assertEquals(listOf("backupRemote:cloud-file-1", "upload:cloud-file-1"), callOrder)
+            assertEquals(localSummary, uploadedSummary)
+            assertEquals(localMeta, lastSyncedProp.get())
+
+            // Failure case: if cloud backup fails, upload MUST NOT happen
+            callOrder.clear()
+            failCloudBackup = true
+            val failed = useCase()
+            assertIs<UploadSyncDataResult.Fail>(failed)
+            assertEquals(listOf("backupRemote:cloud-file-1"), callOrder)
+        } finally {
+            tempDir.deleteRecursively()
+        }
     }
 
     @Test
@@ -155,9 +447,12 @@ class GoogleSyncTest {
                     ByteReadChannel(byteArrayOf(1, 2, 3, 4))
                 )
 
+                override suspend fun backupRemoteSyncFile(remoteFile: RemoteSyncFile) = error("Not used")
+
                 override suspend fun uploadSyncFile(
                     existingFileId: String?,
                     syncDataInfo: PreferencesSyncDataInfo,
+                    summary: SyncDataSummary,
                     zipBytes: ByteArray,
                     extraFileIdsToDelete: List<String>
                 ) = error("Not used")
@@ -193,17 +488,7 @@ class GoogleSyncTest {
             val localIdProp = InMemorySuspendedProperty("local-id")
             val localTsProp = InMemorySuspendedProperty<Instant?>(Instant.fromEpochMilliseconds(1000L))
             val lastSyncedProp = InMemorySuspendedProperty<PreferencesSyncDataInfo?>(null)
-            val prefs = java.lang.reflect.Proxy.newProxyInstance(
-                PreferencesContract.AppPreferences::class.java.classLoader,
-                arrayOf(PreferencesContract.AppPreferences::class.java)
-            ) { _, method, _ ->
-                when (method.name) {
-                    "getLocalDataId" -> localIdProp
-                    "getLocalDataTimestamp" -> localTsProp
-                    "getLastSyncedDataInfo" -> lastSyncedProp
-                    else -> error("Unexpected call: ${method.name}")
-                }
-            } as PreferencesContract.AppPreferences
+            val prefs = createFakePrefs(localIdProp, localTsProp, lastSyncedProp)
 
             val useCase = DefaultApplyRemoteSyncDataUseCase(
                 googleDriveSyncApi = fakeDrive,
@@ -216,6 +501,7 @@ class GoogleSyncTest {
                 },
                 syncSafetyBackupFileProvider = object : SyncSafetyBackupFileProvider {
                     override fun invoke() = safetyFile
+                    override fun listBackups(): List<SyncSafetyBackupEntry> = emptyList()
                 },
                 platformFileHandler = fakeFileHandler,
                 backupManager = fakeBackup
@@ -230,6 +516,30 @@ class GoogleSyncTest {
             assertTrue(safetyFile.javaFile.exists(), "Local safety backup must persist after restore")
             assertFalse(syncFile.javaFile.exists(), "Temporary downloaded sync file should be cleaned up")
             assertEquals(remoteMeta, lastSyncedProp.get())
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `safety backup provider lists backups newest first with timestamps and sizes`() {
+        val tempDir = Files.createTempDirectory("eiji-safety-list-test").toFile()
+        try {
+            val backupDir = File(tempDir, "sync_safety_backups").apply { mkdirs() }
+            File(backupDir, "pre_sync_1000.zip").writeBytes(ByteArray(128))
+            File(backupDir, "pre_sync_3000.zip").writeBytes(ByteArray(512))
+            File(backupDir, "pre_sync_2000.zip").writeBytes(ByteArray(256))
+            File(backupDir, "ignored.txt").writeText("not a zip")
+
+            val provider = JvmSyncSafetyBackupFileProvider(dataDirectoryProvider = { tempDir })
+            val list = provider.listBackups()
+
+            assertEquals(3, list.size)
+            assertEquals("pre_sync_3000.zip", list[0].fileName)
+            assertEquals(3000L, list[0].timestampMillis)
+            assertEquals(512L, list[0].sizeBytes)
+            assertEquals("pre_sync_2000.zip", list[1].fileName)
+            assertEquals("pre_sync_1000.zip", list[2].fileName)
         } finally {
             tempDir.deleteRecursively()
         }
@@ -267,7 +577,6 @@ class GoogleSyncTest {
             val loaded = storage.load()
             assertEquals(data, loaded)
 
-            // Verify no file on disk contains plaintext token
             tempDir.listFiles().orEmpty().forEach { file ->
                 val raw = file.readBytes().decodeToString()
                 assertFalse(raw.contains(secretToken), "Token must not be stored in plaintext on disk")
@@ -281,6 +590,24 @@ class GoogleSyncTest {
         }
     }
 
+    private fun createFakePrefs(
+        localIdProp: InMemorySuspendedProperty<String> = InMemorySuspendedProperty("local-id"),
+        localTsProp: InMemorySuspendedProperty<Instant?> = InMemorySuspendedProperty(Instant.fromEpochMilliseconds(1000L)),
+        lastSyncedProp: InMemorySuspendedProperty<PreferencesSyncDataInfo?> = InMemorySuspendedProperty(null)
+    ): PreferencesContract.AppPreferences {
+        return java.lang.reflect.Proxy.newProxyInstance(
+            PreferencesContract.AppPreferences::class.java.classLoader,
+            arrayOf(PreferencesContract.AppPreferences::class.java)
+        ) { _, method, _ ->
+            when (method.name) {
+                "getLocalDataId" -> localIdProp
+                "getLocalDataTimestamp" -> localTsProp
+                "getLastSyncedDataInfo" -> lastSyncedProp
+                else -> error("Unexpected call: ${method.name}")
+            }
+        } as PreferencesContract.AppPreferences
+    }
+
     private class InMemorySuspendedProperty<T>(private var current: T) : SuspendedProperty<T> {
         override val key: String = "test"
         private val flow = MutableSharedFlow<T>(extraBufferCapacity = 4)
@@ -291,6 +618,7 @@ class GoogleSyncTest {
             current = value
             flow.tryEmit(value)
         }
+
         override suspend fun backup(): kotlinx.serialization.json.JsonPrimitive? = null
         override suspend fun restore(value: kotlinx.serialization.json.JsonPrimitive) = Unit
     }

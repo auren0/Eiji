@@ -3,6 +3,7 @@ package ua.syt0r.kanji.core.sync.use_case
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.sync.CurrentSyncDataVersion
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncDataSummary
 import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.google.GoogleDriveSyncApi
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
@@ -15,14 +16,18 @@ interface RefreshSyncStateUseCase {
 sealed interface SyncStateRefreshResult {
 
     data class NoRemoteData(
-        val localDataInfo: PreferencesSyncDataInfo
+        val localDataInfo: PreferencesSyncDataInfo,
+        val cachedDataInfo: PreferencesSyncDataInfo?,
+        val localSummary: SyncDataSummary
     ) : SyncStateRefreshResult
 
     data class WithRemoteData(
         val diffType: SyncDataDiffType,
         val localDataInfo: PreferencesSyncDataInfo,
         val cachedDataInfo: PreferencesSyncDataInfo?,
-        val remoteDataInfo: PreferencesSyncDataInfo
+        val remoteDataInfo: PreferencesSyncDataInfo,
+        val localSummary: SyncDataSummary,
+        val remoteSummary: SyncDataSummary?
     ) : SyncStateRefreshResult
 
     data class Error(
@@ -34,6 +39,7 @@ sealed interface SyncStateRefreshResult {
 class DefaultRefreshSyncStateUseCase(
     private val appPreferences: PreferencesContract.AppPreferences,
     private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase,
+    private val getLocalSyncDataSummaryUseCase: GetLocalSyncDataSummaryUseCase,
     private val googleDriveSyncApi: GoogleDriveSyncApi
 ) : RefreshSyncStateUseCase {
 
@@ -41,11 +47,16 @@ class DefaultRefreshSyncStateUseCase(
         Logger.logMethod()
         return googleDriveSyncApi.getRemoteSyncFile().mapCatching { remoteFile ->
             val localSyncDataInfo = getLocalSyncDataInfoUseCase()
+            val localSummary = getLocalSyncDataSummaryUseCase()
+            val cachedRemoteSyncDataInfo = appPreferences.lastSyncedDataInfo.get()
             if (remoteFile == null) {
-                return@mapCatching SyncStateRefreshResult.NoRemoteData(localSyncDataInfo)
+                return@mapCatching SyncStateRefreshResult.NoRemoteData(
+                    localDataInfo = localSyncDataInfo,
+                    cachedDataInfo = cachedRemoteSyncDataInfo,
+                    localSummary = localSummary
+                )
             }
 
-            val cachedRemoteSyncDataInfo = appPreferences.lastSyncedDataInfo.get()
             val remoteSyncDataInfo = remoteFile.syncDataInfo
                 ?: return@mapCatching SyncStateRefreshResult.WithRemoteData(
                     diffType = SyncDataDiffType.Incompatible,
@@ -55,7 +66,9 @@ class DefaultRefreshSyncStateUseCase(
                         dataId = "",
                         dataVersion = CurrentSyncDataVersion,
                         dataTimestamp = null
-                    )
+                    ),
+                    localSummary = localSummary,
+                    remoteSummary = remoteFile.summary
                 )
 
             val diffType = computeSyncDataDiffType(
@@ -69,7 +82,9 @@ class DefaultRefreshSyncStateUseCase(
                 diffType = diffType,
                 localDataInfo = localSyncDataInfo,
                 cachedDataInfo = cachedRemoteSyncDataInfo,
-                remoteDataInfo = remoteSyncDataInfo
+                remoteDataInfo = remoteSyncDataInfo,
+                localSummary = localSummary,
+                remoteSummary = remoteFile.summary
             )
         }.getOrElse {
             SyncStateRefreshResult.Error(SyncIssue.classify(it))

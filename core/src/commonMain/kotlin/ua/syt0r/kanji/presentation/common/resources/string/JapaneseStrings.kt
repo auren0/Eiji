@@ -754,6 +754,7 @@ object JapaneseSyncScreenStrings : SyncScreenStrings {
         "クラウドのデータを適用する前に、ローカルの安全バックアップが自動で保存されます。"
     override val syncButton = "今すぐ同期"
     override val statusTitle = "ステータス"
+    override val statusMessageIdle = "自動同期は無効です。「今すぐ同期」から手動で実行してください。"
     override val statusMessageLoading = "Googleドライブの更新を確認中..."
     override val statusMessageDataDiffer = "ローカルデータとクラウドデータが異なります"
     override val statusMessageLocalNewer = "アップロード可能なローカル変更があります"
@@ -774,6 +775,18 @@ object JapaneseSyncScreenStrings : SyncScreenStrings {
     override val errorSessionExpiredMessage = "同期を再開するにはGoogleで再ログインしてください。"
     override val errorOtherTitle = "同期エラー"
     override val errorOtherMessageFallback = "不明なエラー"
+
+    override val safetyBackupsTitle = "安全バックアップから復元"
+    override val safetyBackupsSubtitle =
+        "クラウドデータ適用前に自動保存されたローカルバックアップ"
+    override val safetyBackupsEmpty = "ローカルの安全バックアップはありません。"
+    override val safetyBackupRestoreButton = "復元"
+    override val safetyBackupRestoreConfirmTitle = "安全バックアップを復元しますか？"
+    override val safetyBackupRestoreConfirmMessage =
+        "現在のローカルデータは %s（%s）のバックアップで置き換えられます。"
+    override val safetyBackupRestoreConfirmButton = "復元"
+    override val safetyBackupRestoreSuccess = "安全バックアップを復元しました。"
+    override val safetyBackupRestoreError = "復元に失敗しました: %s"
 }
 
 object JapaneseSyncDialogStrings : SyncDialogStrings {
@@ -790,6 +803,19 @@ object JapaneseSyncDialogStrings : SyncDialogStrings {
     override val conflictIncompatibleTitle = "データの競合"
     override val conflictIncompatibleMessage =
         "ローカルとGoogleドライブの両方でデータが変更されており、自動マージできません。残すデータを選択してください。"
+    override val conflictConfirmUploadTitle = "Googleドライブへのアップロードを確認"
+    override val conflictConfirmUploadMessage =
+        "アップロードする前にローカルとクラウドのデータを確認してください。"
+    override val conflictLocalEmptyWarning =
+        "警告：ローカルデータが空です（デッキ 0、復習 0）。アップロードするとクラウドのデータが空のデータで上書きされる可能性があります。"
+    override val conflictRemoteEmptyWarning =
+        "警告：クラウドデータが空です（デッキ 0、復習 0）。復元するとローカルの学習履歴が消去されます。"
+    override val conflictLocalSectionTitle = "この端末（ローカル）"
+    override val conflictRemoteSectionTitle = "Googleドライブ（クラウド）"
+    override val conflictCountsTemplate = "デッキ: %s ・ 復習: %s"
+    override val conflictCountsUnknown = "デッキ / 復習: 不明（旧バックアップ）"
+    override val conflictNoRemoteBackup = "クラウドにバックアップがありません"
+    override val conflictUpdatedTemplate = "更新日時: %s"
     override val conflictRemoteTimeLabel = "クラウドのバックアップ日時"
     override val safetyBackupNotice =
         "クラウドデータを適用する前に、ローカルの安全バックアップが自動で保存されます。"

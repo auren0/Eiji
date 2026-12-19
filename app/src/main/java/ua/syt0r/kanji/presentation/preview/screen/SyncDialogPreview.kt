@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.tooling.preview.Preview
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncDataSummary
 import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.presentation.common.theme.AppTheme
 import ua.syt0r.kanji.presentation.screen.main.SyncDialogState
@@ -51,8 +52,12 @@ private fun OtherErrorPreview() = BasePreview(
 private fun ConflictRemotePreview() = BasePreview(
     state = SyncDialogState.Conflict(
         diffType = SyncDataDiffType.RemoteNewer,
+        hasRemoteData = true,
+        localDataTime = null,
         remoteDataTime = null,
-        lastSyncTime = null
+        lastSyncTime = null,
+        localSummary = SyncDataSummary(decksCount = 3, reviewsCount = 120),
+        remoteSummary = SyncDataSummary(decksCount = 3, reviewsCount = 150)
     )
 )
 
@@ -61,8 +66,12 @@ private fun ConflictRemotePreview() = BasePreview(
 private fun ConflictLocalPreview() = BasePreview(
     state = SyncDialogState.Conflict(
         diffType = SyncDataDiffType.Incompatible,
+        hasRemoteData = true,
+        localDataTime = null,
         remoteDataTime = null,
-        lastSyncTime = null
+        lastSyncTime = null,
+        localSummary = SyncDataSummary(decksCount = 5, reviewsCount = 420),
+        remoteSummary = SyncDataSummary(decksCount = 0, reviewsCount = 0)
     )
 )
 

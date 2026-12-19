@@ -127,6 +127,7 @@ class MainScreenViewModel(
         syncState: SyncState
     ) {
         val dialogState = when (syncState) {
+            SyncState.Idle,
             is SyncState.Refreshing,
             SyncState.Canceled,
             is SyncState.TrackingChanges -> SyncDialogState.Hidden
@@ -146,12 +147,18 @@ class MainScreenViewModel(
 
                     else -> SyncDialogState.Conflict(
                         diffType = syncState.diffType,
-                        remoteDataTime = syncState.remoteDataInfo.dataTimestamp
+                        hasRemoteData = syncState.remoteDataInfo != null,
+                        localDataTime = syncState.localDataInfo.dataTimestamp
+                            ?.let { Instant.fromEpochMilliseconds(it) }
+                            ?.toLocalDateTime(TimeZone.currentSystemDefault()),
+                        remoteDataTime = syncState.remoteDataInfo?.dataTimestamp
                             ?.let { Instant.fromEpochMilliseconds(it) }
                             ?.toLocalDateTime(TimeZone.currentSystemDefault()),
                         lastSyncTime = syncState.cachedDataInfo?.dataTimestamp
                             ?.let { Instant.fromEpochMilliseconds(it) }
-                            ?.toLocalDateTime(TimeZone.currentSystemDefault())
+                            ?.toLocalDateTime(TimeZone.currentSystemDefault()),
+                        localSummary = syncState.localSummary,
+                        remoteSummary = syncState.remoteSummary
                     )
                 }
             }

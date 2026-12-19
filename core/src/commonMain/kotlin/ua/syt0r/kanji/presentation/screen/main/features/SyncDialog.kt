@@ -36,8 +36,10 @@ import io.github.composefluent.icons.regular.CloudError
 import io.github.composefluent.icons.regular.CloudSync
 import io.github.composefluent.icons.regular.Dismiss
 import kotlinx.datetime.format
+import ua.syt0r.kanji.core.format
 import ua.syt0r.kanji.core.sync.SyncConflictResolveStrategy
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncDataSummary
 import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
@@ -111,31 +113,87 @@ fun SyncDialog(
                         message = strings.conflictIncompatibleMessage
                     }
 
-                    else -> error("Unexpected diffType[${currentState.diffType}] for conflict state")
-                }
-
-                val subtitle = buildString {
-                    append(message)
-                    currentState.remoteDataTime?.let {
-                        append("\n\n")
-                        append(strings.conflictRemoteTimeLabel)
-                        append(": ")
-                        append(it.format(CommonDateTimeFormat))
+                    SyncDataDiffType.ConfirmUpload -> {
+                        title = strings.conflictConfirmUploadTitle
+                        message = strings.conflictConfirmUploadMessage
                     }
-                    append("\n")
-                    append(strings.safetyBackupNotice)
+
+                    else -> error("Unexpected diffType[${currentState.diffType}] for conflict state")
                 }
 
                 MessageLayout(
                     title = title,
-                    message = subtitle,
+                    message = message,
                     imageVector = Icons.Regular.CloudSync,
                     iconTint = MaterialTheme.colorScheme.primary,
                     iconContainerColor = MaterialTheme.colorScheme.primaryContainer
                 )
+
+                Spacer(Modifier.height(Dimens.SpacingSmall))
+
+                SyncComparisonCard(
+                    title = strings.conflictLocalSectionTitle,
+                    countsText = strings.conflictCountsTemplate.format(
+                        currentState.localSummary.decksCount.toString(),
+                        currentState.localSummary.reviewsCount.toString()
+                    ),
+                    updatedText = strings.conflictUpdatedTemplate.format(
+                        currentState.localDataTime?.format(CommonDateTimeFormat) ?: "-"
+                    ),
+                    isEmptyWarning = currentState.localSummary.isEmpty
+                )
+
+                SyncComparisonCard(
+                    title = strings.conflictRemoteSectionTitle,
+                    countsText = when {
+                        !currentState.hasRemoteData -> strings.conflictNoRemoteBackup
+                        currentState.remoteSummary != null -> strings.conflictCountsTemplate.format(
+                            currentState.remoteSummary.decksCount.toString(),
+                            currentState.remoteSummary.reviewsCount.toString()
+                        )
+
+                        else -> strings.conflictCountsUnknown
+                    },
+                    updatedText = if (currentState.hasRemoteData) {
+                        strings.conflictUpdatedTemplate.format(
+                            currentState.remoteDataTime?.format(CommonDateTimeFormat) ?: "-"
+                        )
+                    } else {
+                        null
+                    },
+                    isEmptyWarning = currentState.hasRemoteData && currentState.remoteSummary?.isEmpty == true
+                )
+
+                if (currentState.localSummary.isEmpty) {
+                    WarningText(strings.conflictLocalEmptyWarning)
+                }
+
+                if (currentState.hasRemoteData && currentState.remoteSummary?.isEmpty == true) {
+                    WarningText(strings.conflictRemoteEmptyWarning)
+                }
+
+                Text(
+                    text = strings.safetyBackupNotice,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                )
             }
             dialogButtons = {
-                if (currentState.diffType == SyncDataDiffType.Incompatible) {
+                val showUpload = currentState.diffType in setOf(
+                    SyncDataDiffType.Incompatible,
+                    SyncDataDiffType.ConfirmUpload
+                )
+                val showDownload = currentState.hasRemoteData && currentState.diffType in setOf(
+                    SyncDataDiffType.RemoteNewer,
+                    SyncDataDiffType.Incompatible,
+                    SyncDataDiffType.ConfirmUpload
+                )
+
+                if (showUpload) {
                     DialogButton(
                         onClick = { resolveConflict(SyncConflictResolveStrategy.UploadLocal) },
                         imageVector = Icons.Regular.CloudArrowUp,
@@ -144,19 +202,17 @@ fun SyncDialog(
                     )
                 }
 
-                if (
-                    currentState.diffType in setOf(
-                        SyncDataDiffType.RemoteNewer,
-                        SyncDataDiffType.Incompatible
-                    )
-                ) {
+                if (showDownload) {
+                    val emphasizeDownload = currentState.diffType == SyncDataDiffType.RemoteNewer &&
+                            currentState.remoteSummary?.isEmpty != true
                     DialogButton(
                         onClick = { resolveConflict(SyncConflictResolveStrategy.DownloadRemote) },
                         imageVector = Icons.Regular.CloudArrowDown,
                         label = strings.buttonDownload,
-                        emphasized = true
+                        emphasized = emphasizeDownload
                     )
                 }
+
                 DialogButton(
                     onClick = cancelSync,
                     imageVector = Icons.Regular.Dismiss,
@@ -385,4 +441,61 @@ private fun MessageLayout(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+}
+
+@Composable
+private fun SyncComparisonCard(
+    title: String,
+    countsText: String,
+    updatedText: String?,
+    isEmptyWarning: Boolean
+) {
+    val bgColor = if (isEmptyWarning) {
+        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.4f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.RadiusMedium))
+            .background(bgColor)
+            .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = countsText,
+            style = MaterialTheme.typography.bodySmall,
+            color = if (isEmptyWarning) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            }
+        )
+        if (updatedText != null) {
+            Text(
+                text = updatedText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun WarningText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.SpacingSmall)
+    )
 }

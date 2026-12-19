@@ -778,6 +778,7 @@ object GermanSyncScreenStrings : SyncScreenStrings {
         "Vor dem Übernehmen von Cloud-Daten wird automatisch eine lokale Sicherheitskopie erstellt."
     override val syncButton = "Jetzt synchronisieren"
     override val statusTitle = "Status"
+    override val statusMessageIdle = "Auto-Sync ist deaktiviert. Tippe auf „Jetzt synchronisieren“."
     override val statusMessageLoading = "Prüfe Google Drive auf Updates..."
     override val statusMessageDataDiffer = "Lokale und Cloud-Daten unterscheiden sich"
     override val statusMessageLocalNewer = "Lokale Änderungen zum Hochladen bereit"
@@ -797,6 +798,18 @@ object GermanSyncScreenStrings : SyncScreenStrings {
     override val errorSessionExpiredMessage = "Melde dich erneut mit Google an, um weiter zu synchronisieren."
     override val errorOtherTitle = "Synchronisierungsfehler"
     override val errorOtherMessageFallback = "Unbekannter Fehler"
+
+    override val safetyBackupsTitle = "Aus Sicherheitskopie wiederherstellen"
+    override val safetyBackupsSubtitle =
+        "Automatisch erstellte lokale Sicherungen vor dem Übernehmen von Cloud-Daten"
+    override val safetyBackupsEmpty = "Keine lokalen Sicherheitskopien gefunden."
+    override val safetyBackupRestoreButton = "Wiederherstellen"
+    override val safetyBackupRestoreConfirmTitle = "Sicherheitskopie wiederherstellen?"
+    override val safetyBackupRestoreConfirmMessage =
+        "Deine aktuellen lokalen Daten werden durch das Backup vom %s (%s) ersetzt."
+    override val safetyBackupRestoreConfirmButton = "Wiederherstellen"
+    override val safetyBackupRestoreSuccess = "Sicherheitskopie wiederhergestellt."
+    override val safetyBackupRestoreError = "Wiederherstellung fehlgeschlagen: %s"
 }
 
 object GermanSyncDialogStrings : SyncDialogStrings {
@@ -813,6 +826,19 @@ object GermanSyncDialogStrings : SyncDialogStrings {
     override val conflictIncompatibleTitle = "Synchronisierungskonflikt"
     override val conflictIncompatibleMessage =
         "Lokale Daten und Google Drive-Daten haben sich unterschiedlich entwickelt und können nicht automatisch zusammengeführt werden. Wähle, welche Kopie behalten werden soll."
+    override val conflictConfirmUploadTitle = "Upload zu Google Drive bestätigen"
+    override val conflictConfirmUploadMessage =
+        "Prüfe lokale und Cloud-Daten vor dem Hochladen."
+    override val conflictLocalEmptyWarning =
+        "Warnung: Lokale Daten sind leer (0 Decks, 0 Wiederholungen). Hochladen könnte Cloud-Daten mit leeren Daten überschreiben."
+    override val conflictRemoteEmptyWarning =
+        "Warnung: Cloud-Daten sind leer (0 Decks, 0 Wiederholungen). Herunterladen löscht deinen lokalen Fortschritt."
+    override val conflictLocalSectionTitle = "Dieses Gerät (Lokal)"
+    override val conflictRemoteSectionTitle = "Google Drive (Cloud)"
+    override val conflictCountsTemplate = "Decks: %s · Wiederholungen: %s"
+    override val conflictCountsUnknown = "Decks / Wiederholungen: unbekannt (älteres Backup)"
+    override val conflictNoRemoteBackup = "Noch kein Cloud-Backup"
+    override val conflictUpdatedTemplate = "Aktualisiert: %s"
     override val conflictRemoteTimeLabel = "Zeitstempel des Cloud-Backups"
     override val safetyBackupNotice =
         "Vor dem Anwenden von Cloud-Daten wird automatisch eine lokale Sicherheitskopie gespeichert."

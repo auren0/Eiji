@@ -5,10 +5,19 @@ import io.ktor.util.network.UnresolvedAddressException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.Serializable
 import ua.syt0r.kanji.core.sync.google.GoogleAuthRequiredException
 import ua.syt0r.kanji.core.sync.google.GoogleDriveHttpException
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSyncDataInfo
+
+@Serializable
+data class SyncDataSummary(
+    val decksCount: Int,
+    val reviewsCount: Long
+) {
+    val isEmpty: Boolean get() = decksCount == 0 && reviewsCount == 0L
+}
 
 sealed interface SyncIssue {
 
@@ -75,6 +84,8 @@ sealed interface SyncFeatureState {
 
 sealed interface SyncState {
 
+    data object Idle : SyncState
+
     data class Refreshing(val isSilent: Boolean = false) : SyncState
 
     sealed interface TrackingChanges : SyncState {
@@ -98,9 +109,11 @@ sealed interface SyncState {
 
     data class Conflict(
         val diffType: SyncDataDiffType,
-        val remoteDataInfo: PreferencesSyncDataInfo,
+        val remoteDataInfo: PreferencesSyncDataInfo?,
         val localDataInfo: PreferencesSyncDataInfo,
-        val cachedDataInfo: PreferencesSyncDataInfo?
+        val cachedDataInfo: PreferencesSyncDataInfo?,
+        val localSummary: SyncDataSummary,
+        val remoteSummary: SyncDataSummary?
     ) : SyncState
 
     sealed interface Error : SyncState {
@@ -122,6 +135,6 @@ sealed interface SyncIntent {
 
 enum class SyncConflictResolveStrategy { UploadLocal, DownloadRemote }
 
-enum class SyncDataDiffType { Equal, LocalNewer, RemoteNewer, Incompatible, RemoteUnsupported }
+enum class SyncDataDiffType { Equal, LocalNewer, RemoteNewer, Incompatible, RemoteUnsupported, ConfirmUpload }
 
 val CurrentSyncDataVersion = UserDataDatabase.Schema.version

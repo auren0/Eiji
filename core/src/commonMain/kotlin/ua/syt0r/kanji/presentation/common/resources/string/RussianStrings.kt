@@ -777,6 +777,7 @@ object RussianSyncScreenStrings : SyncScreenStrings {
         "Перед применением данных из облака автоматически сохраняется локальная резервная копия."
     override val syncButton = "Синхронизировать"
     override val statusTitle = "Статус"
+    override val statusMessageIdle = "Автосинхронизация отключена. Нажмите «Синхронизировать» вручную."
     override val statusMessageLoading = "Проверка обновлений на Google Диске..."
     override val statusMessageDataDiffer = "Локальные и облачные данные различаются"
     override val statusMessageLocalNewer = "Есть локальные изменения для выгрузки"
@@ -796,6 +797,18 @@ object RussianSyncScreenStrings : SyncScreenStrings {
     override val errorSessionExpiredMessage = "Войдите через Google снова, чтобы продолжить синхронизацию."
     override val errorOtherTitle = "Ошибка синхронизации"
     override val errorOtherMessageFallback = "Неизвестная ошибка"
+
+    override val safetyBackupsTitle = "Восстановление из страховочной копии"
+    override val safetyBackupsSubtitle =
+        "Локальные копии, сохранённые перед применением данных из облака"
+    override val safetyBackupsEmpty = "Страховочные копии не найдены."
+    override val safetyBackupRestoreButton = "Восстановить"
+    override val safetyBackupRestoreConfirmTitle = "Восстановить страховочную копию?"
+    override val safetyBackupRestoreConfirmMessage =
+        "Текущие локальные данные будут заменены копией от %s (%s)."
+    override val safetyBackupRestoreConfirmButton = "Восстановить"
+    override val safetyBackupRestoreSuccess = "Страховочная копия восстановлена."
+    override val safetyBackupRestoreError = "Ошибка восстановления: %s"
 }
 
 object RussianSyncDialogStrings : SyncDialogStrings {
@@ -812,6 +825,19 @@ object RussianSyncDialogStrings : SyncDialogStrings {
     override val conflictIncompatibleTitle = "Конфликт данных"
     override val conflictIncompatibleMessage =
         "Локальные и облачные данные разошлись и не могут быть объединены автоматически. Выберите, какую копию оставить."
+    override val conflictConfirmUploadTitle = "Подтвердите выгрузку на Google Диск"
+    override val conflictConfirmUploadMessage =
+        "Проверьте локальные и облачные данные перед выгрузкой."
+    override val conflictLocalEmptyWarning =
+        "Внимание: локальные данные пусты (0 колод, 0 повторений). Выгрузка может перезаписать облако пустой базой."
+    override val conflictRemoteEmptyWarning =
+        "Внимание: облачная копия пуста (0 колод, 0 повторений). Загрузка сотрёт ваш локальный прогресс."
+    override val conflictLocalSectionTitle = "Это устройство (локально)"
+    override val conflictRemoteSectionTitle = "Google Диск (облако)"
+    override val conflictCountsTemplate = "Колоды: %s · Повторения: %s"
+    override val conflictCountsUnknown = "Колоды / Повторения: неизвестно (старая копия)"
+    override val conflictNoRemoteBackup = "В облаке ещё нет копии"
+    override val conflictUpdatedTemplate = "Обновлено: %s"
     override val conflictRemoteTimeLabel = "Время копии в облаке"
     override val safetyBackupNotice =
         "Перед применением облачных данных автоматически сохраняется локальная резервная копия."

@@ -34,7 +34,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +54,7 @@ import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.regular.Cloud
 import io.github.composefluent.icons.regular.CloudCheckmark
 import io.github.composefluent.icons.regular.CloudSync
+import io.github.composefluent.icons.regular.History
 import io.github.composefluent.icons.regular.PersonCircle
 import io.github.composefluent.icons.regular.ShieldCheckmark
 import io.github.composefluent.icons.regular.SignOut
@@ -59,11 +63,13 @@ import kotlinx.datetime.Instant
 import kotlinx.datetime.format
 import ua.syt0r.kanji.core.format
 import ua.syt0r.kanji.core.sync.SyncIssue
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupEntry
 import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.sync.google.GoogleSyncUnavailableReason
 import ua.syt0r.kanji.core.toLocalDateTime
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSyncDataInfo
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
+import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
 import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
@@ -74,21 +80,60 @@ import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
+import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.SafetyBackupRestoreResult
+import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.SafetyBackupsUiState
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SyncScreenUI(
     state: State<ScreenState>,
+    safetyBackupsState: State<SafetyBackupsUiState>,
     onUpClick: () -> Unit,
     signIn: () -> Unit,
     cancelSignIn: () -> Unit,
     signOut: () -> Unit,
-    sync: () -> Unit
+    sync: () -> Unit,
+    restoreSafetyBackup: (SyncSafetyBackupEntry) -> Unit
 ) {
 
     val strings = resolveString { this.sync }
     val reducedMotion = LocalReducedMotion.current
+    var pendingRestoreEntry by remember { mutableStateOf<SyncSafetyBackupEntry?>(null) }
+
+    pendingRestoreEntry?.let { entry ->
+        val formattedDate = Instant.fromEpochMilliseconds(entry.timestampMillis)
+            .toLocalDateTime()
+            .format(CommonDateTimeFormat)
+        val formattedSize = formatBackupSize(entry.sizeBytes)
+        MultiplatformDialog(
+            onDismissRequest = { pendingRestoreEntry = null },
+            title = { Text(strings.safetyBackupRestoreConfirmTitle) },
+            content = {
+                Text(
+                    text = strings.safetyBackupRestoreConfirmMessage.format(
+                        formattedDate,
+                        formattedSize
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            },
+            buttons = {
+                TextButton(onClick = { pendingRestoreEntry = null }) {
+                    Text(strings.cancelSignInButton)
+                }
+                Button(
+                    onClick = {
+                        pendingRestoreEntry = null
+                        restoreSafetyBackup(entry)
+                    }
+                ) {
+                    Text(strings.safetyBackupRestoreConfirmButton)
+                }
+            }
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -127,17 +172,21 @@ fun SyncScreenUI(
                 is ScreenState.SignedOut -> {
                     SignedOutContent(
                         state = screenState,
+                        safetyBackupsState = safetyBackupsState.value,
                         signIn = signIn,
-                        cancelSignIn = cancelSignIn
+                        cancelSignIn = cancelSignIn,
+                        onRestoreBackupClick = { pendingRestoreEntry = it }
                     )
                 }
 
                 is ScreenState.SignedIn -> {
                     SignedInContent(
                         state = screenState,
+                        safetyBackupsState = safetyBackupsState.value,
                         signIn = signIn,
                         signOut = signOut,
-                        sync = sync
+                        sync = sync,
+                        onRestoreBackupClick = { pendingRestoreEntry = it }
                     )
                 }
             }
@@ -170,8 +219,10 @@ private fun SyncScrollableColumn(
 @Composable
 private fun SignedOutContent(
     state: ScreenState.SignedOut,
+    safetyBackupsState: SafetyBackupsUiState,
     signIn: () -> Unit,
-    cancelSignIn: () -> Unit
+    cancelSignIn: () -> Unit,
+    onRestoreBackupClick: (SyncSafetyBackupEntry) -> Unit
 ) {
     val strings = resolveString { this.sync }
     val localData = state.localDataState.collectAsState().value
@@ -279,15 +330,22 @@ private fun SignedOutContent(
         }
 
         LocalSyncDataCard(localData = localData)
+
+        SafetyBackupsCard(
+            state = safetyBackupsState,
+            onRestoreClick = onRestoreBackupClick
+        )
     }
 }
 
 @Composable
 private fun SignedInContent(
     state: ScreenState.SignedIn,
+    safetyBackupsState: SafetyBackupsUiState,
     signIn: () -> Unit,
     signOut: () -> Unit,
-    sync: () -> Unit
+    sync: () -> Unit,
+    onRestoreBackupClick: (SyncSafetyBackupEntry) -> Unit
 ) {
     val strings = resolveString { this.sync }
     val syncState = state.syncState.collectAsState().value
@@ -390,6 +448,11 @@ private fun SignedInContent(
                 style = MaterialTheme.typography.labelLarge
             )
         }
+
+        SafetyBackupsCard(
+            state = safetyBackupsState,
+            onRestoreClick = onRestoreBackupClick
+        )
     }
 }
 
@@ -403,6 +466,13 @@ private fun SyncStatusCard(syncState: SyncState) {
     val trailingContent: @Composable () -> Unit
 
     when (syncState) {
+        SyncState.Idle -> {
+            statusMessage = strings.statusMessageIdle
+            borderColor = null
+            leadingIcon = Icons.Regular.Cloud
+            trailingContent = {}
+        }
+
         is SyncState.Refreshing -> {
             statusMessage = strings.statusMessageLoading
             borderColor = null
@@ -704,6 +774,150 @@ private fun SafetyInfoRow(text: String) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+    }
+}
+
+@Composable
+private fun SafetyBackupsCard(
+    state: SafetyBackupsUiState,
+    onRestoreClick: (SyncSafetyBackupEntry) -> Unit
+) {
+    val strings = resolveString { this.sync }
+
+    EijiCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(Dimens.CardPadding),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingBig)
+            ) {
+                IconBadge(
+                    imageVector = Icons.Regular.History,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = strings.safetyBackupsTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = strings.safetyBackupsSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            when (val result = state.restoreResult) {
+                SafetyBackupRestoreResult.Success -> {
+                    Text(
+                        text = strings.safetyBackupRestoreSuccess,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.extraColorScheme.success
+                    )
+                }
+
+                is SafetyBackupRestoreResult.Error -> {
+                    Text(
+                        text = strings.safetyBackupRestoreError.format(
+                            result.message ?: strings.errorOtherMessageFallback
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                null -> Unit
+            }
+
+            if (state.backups.isEmpty()) {
+                Text(
+                    text = strings.safetyBackupsEmpty,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)) {
+                    state.backups.forEach { entry ->
+                        val isRestoring = state.restoringFileName == entry.fileName
+                        val formattedDate = Instant.fromEpochMilliseconds(entry.timestampMillis)
+                            .toLocalDateTime()
+                            .format(CommonDateTimeFormat)
+                        val formattedSize = formatBackupSize(entry.sizeBytes)
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(Dimens.RadiusSmall))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f))
+                                .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = formattedDate,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "$formattedSize · ${entry.fileName}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            OutlinedButton(
+                                onClick = { onRestoreClick(entry) },
+                                enabled = state.restoringFileName == null,
+                                shape = RoundedCornerShape(Dimens.RadiusMedium)
+                            ) {
+                                if (isRestoring) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        strokeWidth = 2.dp
+                                    )
+                                } else {
+                                    Text(
+                                        text = strings.safetyBackupRestoreButton,
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun formatBackupSize(sizeBytes: Long): String {
+    return when {
+        sizeBytes < 1024L -> "$sizeBytes B"
+        sizeBytes < 1024L * 1024L -> {
+            val kbTimes10 = (sizeBytes * 10L) / 1024L
+            "${kbTimes10 / 10}.${kbTimes10 % 10} KB"
+        }
+
+        else -> {
+            val mbTimes10 = (sizeBytes * 10L) / (1024L * 1024L)
+            "${mbTimes10 / 10}.${mbTimes10 % 10} MB"
+        }
     }
 }
 

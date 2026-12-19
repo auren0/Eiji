@@ -4,6 +4,7 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarVisuals
 import kotlinx.datetime.LocalDateTime
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncDataSummary
 import ua.syt0r.kanji.core.sync.SyncIssue
 
 data class MainSnackbarNotification(
@@ -24,8 +25,12 @@ sealed interface SyncDialogState {
 
     data class Conflict(
         val diffType: SyncDataDiffType,
+        val hasRemoteData: Boolean,
+        val localDataTime: LocalDateTime?,
         val remoteDataTime: LocalDateTime?,
-        val lastSyncTime: LocalDateTime?
+        val lastSyncTime: LocalDateTime?,
+        val localSummary: SyncDataSummary,
+        val remoteSummary: SyncDataSummary?
     ) : SyncDialogState
 
     sealed interface Error : SyncDialogState {

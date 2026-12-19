@@ -13,11 +13,13 @@ fun SyncScreen(
 
     SyncScreenUI(
         state = viewModel.state.collectAsState(),
+        safetyBackupsState = viewModel.safetyBackupsState.collectAsState(),
         onUpClick = mainNavigationState::navigateBack,
         signIn = viewModel::signIn,
         cancelSignIn = viewModel::cancelSignIn,
         signOut = viewModel::signOut,
-        sync = viewModel::sync
+        sync = viewModel::sync,
+        restoreSafetyBackup = viewModel::restoreSafetyBackup
     )
 
 }

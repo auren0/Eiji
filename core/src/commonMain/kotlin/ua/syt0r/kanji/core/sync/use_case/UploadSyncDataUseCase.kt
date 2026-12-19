@@ -20,6 +20,7 @@ sealed interface UploadSyncDataResult {
 
 class DefaultUploadSyncDataUseCase(
     private val getLocalSyncDataInfoUseCase: GetLocalSyncDataInfoUseCase,
+    private val getLocalSyncDataSummaryUseCase: GetLocalSyncDataSummaryUseCase,
     private val appPreferences: PreferencesContract.AppPreferences,
     private val googleDriveSyncApi: GoogleDriveSyncApi,
     private val syncBackupFileProvider: SyncBackupFileProvider,
@@ -32,13 +33,20 @@ class DefaultUploadSyncDataUseCase(
         val backupFile = syncBackupFileProvider()
         return try {
             val localSyncDataInfo = getLocalSyncDataInfoUseCase()
+            val localSummary = getLocalSyncDataSummaryUseCase()
             backupManager.backupTo(backupFile)
             val zipBytes = platformFileHandler.read(backupFile).toByteArray()
 
             val existingFile = googleDriveSyncApi.getRemoteSyncFile().getOrThrow()
+            if (existingFile != null) {
+                // Keep previous cloud version in appDataFolder before overwriting
+                googleDriveSyncApi.backupRemoteSyncFile(existingFile).getOrThrow()
+            }
+
             googleDriveSyncApi.uploadSyncFile(
                 existingFileId = existingFile?.fileId,
                 syncDataInfo = localSyncDataInfo,
+                summary = localSummary,
                 zipBytes = zipBytes,
                 extraFileIdsToDelete = existingFile?.extraDuplicateFileIds.orEmpty()
             ).getOrThrow()

@@ -44,14 +44,8 @@ class DefaultSyncManager(
     }
 
     override fun syncAfterPractice() {
-        when (val current = _state.value) {
-            is SyncFeatureState.Enabled -> {
-                Logger.d("Triggering auto-sync after practice session")
-                current.autoSync()
-            }
-
-            else -> Unit
-        }
+        // Auto-sync after practice is disabled; user triggers sync manually from the Sync screen.
+        Logger.d("Auto-sync after practice is disabled")
     }
 
     private suspend fun handleStateUpdates() {
@@ -113,7 +107,7 @@ private class SyncEnabledState(
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
 
-    private val _state = MutableStateFlow<SyncState>(SyncState.Refreshing(isSilent = true))
+    private val _state = MutableStateFlow<SyncState>(SyncState.Idle)
     override val state: StateFlow<SyncState> = _state
 
     init {
@@ -129,8 +123,7 @@ private class SyncEnabledState(
                 it.result?.complete(last)
             }
         }
-        // Sync automatically on app start (or right after signing in)
-        coroutineScope.launch { intentJobChannel.send(IntentData(SyncIntent.AutoSync)) }
+        // Auto-sync on app start / sign-in is disabled; user triggers sync manually.
     }
 
     override fun sync(): CompletableDeferred<SyncState> {

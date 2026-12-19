@@ -44,10 +44,19 @@ class AndroidUserDataDatabasePlatformHandler(
     }
 
     override suspend fun replaceDatabaseFile(content: ByteReadChannel) {
-        getDBFile().outputStream().use {
+        val dbFile = getDBFile()
+        deleteSqliteSidecars(dbFile)
+        dbFile.outputStream().use {
             val writeChannel = it.asByteWriteChannel()
             content.copyTo(writeChannel)
             writeChannel.flushAndClose()
+        }
+    }
+
+    private fun deleteSqliteSidecars(dbFile: File) {
+        val parent = dbFile.parentFile ?: return
+        listOf("-wal", "-shm", "-journal").forEach { suffix ->
+            File(parent, "${dbFile.name}$suffix").delete()
         }
     }
 

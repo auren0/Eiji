@@ -1,6 +1,7 @@
 package ua.syt0r.kanji.presentation.screen.main.screen.sync
 
 import kotlinx.coroutines.flow.StateFlow
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupEntry
 import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.sync.google.GoogleSyncUnavailableReason
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSyncDataInfo
@@ -9,10 +10,24 @@ interface SyncScreenContract {
 
     interface ViewModel {
         val state: StateFlow<ScreenState>
+        val safetyBackupsState: StateFlow<SafetyBackupsUiState>
         fun signIn()
         fun cancelSignIn()
         fun signOut()
         fun sync()
+        fun restoreSafetyBackup(entry: SyncSafetyBackupEntry)
+        fun dismissSafetyBackupMessage()
+    }
+
+    data class SafetyBackupsUiState(
+        val backups: List<SyncSafetyBackupEntry> = emptyList(),
+        val restoringFileName: String? = null,
+        val restoreResult: SafetyBackupRestoreResult? = null
+    )
+
+    sealed interface SafetyBackupRestoreResult {
+        data object Success : SafetyBackupRestoreResult
+        data class Error(val message: String?) : SafetyBackupRestoreResult
     }
 
     sealed interface ScreenState {

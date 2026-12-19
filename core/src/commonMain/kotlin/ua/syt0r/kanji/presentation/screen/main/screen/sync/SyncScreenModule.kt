@@ -11,7 +11,9 @@ val syncScreenModule = module {
             googleAuthManager = get(),
             syncManager = get(),
             appPreferences = get(),
-            getLocalSyncDataInfoUseCase = get()
+            getLocalSyncDataInfoUseCase = get(),
+            syncSafetyBackupFileProvider = get(),
+            backupManager = get()
         )
     }
 

@@ -16,6 +16,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.ByteArrayContent
 import io.ktor.utils.io.ByteReadChannel
+import io.ktor.utils.io.toByteArray
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -23,6 +24,7 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import ua.syt0r.kanji.core.logger.Logger
+import ua.syt0r.kanji.core.sync.SyncDataSummary
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSyncDataInfo
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -30,6 +32,7 @@ import kotlin.uuid.Uuid
 data class RemoteSyncFile(
     val fileId: String,
     val syncDataInfo: PreferencesSyncDataInfo?,
+    val summary: SyncDataSummary? = null,
     val extraDuplicateFileIds: List<String> = emptyList()
 )
 
@@ -41,9 +44,11 @@ class GoogleDriveHttpException(
 interface GoogleDriveSyncApi {
     suspend fun getRemoteSyncFile(): Result<RemoteSyncFile?>
     suspend fun downloadSyncFile(fileId: String): Result<ByteReadChannel>
+    suspend fun backupRemoteSyncFile(remoteFile: RemoteSyncFile): Result<Unit>
     suspend fun uploadSyncFile(
         existingFileId: String?,
         syncDataInfo: PreferencesSyncDataInfo,
+        summary: SyncDataSummary,
         zipBytes: ByteArray,
         extraFileIdsToDelete: List<String> = emptyList()
     ): Result<RemoteSyncFile>
@@ -56,23 +61,7 @@ class DefaultGoogleDriveSyncApi(
 ) : GoogleDriveSyncApi {
 
     override suspend fun getRemoteSyncFile(): Result<RemoteSyncFile?> = runCatching {
-        val response = executeAuthorized { token ->
-            httpClient.get(DRIVE_FILES_URL) {
-                header(HttpHeaders.Authorization, "Bearer $token")
-                parameter("spaces", APPDATA_SPACE)
-                parameter("q", "name = '$SYNC_FILE_NAME' and trashed = false")
-                parameter("fields", "files(id,modifiedTime,appProperties)")
-                parameter("orderBy", "modifiedTime desc")
-                parameter("pageSize", "10")
-            }
-        }
-        val listResponse = json.decodeFromString<DriveFileListResponse>(response.bodyAsText())
-        val first = listResponse.files.firstOrNull() ?: return@runCatching null
-        RemoteSyncFile(
-            fileId = first.id,
-            syncDataInfo = first.appProperties?.toSyncDataInfo(),
-            extraDuplicateFileIds = listResponse.files.drop(1).map { it.id }
-        )
+        findFileByName(SYNC_FILE_NAME)
     }
 
     override suspend fun downloadSyncFile(fileId: String): Result<ByteReadChannel> = runCatching {
@@ -85,17 +74,74 @@ class DefaultGoogleDriveSyncApi(
         response.bodyAsChannel()
     }
 
-    @OptIn(ExperimentalUuidApi::class)
+    override suspend fun backupRemoteSyncFile(remoteFile: RemoteSyncFile): Result<Unit> = runCatching {
+        Logger.d("Backing up previous cloud sync file[${remoteFile.fileId}] to $PREVIOUS_SYNC_FILE_NAME")
+        val previousBytes = downloadSyncFile(remoteFile.fileId).getOrThrow().toByteArray()
+        val existingPrev = findFileByName(PREVIOUS_SYNC_FILE_NAME)
+        uploadNamedSyncFile(
+            fileName = PREVIOUS_SYNC_FILE_NAME,
+            existingFileId = existingPrev?.fileId,
+            syncDataInfo = remoteFile.syncDataInfo,
+            summary = remoteFile.summary,
+            zipBytes = previousBytes,
+            extraFileIdsToDelete = existingPrev?.extraDuplicateFileIds.orEmpty()
+        )
+        Unit
+    }
+
     override suspend fun uploadSyncFile(
         existingFileId: String?,
         syncDataInfo: PreferencesSyncDataInfo,
+        summary: SyncDataSummary,
         zipBytes: ByteArray,
         extraFileIdsToDelete: List<String>
     ): Result<RemoteSyncFile> = runCatching {
+        uploadNamedSyncFile(
+            fileName = SYNC_FILE_NAME,
+            existingFileId = existingFileId,
+            syncDataInfo = syncDataInfo,
+            summary = summary,
+            zipBytes = zipBytes,
+            extraFileIdsToDelete = extraFileIdsToDelete
+        )
+    }
+
+    private suspend fun findFileByName(fileName: String): RemoteSyncFile? {
+        val response = executeAuthorized { token ->
+            httpClient.get(DRIVE_FILES_URL) {
+                header(HttpHeaders.Authorization, "Bearer $token")
+                parameter("spaces", APPDATA_SPACE)
+                parameter("q", "name = '$fileName' and trashed = false")
+                parameter("fields", "files(id,modifiedTime,appProperties)")
+                parameter("orderBy", "modifiedTime desc")
+                parameter("pageSize", "10")
+            }
+        }
+        val listResponse = json.decodeFromString<DriveFileListResponse>(response.bodyAsText())
+        val first = listResponse.files.firstOrNull() ?: return null
+        return RemoteSyncFile(
+            fileId = first.id,
+            syncDataInfo = first.appProperties?.toSyncDataInfo(),
+            summary = first.appProperties?.toSyncDataSummary(),
+            extraDuplicateFileIds = listResponse.files.drop(1).map { it.id }
+        )
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    private suspend fun uploadNamedSyncFile(
+        fileName: String,
+        existingFileId: String?,
+        syncDataInfo: PreferencesSyncDataInfo?,
+        summary: SyncDataSummary?,
+        zipBytes: ByteArray,
+        extraFileIdsToDelete: List<String>
+    ): RemoteSyncFile {
         val boundary = "eiji_sync_${Uuid.random().toHexDashString()}"
         val metadataJson = buildMetadataJson(
+            fileName = fileName,
             isCreate = existingFileId == null,
-            syncDataInfo = syncDataInfo
+            syncDataInfo = syncDataInfo,
+            summary = summary
         )
         val multipartBytes = buildMultipartRelatedPayload(
             boundary = boundary,
@@ -136,9 +182,10 @@ class DefaultGoogleDriveSyncApi(
             }
         }
 
-        RemoteSyncFile(
+        return RemoteSyncFile(
             fileId = uploaded.id,
-            syncDataInfo = uploaded.appProperties?.toSyncDataInfo() ?: syncDataInfo
+            syncDataInfo = uploaded.appProperties?.toSyncDataInfo() ?: syncDataInfo,
+            summary = uploaded.appProperties?.toSyncDataSummary() ?: summary
         )
     }
 
@@ -168,22 +215,32 @@ class DefaultGoogleDriveSyncApi(
     }
 
     private fun buildMetadataJson(
+        fileName: String,
         isCreate: Boolean,
-        syncDataInfo: PreferencesSyncDataInfo
+        syncDataInfo: PreferencesSyncDataInfo?,
+        summary: SyncDataSummary?
     ): String {
         val obj: JsonObject = buildJsonObject {
             if (isCreate) {
-                put("name", SYNC_FILE_NAME)
+                put("name", fileName)
                 put("parents", buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(APPDATA_SPACE)) })
             }
-            put(
-                "appProperties",
-                buildJsonObject {
-                    put(PROP_DATA_ID, syncDataInfo.dataId)
-                    put(PROP_DATA_VERSION, syncDataInfo.dataVersion.toString())
-                    put(PROP_DATA_TIMESTAMP, syncDataInfo.dataTimestamp?.toString() ?: "")
-                }
-            )
+            if (syncDataInfo != null || summary != null) {
+                put(
+                    "appProperties",
+                    buildJsonObject {
+                        if (syncDataInfo != null) {
+                            put(PROP_DATA_ID, syncDataInfo.dataId)
+                            put(PROP_DATA_VERSION, syncDataInfo.dataVersion.toString())
+                            put(PROP_DATA_TIMESTAMP, syncDataInfo.dataTimestamp?.toString() ?: "")
+                        }
+                        if (summary != null) {
+                            put(PROP_DECKS_COUNT, summary.decksCount.toString())
+                            put(PROP_REVIEWS_COUNT, summary.reviewsCount.toString())
+                        }
+                    }
+                )
+            }
         }
         return json.encodeToString(obj)
     }
@@ -196,6 +253,15 @@ class DefaultGoogleDriveSyncApi(
             dataId = dataId,
             dataVersion = dataVersion,
             dataTimestamp = dataTimestamp
+        )
+    }
+
+    private fun Map<String, String>.toSyncDataSummary(): SyncDataSummary? {
+        val decksCount = this[PROP_DECKS_COUNT]?.toIntOrNull() ?: return null
+        val reviewsCount = this[PROP_REVIEWS_COUNT]?.toLongOrNull() ?: return null
+        return SyncDataSummary(
+            decksCount = decksCount,
+            reviewsCount = reviewsCount
         )
     }
 
@@ -213,12 +279,15 @@ class DefaultGoogleDriveSyncApi(
 
     companion object {
         const val SYNC_FILE_NAME = "eiji-sync-backup.zip"
+        const val PREVIOUS_SYNC_FILE_NAME = "eiji-sync-backup.prev.zip"
         const val APPDATA_SPACE = "appDataFolder"
         private const val DRIVE_FILES_URL = "https://www.googleapis.com/drive/v3/files"
         private const val DRIVE_UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files"
         private const val PROP_DATA_ID = "dataId"
         private const val PROP_DATA_VERSION = "dataVersion"
         private const val PROP_DATA_TIMESTAMP = "dataTimestamp"
+        private const val PROP_DECKS_COUNT = "decksCount"
+        private const val PROP_REVIEWS_COUNT = "reviewsCount"
 
         internal fun buildMultipartRelatedPayload(
             boundary: String,

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flowOf
 import ua.syt0r.kanji.core.logger.Logger
 import ua.syt0r.kanji.core.sync.SyncConflictResolveStrategy
 import ua.syt0r.kanji.core.sync.SyncDataDiffType
+import ua.syt0r.kanji.core.sync.SyncDataSummary
 import ua.syt0r.kanji.core.sync.SyncIntent
 import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.SyncState
@@ -47,36 +48,9 @@ class DefaultHandleSyncIntentUseCase(
             }
 
             SyncIntent.AutoSync -> flow {
-                emit(SyncState.Refreshing(isSilent = true))
-                Logger.d("Handling auto-sync intent")
-
-                val refreshResult = refreshSyncStateUseCase()
-                Logger.d("Auto-sync refreshResult[$refreshResult]")
-
-                val shouldAutoUpload = when (refreshResult) {
-                    is SyncStateRefreshResult.NoRemoteData -> {
-                        refreshResult.localDataInfo.dataTimestamp != null
-                    }
-
-                    is SyncStateRefreshResult.WithRemoteData -> {
-                        refreshResult.diffType == SyncDataDiffType.LocalNewer
-                    }
-
-                    is SyncStateRefreshResult.Error -> false
-                }
-
-                if (shouldAutoUpload) {
-                    handleUpload(coroutineScope, isSilent = true)
-                    return@flow
-                }
-
-                // Never overwrite local data silently: prompt user on RemoteNewer / Incompatible / RemoteUnsupported
-                refreshResult.asConflictSyncState()?.let {
-                    emit(it)
-                    return@flow
-                }
-
-                emit(refreshResult.toActiveSyncState(coroutineScope, isSilent = true))
+                // Auto-sync is disabled: never silently upload or apply remote data.
+                Logger.d("Ignoring AutoSync intent while auto-sync is disabled")
+                emit(SyncState.Idle)
             }
 
             SyncIntent.Sync -> flow {
@@ -86,23 +60,81 @@ class DefaultHandleSyncIntentUseCase(
                 val refreshResult = refreshSyncStateUseCase()
                 Logger.d("Manual sync refreshResult[$refreshResult]")
 
-                val isNoRemoteData = refreshResult is SyncStateRefreshResult.NoRemoteData
-                val isLocalNewer = refreshResult is SyncStateRefreshResult.WithRemoteData &&
-                        refreshResult.diffType == SyncDataDiffType.LocalNewer
+                when (refreshResult) {
+                    is SyncStateRefreshResult.NoRemoteData -> {
+                        // Always ask for explicit confirmation with counts before uploading to empty cloud
+                        // (especially when local DB is empty, timestamp is missing, or previous sync existed).
+                        emit(
+                            SyncState.Conflict(
+                                diffType = SyncDataDiffType.ConfirmUpload,
+                                remoteDataInfo = null,
+                                localDataInfo = refreshResult.localDataInfo,
+                                cachedDataInfo = refreshResult.cachedDataInfo,
+                                localSummary = refreshResult.localSummary,
+                                remoteSummary = null
+                            )
+                        )
+                        return@flow
+                    }
 
-                if (isNoRemoteData || isLocalNewer) {
-                    handleUpload(coroutineScope, isSilent = false)
-                    return@flow
+                    is SyncStateRefreshResult.WithRemoteData -> {
+                        when (refreshResult.diffType) {
+                            SyncDataDiffType.Equal -> {
+                                Logger.d("Data is already up to date")
+                                emit(refreshResult.toActiveSyncState(coroutineScope, isSilent = false))
+                                return@flow
+                            }
+
+                            SyncDataDiffType.LocalNewer -> {
+                                if (
+                                    isSafeDirectUpload(
+                                        localSummary = refreshResult.localSummary,
+                                        remoteSummary = refreshResult.remoteSummary
+                                    )
+                                ) {
+                                    handleUpload(coroutineScope, isSilent = false)
+                                } else {
+                                    // Local is empty, remote summary unknown, or local has fewer decks/reviews:
+                                    // require explicit confirmation showing both sides' counts.
+                                    emit(
+                                        SyncState.Conflict(
+                                            diffType = SyncDataDiffType.ConfirmUpload,
+                                            remoteDataInfo = refreshResult.remoteDataInfo,
+                                            localDataInfo = refreshResult.localDataInfo,
+                                            cachedDataInfo = refreshResult.cachedDataInfo,
+                                            localSummary = refreshResult.localSummary,
+                                            remoteSummary = refreshResult.remoteSummary
+                                        )
+                                    )
+                                }
+                                return@flow
+                            }
+
+                            SyncDataDiffType.RemoteNewer,
+                            SyncDataDiffType.Incompatible,
+                            SyncDataDiffType.RemoteUnsupported,
+                            SyncDataDiffType.ConfirmUpload -> {
+                                // Never overwrite local data without showing both sides' counts
+                                emit(
+                                    SyncState.Conflict(
+                                        diffType = refreshResult.diffType,
+                                        remoteDataInfo = refreshResult.remoteDataInfo,
+                                        localDataInfo = refreshResult.localDataInfo,
+                                        cachedDataInfo = refreshResult.cachedDataInfo,
+                                        localSummary = refreshResult.localSummary,
+                                        remoteSummary = refreshResult.remoteSummary
+                                    )
+                                )
+                                return@flow
+                            }
+                        }
+                    }
+
+                    is SyncStateRefreshResult.Error -> {
+                        emit(refreshResult.toActiveSyncState(coroutineScope, isSilent = false))
+                        return@flow
+                    }
                 }
-
-                // Never overwrite local data silently: always ask user on RemoteNewer / Incompatible / RemoteUnsupported
-                refreshResult.asConflictSyncState()?.let {
-                    emit(it)
-                    return@flow
-                }
-
-                Logger.d("Data is already up to date")
-                emit(refreshResult.toActiveSyncState(coroutineScope, isSilent = false))
             }
 
             is SyncIntent.ResolveConflict -> flow {
@@ -188,9 +220,22 @@ class DefaultHandleSyncIntentUseCase(
                 diffType = diffType,
                 remoteDataInfo = remoteDataInfo,
                 localDataInfo = localDataInfo,
-                cachedDataInfo = cachedDataInfo
+                cachedDataInfo = cachedDataInfo,
+                localSummary = localSummary,
+                remoteSummary = remoteSummary
             )
         }
     }
 
+}
+
+internal fun isSafeDirectUpload(
+    localSummary: SyncDataSummary,
+    remoteSummary: SyncDataSummary?
+): Boolean {
+    if (localSummary.isEmpty) return false
+    if (remoteSummary == null) return false
+    if (localSummary.decksCount < remoteSummary.decksCount) return false
+    if (localSummary.reviewsCount < remoteSummary.reviewsCount) return false
+    return true
 }

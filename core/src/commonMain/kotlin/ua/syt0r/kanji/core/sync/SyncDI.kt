@@ -9,10 +9,12 @@ import ua.syt0r.kanji.core.sync.use_case.CreateTrackingChangesSyncStateUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultApplyRemoteSyncDataUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultCreateTrackingChangesSyncStateUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultGetLocalSyncDataInfoUseCase
+import ua.syt0r.kanji.core.sync.use_case.DefaultGetLocalSyncDataSummaryUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultHandleSyncIntentUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultRefreshSyncStateUseCase
 import ua.syt0r.kanji.core.sync.use_case.DefaultUploadSyncDataUseCase
 import ua.syt0r.kanji.core.sync.use_case.GetLocalSyncDataInfoUseCase
+import ua.syt0r.kanji.core.sync.use_case.GetLocalSyncDataSummaryUseCase
 import ua.syt0r.kanji.core.sync.use_case.HandleSyncIntentUseCase
 import ua.syt0r.kanji.core.sync.use_case.RefreshSyncStateUseCase
 import ua.syt0r.kanji.core.sync.use_case.UploadSyncDataUseCase
@@ -40,6 +42,12 @@ fun Module.addSyncDefinitions() {
         )
     }
 
+    factory<GetLocalSyncDataSummaryUseCase> {
+        DefaultGetLocalSyncDataSummaryUseCase(
+            userDataDatabaseManager = get()
+        )
+    }
+
     factory<CreateTrackingChangesSyncStateUseCase> {
         DefaultCreateTrackingChangesSyncStateUseCase(
             appPreferences = get(),
@@ -60,6 +68,7 @@ fun Module.addSyncDefinitions() {
         DefaultRefreshSyncStateUseCase(
             appPreferences = get(),
             getLocalSyncDataInfoUseCase = get(),
+            getLocalSyncDataSummaryUseCase = get(),
             googleDriveSyncApi = get()
         )
     }
@@ -68,6 +77,7 @@ fun Module.addSyncDefinitions() {
         DefaultUploadSyncDataUseCase(
             appPreferences = get(),
             getLocalSyncDataInfoUseCase = get(),
+            getLocalSyncDataSummaryUseCase = get(),
             googleDriveSyncApi = get(),
             syncBackupFileProvider = get(),
             platformFileHandler = get(),
