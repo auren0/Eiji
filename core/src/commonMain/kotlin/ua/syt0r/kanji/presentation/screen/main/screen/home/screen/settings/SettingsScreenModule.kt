@@ -18,7 +18,8 @@ val settingsScreenModule = module {
         SettingsScreenViewModel(
             coroutineScope = it.component1(),
             defaultSettingItems = get(defaultSettingItemsQualifier),
-            customSettingItems = get(settingItemsQualifier)
+            customSettingItems = get(settingItemsQualifier),
+            googleAuthManager = get()
         )
     }
 

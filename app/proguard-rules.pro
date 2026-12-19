@@ -21,3 +21,9 @@
 #-renamesourcefileattribute SourceFile
 
 -dontobfuscate
+
+# Keep Google Drive sync serialization models and Play Services Auth classes in release builds
+-keep @kotlinx.serialization.Serializable class ua.syt0r.kanji.core.sync.google.** { *; }
+-keep class ua.syt0r.kanji.core.sync.google.**$Companion { *; }
+-keep class ua.syt0r.kanji.core.sync.google.**$$serializer { *; }
+-keep class com.google.android.gms.auth.api.identity.** { *; }

@@ -60,6 +60,7 @@ import kotlinx.datetime.format
 import ua.syt0r.kanji.core.format
 import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.SyncState
+import ua.syt0r.kanji.core.sync.google.GoogleSyncUnavailableReason
 import ua.syt0r.kanji.core.toLocalDateTime
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesSyncDataInfo
 import ua.syt0r.kanji.presentation.common.CommonDateTimeFormat
@@ -264,9 +265,11 @@ private fun SignedOutContent(
         }
 
         if (state.isConfigurationMissing) {
+            val isPlayServicesMissing =
+                state.unavailableReason == GoogleSyncUnavailableReason.PlayServicesUnavailable
             ErrorBannerCard(
-                title = strings.notConfiguredTitle,
-                message = strings.notConfiguredMessage
+                title = if (isPlayServicesMissing) strings.playServicesMissingTitle else strings.notConfiguredTitle,
+                message = if (isPlayServicesMissing) strings.playServicesMissingMessage else strings.notConfiguredMessage
             )
         } else if (state.errorMessage != null) {
             ErrorBannerCard(

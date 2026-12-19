@@ -45,9 +45,16 @@ sealed interface GoogleAuthState {
     ) : GoogleAuthState
 }
 
+enum class GoogleSyncUnavailableReason {
+    ConfigurationMissing,
+    PlayServicesUnavailable
+}
+
 interface GoogleAuthManager {
     val state: StateFlow<GoogleAuthState>
     val isConfigured: Boolean
+    val unavailableReason: GoogleSyncUnavailableReason?
+        get() = if (isConfigured) null else GoogleSyncUnavailableReason.ConfigurationMissing
     fun signIn()
     fun cancelSignIn()
     fun signOut()

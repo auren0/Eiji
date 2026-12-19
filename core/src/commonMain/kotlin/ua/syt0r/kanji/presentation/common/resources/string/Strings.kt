@@ -132,6 +132,8 @@ interface SyncScreenStrings {
     val connectedAccountFallback: String
     val notConfiguredTitle: String
     val notConfiguredMessage: String
+    val playServicesMissingTitle: String
+    val playServicesMissingMessage: String
     val safetyBackupNote: String
 
     val statusTitle: String
@@ -382,6 +384,7 @@ interface SettingsStrings {
     val backupDescription: String
     val accountDescription: String
     val syncDescription: String
+    val syncPlayServicesUnavailableDescription: String
     val feedbackDescription: String
     val aboutDescription: String
 }

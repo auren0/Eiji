@@ -282,7 +282,7 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val defaultTab: String = "デフォルトのタブ"
     override val feedbackTitle: String = "フィードバック"
     override val account: String = "アカウント"
-    override val sync: String = "同期（プレビュー）"
+    override val sync: String = "Googleドライブ同期"
     override val backupTitle: String = "バックアップと復元"
     override val aboutTitle: String = "このアプリについて"
     override val pickerDialogCancel: String = "キャンセル"
@@ -300,6 +300,8 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val backupDescription: String = "デッキと学習履歴をローカルに保存・復元"
     override val accountDescription: String = "サインイン状態の管理"
     override val syncDescription: String = "端末間で学習進捗を同期"
+    override val syncPlayServicesUnavailableDescription: String =
+        "Google Play開発者サービスが必要です（この端末では利用不可）"
     override val feedbackDescription: String = "不具合の報告や改善の提案"
     override val aboutDescription: String = "バージョン、ライセンス、クレジット情報"
 }
@@ -745,6 +747,9 @@ object JapaneseSyncScreenStrings : SyncScreenStrings {
     override val notConfiguredTitle = "Google同期が未設定です"
     override val notConfiguredMessage =
         "ビルド時にデスクトップ用のGoogle OAuth認証情報が設定されていません。"
+    override val playServicesMissingTitle = "Google Play開発者サービスが利用できません"
+    override val playServicesMissingMessage =
+        "AndroidでのGoogleドライブ同期にはGoogle Play開発者サービスが必要です。この端末では利用できないため、ローカルのバックアップと復元をご利用ください。"
     override val safetyBackupNote =
         "クラウドのデータを適用する前に、ローカルの安全バックアップが自動で保存されます。"
     override val syncButton = "今すぐ同期"

@@ -290,7 +290,7 @@ object RussianSettingsStrings : SettingsStrings {
     override val defaultTab: String = "Начальная вкладка"
     override val feedbackTitle: String = "Обратная связь"
     override val account: String = "Аккаунт"
-    override val sync: String = "Синхронизация (Preview)"
+    override val sync: String = "Синхронизация Google Диск"
     override val backupTitle: String = "Резервная копия"
     override val aboutTitle: String = "О приложении"
     override val pickerDialogCancel: String = "Отмена"
@@ -308,6 +308,8 @@ object RussianSettingsStrings : SettingsStrings {
     override val backupDescription: String = "Локальный экспорт и восстановление колод и прогресса"
     override val accountDescription: String = "Управление статусом входа"
     override val syncDescription: String = "Синхронизация прогресса между устройствами"
+    override val syncPlayServicesUnavailableDescription: String =
+        "Требуются сервисы Google Play (недоступны на устройстве)"
     override val feedbackDescription: String = "Сообщить об ошибке или предложить улучшение"
     override val aboutDescription: String = "Версия, лицензии и благодарности"
 }
@@ -768,6 +770,9 @@ object RussianSyncScreenStrings : SyncScreenStrings {
     override val notConfiguredTitle = "Синхронизация Google не настроена"
     override val notConfiguredMessage =
         "Учётные данные Google OAuth для Desktop не заданы при сборке."
+    override val playServicesMissingTitle = "Сервисы Google Play недоступны"
+    override val playServicesMissingMessage =
+        "Синхронизация с Google Диском на Android требует сервисы Google Play, которые отсутствуют или отключены на этом устройстве. Локальное резервное копирование по-прежнему доступно."
     override val safetyBackupNote =
         "Перед применением данных из облака автоматически сохраняется локальная резервная копия."
     override val syncButton = "Синхронизировать"

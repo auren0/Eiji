@@ -50,6 +50,7 @@ import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.regular.CloudSync
 import io.github.composefluent.icons.regular.Settings
 import io.github.composefluent.icons.regular.Storage
+import ua.syt0r.kanji.core.sync.google.GoogleSyncUnavailableReason
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
 import ua.syt0r.kanji.presentation.common.theme.Dimens
@@ -123,7 +124,10 @@ fun SettingsScreenUI(
                     SettingsSectionCard(title = resolveString { settings.sectionDataAndSync }) {
                         SettingsBackupButton(onBackupButtonClick)
                         SettingsRowDivider()
-                        SettingsSyncButton(onSyncButtonClick)
+                        SettingsSyncButton(
+                            unavailableReason = screenState.syncUnavailableReason,
+                            onClick = onSyncButtonClick
+                        )
                         extraDataItems.forEach { item ->
                             SettingsRowDivider()
                             itemContent(item)
@@ -262,10 +266,19 @@ fun SettingsBackupButton(onClick: () -> Unit) {
 }
 
 @Composable
-fun SettingsSyncButton(onClick: () -> Unit) {
+fun SettingsSyncButton(
+    unavailableReason: GoogleSyncUnavailableReason? = null,
+    onClick: () -> Unit
+) {
+    val description = when (unavailableReason) {
+        GoogleSyncUnavailableReason.PlayServicesUnavailable ->
+            resolveString { settings.syncPlayServicesUnavailableDescription }
+        else ->
+            resolveString { settings.syncDescription }
+    }
     SettingsRow(
         title = resolveString { settings.sync },
-        description = resolveString { settings.syncDescription },
+        description = description,
         icon = Icons.Regular.CloudSync,
         onClick = onClick
     )

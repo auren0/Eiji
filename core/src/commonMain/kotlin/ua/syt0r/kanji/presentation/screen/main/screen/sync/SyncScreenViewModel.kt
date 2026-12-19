@@ -87,6 +87,7 @@ class SyncScreenViewModel(
                     isSigningIn = false,
                     errorMessage = null,
                     isConfigurationMissing = !googleAuthManager.isConfigured,
+                    unavailableReason = googleAuthManager.unavailableReason,
                     localDataState = localDataState
                 )
 
@@ -94,6 +95,7 @@ class SyncScreenViewModel(
                     isSigningIn = true,
                     errorMessage = null,
                     isConfigurationMissing = false,
+                    unavailableReason = null,
                     localDataState = localDataState
                 )
 
@@ -101,6 +103,11 @@ class SyncScreenViewModel(
                     isSigningIn = false,
                     errorMessage = authState.message,
                     isConfigurationMissing = authState.isConfigurationMissing,
+                    unavailableReason = if (authState.isConfigurationMissing) {
+                        googleAuthManager.unavailableReason
+                    } else {
+                        null
+                    },
                     localDataState = localDataState
                 )
 

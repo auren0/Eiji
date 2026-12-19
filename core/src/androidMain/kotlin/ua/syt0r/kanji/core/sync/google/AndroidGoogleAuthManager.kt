@@ -5,6 +5,8 @@ import android.content.Context
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.ConnectionResult
+import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import io.ktor.client.HttpClient
@@ -40,7 +42,17 @@ class AndroidGoogleAuthManager(
 
     private val _state = MutableStateFlow<GoogleAuthState>(GoogleAuthState.Loading)
     override val state: StateFlow<GoogleAuthState> = _state
-    override val isConfigured: Boolean = true
+
+    private fun isPlayServicesAvailable(): Boolean = runCatching {
+        GoogleApiAvailability.getInstance()
+            .isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+    }.getOrDefault(false)
+
+    override val isConfigured: Boolean
+        get() = isPlayServicesAvailable()
+
+    override val unavailableReason: GoogleSyncUnavailableReason?
+        get() = if (isPlayServicesAvailable()) null else GoogleSyncUnavailableReason.PlayServicesUnavailable
 
     init {
         scope.launch {
@@ -54,6 +66,10 @@ class AndroidGoogleAuthManager(
     }
 
     override fun signIn() {
+        if (!isPlayServicesAvailable()) {
+            _state.value = GoogleAuthState.Error(isConfigurationMissing = true)
+            return
+        }
         signInJob?.cancel()
         signInJob = scope.launch {
             _state.value = GoogleAuthState.SigningIn

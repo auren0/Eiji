@@ -3,6 +3,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import ua.syt0r.kanji.core.sync.google.GoogleSyncUnavailableReason
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
 
 
@@ -21,7 +22,10 @@ interface SettingsScreenContract {
 
     sealed interface ScreenState {
         object Loading : ScreenState
-        data class Loaded(val items: List<ListItem>) : ScreenState
+        data class Loaded(
+            val items: List<ListItem>,
+            val syncUnavailableReason: GoogleSyncUnavailableReason? = null
+        ) : ScreenState
     }
 
     interface ListItem {

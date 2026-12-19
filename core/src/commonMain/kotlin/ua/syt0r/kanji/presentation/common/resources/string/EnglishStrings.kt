@@ -290,7 +290,7 @@ object EnglishSettingsStrings : SettingsStrings {
     override val defaultTab: String = "Default Tab"
     override val feedbackTitle: String = "Feedback"
     override val account: String = "Account"
-    override val sync: String = "Sync (Preview)"
+    override val sync: String = "Google Drive Sync"
     override val backupTitle: String = "Backup & Restore"
     override val aboutTitle: String = "About"
     override val pickerDialogCancel: String = "Cancel"
@@ -308,6 +308,8 @@ object EnglishSettingsStrings : SettingsStrings {
     override val backupDescription: String = "Export or restore your decks and progress locally"
     override val accountDescription: String = "Manage sign-in status"
     override val syncDescription: String = "Sync study progress across devices"
+    override val syncPlayServicesUnavailableDescription: String =
+        "Requires Google Play Services (unavailable on this device)"
     override val feedbackDescription: String = "Report an issue or suggest an improvement"
     override val aboutDescription: String = "Version, open-source licenses, and credits"
 }
@@ -800,6 +802,9 @@ object EnglishSyncScreenStrings : SyncScreenStrings {
     override val notConfiguredTitle = "Google Sync Not Configured"
     override val notConfiguredMessage =
         "Desktop Google OAuth credentials were not provided at build time."
+    override val playServicesMissingTitle = "Google Play Services Unavailable"
+    override val playServicesMissingMessage =
+        "Google Drive Sync on Android requires Google Play Services, which is missing or disabled on this device. You can still use local Backup & Restore."
     override val safetyBackupNote =
         "A local safety backup is automatically saved before applying any remote data."
     override val syncButton = "Sync now"

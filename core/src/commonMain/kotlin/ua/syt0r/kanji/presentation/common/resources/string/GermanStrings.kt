@@ -290,7 +290,7 @@ object GermanSettingsStrings : SettingsStrings {
     override val defaultTab: String = "Start-Tab"
     override val feedbackTitle: String = "Feedback"
     override val account: String = "Konto"
-    override val sync: String = "Synchronisierung (Vorschau)"
+    override val sync: String = "Google Drive-Synchronisierung"
     override val backupTitle: String = "Sicherung & Wiederherstellung"
     override val aboutTitle: String = "Über die App"
     override val pickerDialogCancel: String = "Abbrechen"
@@ -308,6 +308,8 @@ object GermanSettingsStrings : SettingsStrings {
     override val backupDescription: String = "Stapel und Fortschritt lokal sichern oder wiederherstellen"
     override val accountDescription: String = "Anmeldestatus verwalten"
     override val syncDescription: String = "Lernfortschritt geräteübergreifend synchronisieren"
+    override val syncPlayServicesUnavailableDescription: String =
+        "Erfordert Google Play-Dienste (auf diesem Gerät nicht verfügbar)"
     override val feedbackDescription: String = "Problem melden oder Verbesserung vorschlagen"
     override val aboutDescription: String = "Version, Open-Source-Lizenzen und Danksagungen"
 }
@@ -769,6 +771,9 @@ object GermanSyncScreenStrings : SyncScreenStrings {
     override val notConfiguredTitle = "Google-Sync nicht konfiguriert"
     override val notConfiguredMessage =
         "Google-OAuth-Zugangsdaten für Desktop wurden beim Build nicht angegeben."
+    override val playServicesMissingTitle = "Google Play-Dienste nicht verfügbar"
+    override val playServicesMissingMessage =
+        "Google Drive-Synchronisierung auf Android erfordert Google Play-Dienste, die auf diesem Gerät fehlen oder deaktiviert sind. Lokale Sicherung & Wiederherstellung bleiben verfügbar."
     override val safetyBackupNote =
         "Vor dem Übernehmen von Cloud-Daten wird automatisch eine lokale Sicherheitskopie erstellt."
     override val syncButton = "Jetzt synchronisieren"
