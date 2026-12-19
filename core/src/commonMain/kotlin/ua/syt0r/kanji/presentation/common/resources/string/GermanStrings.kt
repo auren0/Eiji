@@ -825,6 +825,8 @@ object GermanSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupsTitle = "Aus Sicherheitskopie wiederherstellen"
     override val safetyBackupsSubtitle =
         "Automatisch erstellte lokale Sicherungen vor dem Übernehmen von Cloud-Daten"
+    override val safetyBackupsSummaryTemplate = "Sicherungen: %s · %s"
+    override val safetyBackupsKeepLabel = "Sicherheitskopien behalten"
     override val safetyBackupsEmpty = "Keine lokalen Sicherheitskopien gefunden."
     override val safetyBackupRestoreButton = "Wiederherstellen"
     override val safetyBackupRestoreConfirmTitle = "Sicherheitskopie wiederherstellen?"
@@ -833,6 +835,20 @@ object GermanSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupRestoreConfirmButton = "Wiederherstellen"
     override val safetyBackupRestoreSuccess = "Sicherheitskopie wiederhergestellt."
     override val safetyBackupRestoreError = "Wiederherstellung fehlgeschlagen: %s"
+    override val safetyBackupDeleteButton = "Löschen"
+    override val safetyBackupDeleteConfirmTitle = "Sicherheitskopie löschen?"
+    override val safetyBackupDeleteConfirmMessage =
+        "Backup vom %s (%s) löschen? Dies kann nicht rückgängig gemacht werden."
+    override val safetyBackupDeleteConfirmButton = "Löschen"
+    override val safetyBackupsDeleteOlderButton = "Alle älter als die neuesten 3 löschen"
+    override val safetyBackupsDeleteOlderConfirmTitle = "Ältere Sicherheitskopien löschen?"
+    override val safetyBackupsDeleteOlderConfirmMessage =
+        "%s ältere Sicherheitskopien löschen und die neuesten 3 behalten? Dies kann nicht rückgängig gemacht werden."
+    override val safetyBackupsDeleteAllButton = "Alle löschen"
+    override val safetyBackupsDeleteAllConfirmTitle = "Alle Sicherheitskopien löschen?"
+    override val safetyBackupsDeleteAllConfirmMessage =
+        "Alle %s Sicherheitskopien (%s) löschen? Dies kann nicht rückgängig gemacht werden."
+    override val safetyBackupDeleteError = "Löschen fehlgeschlagen: %s"
 }
 
 object GermanSyncDialogStrings : SyncDialogStrings {

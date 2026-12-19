@@ -8,6 +8,7 @@ import ua.syt0r.kanji.core.sync.CurrentSyncDataVersion
 import ua.syt0r.kanji.core.sync.SyncBackupFileProvider
 import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.SyncSafetyBackupFileProvider
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupRetention
 import ua.syt0r.kanji.core.sync.google.GoogleDriveSyncApi
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesContract
 
@@ -66,6 +67,15 @@ class DefaultApplyRemoteSyncDataUseCase(
                 getLocalSyncDataInfoUseCase()
             }
             appPreferences.lastSyncedDataInfo.set(syncedInfo)
+
+            runCatching {
+                val keepLimit = SyncSafetyBackupRetention.normalizeLimit(
+                    appPreferences.syncSafetyBackupsLimit.get()
+                )
+                syncSafetyBackupFileProvider.pruneBackups(keepLimit)
+            }.onFailure {
+                Logger.d("Failed to prune old safety backups: ${it.message}")
+            }
 
             ApplySyncResult.Success
         } catch (t: Throwable) {

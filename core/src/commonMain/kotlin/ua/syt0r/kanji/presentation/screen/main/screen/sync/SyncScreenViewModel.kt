@@ -2,12 +2,15 @@ package ua.syt0r.kanji.presentation.screen.main.screen.sync
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -23,6 +26,8 @@ import ua.syt0r.kanji.core.sync.SyncFeatureState
 import ua.syt0r.kanji.core.sync.SyncManager
 import ua.syt0r.kanji.core.sync.SyncSafetyBackupEntry
 import ua.syt0r.kanji.core.sync.SyncSafetyBackupFileProvider
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupRetention
+import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.sync.google.GoogleAuthManager
 import ua.syt0r.kanji.core.sync.google.GoogleAuthState
 import ua.syt0r.kanji.core.sync.use_case.GetLocalSyncDataInfoUseCase
@@ -32,6 +37,7 @@ import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.Sa
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.SafetyBackupsUiState
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SyncScreenViewModel(
     private val coroutineScope: CoroutineScope,
     private val googleAuthManager: GoogleAuthManager,
@@ -70,6 +76,29 @@ class SyncScreenViewModel(
             .onEach { _state.value = it }
             .launchIn(coroutineScope)
 
+        appPreferences.syncSafetyBackupsLimit.onModified
+            .onStart { emit(appPreferences.syncSafetyBackupsLimit.get()) }
+            .onEach { limit ->
+                _safetyBackupsState.value = _safetyBackupsState.value.copy(
+                    keepLimit = SyncSafetyBackupRetention.normalizeLimit(limit)
+                )
+            }
+            .launchIn(coroutineScope)
+
+        syncManager.state
+            .flatMapLatest { featureState ->
+                when (featureState) {
+                    is SyncFeatureState.Enabled -> featureState.state
+                    else -> emptyFlow()
+                }
+            }
+            .onEach { syncState ->
+                if (syncState is SyncState.TrackingChanges) {
+                    refreshSafetyBackups()
+                }
+            }
+            .launchIn(coroutineScope)
+
         refreshSafetyBackups()
     }
 
@@ -93,20 +122,19 @@ class SyncScreenViewModel(
     }
 
     override fun restoreSafetyBackup(entry: SyncSafetyBackupEntry) {
-        if (_safetyBackupsState.value.restoringFileName != null) return
+        if (_safetyBackupsState.value.isBusy) return
         coroutineScope.launch {
             _safetyBackupsState.value = _safetyBackupsState.value.copy(
                 restoringFileName = entry.fileName,
-                restoreResult = null
+                restoreResult = null,
+                deleteError = null
             )
             val result = runCatching {
                 backupManager.restoreFrom(entry.file)
                 appPreferences.lastSyncedDataInfo.set(null)
             }
-            val updatedBackups = withContext(Dispatchers.IO) {
-                runCatching { syncSafetyBackupFileProvider.listBackups() }.getOrElse { emptyList() }
-            }
-            _safetyBackupsState.value = SafetyBackupsUiState(
+            val updatedBackups = loadSafetyBackups()
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(
                 backups = updatedBackups,
                 restoringFileName = null,
                 restoreResult = result.fold(
@@ -120,16 +148,110 @@ class SyncScreenViewModel(
         }
     }
 
+    override fun deleteSafetyBackup(entry: SyncSafetyBackupEntry) {
+        if (_safetyBackupsState.value.isBusy) return
+        coroutineScope.launch {
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(
+                isDeleting = true,
+                restoreResult = null,
+                deleteError = null
+            )
+            val result = withContext(Dispatchers.IO) {
+                runCatching { syncSafetyBackupFileProvider.deleteBackup(entry) }
+            }
+            val updatedBackups = loadSafetyBackups()
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(
+                backups = updatedBackups,
+                isDeleting = false,
+                deleteError = result.exceptionOrNull()?.let {
+                    Logger.d("Failed to delete safety backup[${entry.fileName}]: ${it.message}")
+                    it.message ?: ""
+                }
+            )
+        }
+    }
+
+    override fun deleteSafetyBackupsOlderThanNewest(keepCount: Int) {
+        if (_safetyBackupsState.value.isBusy) return
+        coroutineScope.launch {
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(
+                isDeleting = true,
+                restoreResult = null,
+                deleteError = null
+            )
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val toDelete = SyncSafetyBackupRetention.selectBackupsToDelete(
+                        backups = syncSafetyBackupFileProvider.listBackups(),
+                        maxToKeep = keepCount
+                    )
+                    syncSafetyBackupFileProvider.deleteBackups(toDelete)
+                }
+            }
+            val updatedBackups = loadSafetyBackups()
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(
+                backups = updatedBackups,
+                isDeleting = false,
+                deleteError = result.exceptionOrNull()?.let {
+                    Logger.d("Failed to delete older safety backups: ${it.message}")
+                    it.message ?: ""
+                }
+            )
+        }
+    }
+
+    override fun deleteAllSafetyBackups() {
+        if (_safetyBackupsState.value.isBusy) return
+        coroutineScope.launch {
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(
+                isDeleting = true,
+                restoreResult = null,
+                deleteError = null
+            )
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    syncSafetyBackupFileProvider.deleteBackups(
+                        syncSafetyBackupFileProvider.listBackups()
+                    )
+                }
+            }
+            val updatedBackups = loadSafetyBackups()
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(
+                backups = updatedBackups,
+                isDeleting = false,
+                deleteError = result.exceptionOrNull()?.let {
+                    Logger.d("Failed to delete all safety backups: ${it.message}")
+                    it.message ?: ""
+                }
+            )
+        }
+    }
+
+    override fun setSafetyBackupsLimit(limit: Int) {
+        val normalized = SyncSafetyBackupRetention.normalizeLimit(limit)
+        coroutineScope.launch {
+            appPreferences.syncSafetyBackupsLimit.set(normalized)
+            _safetyBackupsState.value = _safetyBackupsState.value.copy(keepLimit = normalized)
+        }
+    }
+
     override fun dismissSafetyBackupMessage() {
-        _safetyBackupsState.value = _safetyBackupsState.value.copy(restoreResult = null)
+        _safetyBackupsState.value = _safetyBackupsState.value.copy(
+            restoreResult = null,
+            deleteError = null
+        )
     }
 
     private fun refreshSafetyBackups() {
         coroutineScope.launch {
-            val backups = withContext(Dispatchers.IO) {
-                runCatching { syncSafetyBackupFileProvider.listBackups() }.getOrElse { emptyList() }
-            }
+            val backups = loadSafetyBackups()
             _safetyBackupsState.value = _safetyBackupsState.value.copy(backups = backups)
+        }
+    }
+
+    private suspend fun loadSafetyBackups(): List<SyncSafetyBackupEntry> {
+        return withContext(Dispatchers.IO) {
+            runCatching { syncSafetyBackupFileProvider.listBackups() }.getOrElse { emptyList() }
         }
     }
 

@@ -31,6 +31,7 @@ import ua.syt0r.kanji.core.sync.SyncFeatureState
 import ua.syt0r.kanji.core.sync.SyncIntent
 import ua.syt0r.kanji.core.sync.SyncSafetyBackupEntry
 import ua.syt0r.kanji.core.sync.SyncSafetyBackupFileProvider
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupRetention
 import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.sync.google.DefaultGoogleDriveSyncApi
 import ua.syt0r.kanji.core.sync.google.GoogleAuthManager
@@ -502,6 +503,12 @@ class GoogleSyncTest {
                 syncSafetyBackupFileProvider = object : SyncSafetyBackupFileProvider {
                     override fun invoke() = safetyFile
                     override fun listBackups(): List<SyncSafetyBackupEntry> = emptyList()
+                    override fun deleteBackup(entry: SyncSafetyBackupEntry) = false
+                    override fun deleteBackups(entries: List<SyncSafetyBackupEntry>) = 0
+                    override fun pruneBackups(maxToKeep: Int): Int {
+                        callOrder += "prune:$maxToKeep"
+                        return 0
+                    }
                 },
                 platformFileHandler = fakeFileHandler,
                 backupManager = fakeBackup
@@ -510,12 +517,200 @@ class GoogleSyncTest {
             val result = useCase()
             assertIs<ApplySyncResult.Success>(result)
             assertEquals(
-                listOf("readInfo:sync.zip", "safetyBackup:safety.zip", "restore:sync.zip"),
+                listOf("readInfo:sync.zip", "safetyBackup:safety.zip", "restore:sync.zip", "prune:5"),
                 callOrder
             )
             assertTrue(safetyFile.javaFile.exists(), "Local safety backup must persist after restore")
             assertFalse(syncFile.javaFile.exists(), "Temporary downloaded sync file should be cleaned up")
             assertEquals(remoteMeta, lastSyncedProp.get())
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `safety backup retention selects oldest above limit and never deletes newest copy`() {
+        assertEquals(5, SyncSafetyBackupRetention.DEFAULT_LIMIT)
+        assertEquals(listOf(3, 5, 10), SyncSafetyBackupRetention.LIMIT_OPTIONS)
+        assertEquals(3, SyncSafetyBackupRetention.normalizeLimit(3))
+        assertEquals(5, SyncSafetyBackupRetention.normalizeLimit(5))
+        assertEquals(10, SyncSafetyBackupRetention.normalizeLimit(10))
+        assertEquals(5, SyncSafetyBackupRetention.normalizeLimit(0))
+        assertEquals(5, SyncSafetyBackupRetention.normalizeLimit(99))
+
+        val entries = (1..7).map { i ->
+            SyncSafetyBackupEntry(
+                file = PlatformFile(File("pre_sync_${i * 1000L}.zip")),
+                fileName = "pre_sync_${i * 1000L}.zip",
+                timestampMillis = i * 1000L,
+                sizeBytes = i * 100L
+            )
+        }.shuffled()
+
+        // Limit 5: deletes 2 oldest (1000, 2000)
+        assertEquals(
+            listOf("pre_sync_2000.zip", "pre_sync_1000.zip"),
+            SyncSafetyBackupRetention.selectBackupsToDelete(entries, 5).map { it.fileName }
+        )
+
+        // Limit 3: deletes 4 oldest
+        assertEquals(
+            listOf("pre_sync_4000.zip", "pre_sync_3000.zip", "pre_sync_2000.zip", "pre_sync_1000.zip"),
+            SyncSafetyBackupRetention.selectBackupsToDelete(entries, 3).map { it.fileName }
+        )
+
+        // Limit 10 (> count): deletes nothing
+        assertTrue(SyncSafetyBackupRetention.selectBackupsToDelete(entries, 10).isEmpty())
+
+        // Limit <= 0: never deletes the newest copy (pre_sync_7000.zip)
+        val deletedForZero = SyncSafetyBackupRetention.selectBackupsToDelete(entries, 0).map { it.fileName }
+        assertEquals(6, deletedForZero.size)
+        assertFalse(deletedForZero.contains("pre_sync_7000.zip"))
+
+        // Single backup: never deleted regardless of limit
+        val single = listOf(entries.first())
+        assertTrue(SyncSafetyBackupRetention.selectBackupsToDelete(single, 0).isEmpty())
+        assertTrue(SyncSafetyBackupRetention.selectBackupsToDelete(single, 1).isEmpty())
+    }
+
+    @Test
+    fun `safety backup provider never prunes on invoke and supports pruning and deletion`() {
+        val tempDir = Files.createTempDirectory("eiji-safety-retention-test").toFile()
+        try {
+            val backupDir = File(tempDir, "sync_safety_backups").apply { mkdirs() }
+            (1..7).forEach { i ->
+                File(backupDir, "pre_sync_${i * 1000L}.zip").writeBytes(ByteArray(i * 100))
+            }
+
+            val provider = JvmSyncSafetyBackupFileProvider(dataDirectoryProvider = { tempDir })
+
+            // invoke() must NOT delete existing backups before the new copy is written
+            provider()
+            assertEquals(7, provider.listBackups().size)
+
+            // pruneBackups(5) removes the 2 oldest and keeps 5 newest
+            assertEquals(2, provider.pruneBackups(5))
+            assertEquals(
+                listOf(
+                    "pre_sync_7000.zip",
+                    "pre_sync_6000.zip",
+                    "pre_sync_5000.zip",
+                    "pre_sync_4000.zip",
+                    "pre_sync_3000.zip"
+                ),
+                provider.listBackups().map { it.fileName }
+            )
+
+            // pruneBackups(3) keeps newest 3
+            assertEquals(2, provider.pruneBackups(3))
+            assertEquals(
+                listOf("pre_sync_7000.zip", "pre_sync_6000.zip", "pre_sync_5000.zip"),
+                provider.listBackups().map { it.fileName }
+            )
+
+            // pruneBackups(0) never deletes the newest copy
+            assertEquals(2, provider.pruneBackups(0))
+            assertEquals(listOf("pre_sync_7000.zip"), provider.listBackups().map { it.fileName })
+
+            // Single explicit delete removes the entry
+            val remaining = provider.listBackups().single()
+            assertTrue(provider.deleteBackup(remaining))
+            assertTrue(provider.listBackups().isEmpty())
+        } finally {
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `applyRemoteSyncData prunes only after successful restore and keeps all backups on failure`(): Unit = runBlocking {
+        val tempDir = Files.createTempDirectory("eiji-apply-retention-test").toFile()
+        try {
+            val backupDir = File(tempDir, "sync_safety_backups").apply { mkdirs() }
+            listOf(1000L, 2000L, 3000L, 4000L).forEach { ts ->
+                File(backupDir, "pre_sync_$ts.zip").writeBytes(ByteArray(64))
+            }
+
+            val provider = JvmSyncSafetyBackupFileProvider(dataDirectoryProvider = { tempDir })
+            val syncFile = PlatformFile(File(tempDir, "sync.zip"))
+            val remoteMeta = PreferencesSyncDataInfo("remote-id", CurrentSyncDataVersion, 9000L)
+            var shouldFailRestore = true
+
+            val fakeDrive = object : GoogleDriveSyncApi {
+                override suspend fun getRemoteSyncFile() = Result.success(
+                    RemoteSyncFile(fileId = "file-1", syncDataInfo = remoteMeta)
+                )
+
+                override suspend fun downloadSyncFile(fileId: String) = Result.success(
+                    ByteReadChannel(byteArrayOf(1, 2, 3, 4))
+                )
+
+                override suspend fun backupRemoteSyncFile(remoteFile: RemoteSyncFile) = error("Not used")
+                override suspend fun uploadSyncFile(
+                    existingFileId: String?,
+                    syncDataInfo: PreferencesSyncDataInfo,
+                    summary: SyncDataSummary,
+                    zipBytes: ByteArray,
+                    extraFileIdsToDelete: List<String>
+                ) = error("Not used")
+            }
+
+            val fakeBackup = object : BackupManager {
+                override suspend fun backupTo(location: PlatformFile) {
+                    location.javaFile.writeBytes(byteArrayOf(7, 8, 9))
+                }
+
+                override suspend fun readInfoFrom(location: PlatformFile) =
+                    BackupInfo(CurrentSyncDataVersion, 9000L, "database.sqlite")
+
+                override suspend fun restoreFrom(location: PlatformFile) {
+                    if (shouldFailRestore) error("Simulated restore failure")
+                }
+            }
+
+            val fakeFileHandler = object : PlatformFileHandler {
+                override fun read(file: PlatformFile) = ByteReadChannel(file.javaFile.readBytes())
+                override suspend fun write(file: PlatformFile, channel: ByteReadChannel) {
+                    file.javaFile.writeBytes(byteArrayOf(1, 2, 3, 4))
+                }
+
+                override fun delete(file: PlatformFile) {
+                    file.javaFile.delete()
+                }
+            }
+
+            val prefs = createFakePrefs(
+                safetyBackupsLimitProp = InMemorySuspendedProperty(3)
+            )
+
+            val useCase = DefaultApplyRemoteSyncDataUseCase(
+                googleDriveSyncApi = fakeDrive,
+                appPreferences = prefs,
+                getLocalSyncDataInfoUseCase = object : GetLocalSyncDataInfoUseCase {
+                    override suspend fun invoke() = remoteMeta
+                },
+                syncBackupFileProvider = object : SyncBackupFileProvider {
+                    override fun invoke() = syncFile
+                },
+                syncSafetyBackupFileProvider = provider,
+                platformFileHandler = fakeFileHandler,
+                backupManager = fakeBackup
+            )
+
+            // 1. On restore failure: new safety backup is written and NO old backups are deleted (4 + 1 = 5)
+            val failed = useCase()
+            assertIs<ApplySyncResult.Fail>(failed)
+            assertEquals(5, provider.listBackups().size)
+
+            // 2. On successful restore with keepLimit = 3: new copy written, restore succeeds, then pruned to newest 3
+            delay(5)
+            shouldFailRestore = false
+            val succeeded = useCase()
+            assertIs<ApplySyncResult.Success>(succeeded)
+            val afterSuccess = provider.listBackups()
+            assertEquals(3, afterSuccess.size)
+            assertFalse(afterSuccess.any { it.fileName == "pre_sync_1000.zip" })
+            assertFalse(afterSuccess.any { it.fileName == "pre_sync_2000.zip" })
+            assertFalse(afterSuccess.any { it.fileName == "pre_sync_3000.zip" })
         } finally {
             tempDir.deleteRecursively()
         }
@@ -593,7 +788,8 @@ class GoogleSyncTest {
     private fun createFakePrefs(
         localIdProp: InMemorySuspendedProperty<String> = InMemorySuspendedProperty("local-id"),
         localTsProp: InMemorySuspendedProperty<Instant?> = InMemorySuspendedProperty(Instant.fromEpochMilliseconds(1000L)),
-        lastSyncedProp: InMemorySuspendedProperty<PreferencesSyncDataInfo?> = InMemorySuspendedProperty(null)
+        lastSyncedProp: InMemorySuspendedProperty<PreferencesSyncDataInfo?> = InMemorySuspendedProperty(null),
+        safetyBackupsLimitProp: InMemorySuspendedProperty<Int> = InMemorySuspendedProperty(SyncSafetyBackupRetention.DEFAULT_LIMIT)
     ): PreferencesContract.AppPreferences {
         return java.lang.reflect.Proxy.newProxyInstance(
             PreferencesContract.AppPreferences::class.java.classLoader,
@@ -603,6 +799,7 @@ class GoogleSyncTest {
                 "getLocalDataId" -> localIdProp
                 "getLocalDataTimestamp" -> localTsProp
                 "getLastSyncedDataInfo" -> lastSyncedProp
+                "getSyncSafetyBackupsLimit" -> safetyBackupsLimitProp
                 else -> error("Unexpected call: ${method.name}")
             }
         } as PreferencesContract.AppPreferences

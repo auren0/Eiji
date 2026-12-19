@@ -18,7 +18,6 @@ class JvmSyncSafetyBackupFileProvider(
 
     override fun invoke(): PlatformFile {
         val dir = backupsDir().apply { mkdirs() }
-        pruneOldBackups(dir)
         val file = File(dir, "pre_sync_${System.currentTimeMillis()}.zip")
         return PlatformFile(javaFile = file)
     }
@@ -32,29 +31,34 @@ class JvmSyncSafetyBackupFileProvider(
                 SyncSafetyBackupEntry(
                     file = PlatformFile(javaFile = file),
                     fileName = file.name,
-                    timestampMillis = parseSafetyBackupTimestamp(file.name) ?: file.lastModified(),
+                    timestampMillis = SyncSafetyBackupRetention.parseTimestamp(file.name)
+                        ?: file.lastModified(),
                     sizeBytes = file.length()
                 )
             }
-            .sortedByDescending { it.timestampMillis }
+            .sortedWith(
+                compareByDescending<SyncSafetyBackupEntry> { it.timestampMillis }
+                    .thenByDescending { it.fileName }
+            )
     }
 
-    private fun pruneOldBackups(dir: File) {
-        dir.listFiles { file -> file.isFile && file.name.endsWith(".zip") }
-            ?.sortedByDescending { it.lastModified() }
-            ?.drop(MAX_SAFETY_BACKUPS - 1)
-            ?.forEach { it.delete() }
+    override fun deleteBackup(entry: SyncSafetyBackupEntry): Boolean {
+        val dir = backupsDir()
+        if (entry.fileName.contains('/') || entry.fileName.contains('\\')) return false
+        val file = File(dir, entry.fileName)
+        return file.parentFile == dir && file.exists() && file.isFile && file.delete()
     }
 
-    private fun parseSafetyBackupTimestamp(fileName: String): Long? {
-        return fileName
-            .removePrefix("pre_sync_")
-            .removeSuffix(".zip")
-            .toLongOrNull()
+    override fun deleteBackups(entries: List<SyncSafetyBackupEntry>): Int {
+        return entries.count { deleteBackup(it) }
     }
 
-    private companion object {
-        const val MAX_SAFETY_BACKUPS = 10
+    override fun pruneBackups(maxToKeep: Int): Int {
+        val toDelete = SyncSafetyBackupRetention.selectBackupsToDelete(
+            backups = listBackups(),
+            maxToKeep = maxToKeep
+        )
+        return deleteBackups(toDelete)
     }
 
 }

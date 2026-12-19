@@ -19,7 +19,11 @@ fun SyncScreen(
         cancelSignIn = viewModel::cancelSignIn,
         signOut = viewModel::signOut,
         sync = viewModel::sync,
-        restoreSafetyBackup = viewModel::restoreSafetyBackup
+        restoreSafetyBackup = viewModel::restoreSafetyBackup,
+        deleteSafetyBackup = viewModel::deleteSafetyBackup,
+        deleteOlderSafetyBackups = { viewModel.deleteSafetyBackupsOlderThanNewest() },
+        deleteAllSafetyBackups = viewModel::deleteAllSafetyBackups,
+        setSafetyBackupsLimit = viewModel::setSafetyBackupsLimit
     )
 
 }

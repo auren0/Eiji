@@ -6,6 +6,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -54,6 +56,7 @@ import io.github.composefluent.icons.regular.Checkmark
 import io.github.composefluent.icons.regular.Cloud
 import io.github.composefluent.icons.regular.CloudCheckmark
 import io.github.composefluent.icons.regular.CloudSync
+import io.github.composefluent.icons.regular.Delete
 import io.github.composefluent.icons.regular.History
 import io.github.composefluent.icons.regular.PersonCircle
 import io.github.composefluent.icons.regular.ShieldCheckmark
@@ -64,6 +67,7 @@ import kotlinx.datetime.format
 import ua.syt0r.kanji.core.format
 import ua.syt0r.kanji.core.sync.SyncIssue
 import ua.syt0r.kanji.core.sync.SyncSafetyBackupEntry
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupRetention
 import ua.syt0r.kanji.core.sync.SyncState
 import ua.syt0r.kanji.core.sync.google.GoogleSyncUnavailableReason
 import ua.syt0r.kanji.core.toLocalDateTime
@@ -78,11 +82,19 @@ import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.theme.pressScale
 import ua.syt0r.kanji.presentation.common.ui.EijiCard
 import ua.syt0r.kanji.presentation.common.ui.FancyLoading
+import ua.syt0r.kanji.presentation.common.ui.FilterChip
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_common.IndicatorCircle
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.SafetyBackupRestoreResult
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.SafetyBackupsUiState
 import ua.syt0r.kanji.presentation.screen.main.screen.sync.SyncScreenContract.ScreenState
+
+private sealed interface PendingSafetyBackupDialog {
+    data class Restore(val entry: SyncSafetyBackupEntry) : PendingSafetyBackupDialog
+    data class DeleteSingle(val entry: SyncSafetyBackupEntry) : PendingSafetyBackupDialog
+    data class DeleteOlder(val countToDelete: Int) : PendingSafetyBackupDialog
+    data class DeleteAll(val count: Int, val totalSizeBytes: Long) : PendingSafetyBackupDialog
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,45 +106,158 @@ fun SyncScreenUI(
     cancelSignIn: () -> Unit,
     signOut: () -> Unit,
     sync: () -> Unit,
-    restoreSafetyBackup: (SyncSafetyBackupEntry) -> Unit
+    restoreSafetyBackup: (SyncSafetyBackupEntry) -> Unit,
+    deleteSafetyBackup: (SyncSafetyBackupEntry) -> Unit,
+    deleteOlderSafetyBackups: () -> Unit,
+    deleteAllSafetyBackups: () -> Unit,
+    setSafetyBackupsLimit: (Int) -> Unit
 ) {
 
     val strings = resolveString { this.sync }
     val reducedMotion = LocalReducedMotion.current
-    var pendingRestoreEntry by remember { mutableStateOf<SyncSafetyBackupEntry?>(null) }
+    var pendingDialog by remember { mutableStateOf<PendingSafetyBackupDialog?>(null) }
 
-    pendingRestoreEntry?.let { entry ->
-        val formattedDate = Instant.fromEpochMilliseconds(entry.timestampMillis)
-            .toLocalDateTime()
-            .format(CommonDateTimeFormat)
-        val formattedSize = formatBackupSize(entry.sizeBytes)
-        MultiplatformDialog(
-            onDismissRequest = { pendingRestoreEntry = null },
-            title = { Text(strings.safetyBackupRestoreConfirmTitle) },
-            content = {
-                Text(
-                    text = strings.safetyBackupRestoreConfirmMessage.format(
-                        formattedDate,
-                        formattedSize
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            buttons = {
-                TextButton(onClick = { pendingRestoreEntry = null }) {
-                    Text(strings.cancelSignInButton)
-                }
-                Button(
-                    onClick = {
-                        pendingRestoreEntry = null
-                        restoreSafetyBackup(entry)
+    when (val dialog = pendingDialog) {
+        is PendingSafetyBackupDialog.Restore -> {
+            val formattedDate = Instant.fromEpochMilliseconds(dialog.entry.timestampMillis)
+                .toLocalDateTime()
+                .format(CommonDateTimeFormat)
+            val formattedSize = formatBackupSize(dialog.entry.sizeBytes)
+            MultiplatformDialog(
+                onDismissRequest = { pendingDialog = null },
+                title = { Text(strings.safetyBackupRestoreConfirmTitle) },
+                content = {
+                    Text(
+                        text = strings.safetyBackupRestoreConfirmMessage.format(
+                            formattedDate,
+                            formattedSize
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                buttons = {
+                    TextButton(onClick = { pendingDialog = null }) {
+                        Text(strings.cancelSignInButton)
                     }
-                ) {
-                    Text(strings.safetyBackupRestoreConfirmButton)
+                    Button(
+                        onClick = {
+                            pendingDialog = null
+                            restoreSafetyBackup(dialog.entry)
+                        }
+                    ) {
+                        Text(strings.safetyBackupRestoreConfirmButton)
+                    }
                 }
-            }
-        )
+            )
+        }
+
+        is PendingSafetyBackupDialog.DeleteSingle -> {
+            val formattedDate = Instant.fromEpochMilliseconds(dialog.entry.timestampMillis)
+                .toLocalDateTime()
+                .format(CommonDateTimeFormat)
+            val formattedSize = formatBackupSize(dialog.entry.sizeBytes)
+            MultiplatformDialog(
+                onDismissRequest = { pendingDialog = null },
+                title = { Text(strings.safetyBackupDeleteConfirmTitle) },
+                content = {
+                    Text(
+                        text = strings.safetyBackupDeleteConfirmMessage.format(
+                            formattedDate,
+                            formattedSize
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                buttons = {
+                    TextButton(onClick = { pendingDialog = null }) {
+                        Text(strings.cancelSignInButton)
+                    }
+                    Button(
+                        onClick = {
+                            pendingDialog = null
+                            deleteSafetyBackup(dialog.entry)
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
+                    ) {
+                        Text(strings.safetyBackupDeleteConfirmButton)
+                    }
+                }
+            )
+        }
+
+        is PendingSafetyBackupDialog.DeleteOlder -> {
+            MultiplatformDialog(
+                onDismissRequest = { pendingDialog = null },
+                title = { Text(strings.safetyBackupsDeleteOlderConfirmTitle) },
+                content = {
+                    Text(
+                        text = strings.safetyBackupsDeleteOlderConfirmMessage.format(
+                            dialog.countToDelete.toString()
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                buttons = {
+                    TextButton(onClick = { pendingDialog = null }) {
+                        Text(strings.cancelSignInButton)
+                    }
+                    Button(
+                        onClick = {
+                            pendingDialog = null
+                            deleteOlderSafetyBackups()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
+                    ) {
+                        Text(strings.safetyBackupDeleteConfirmButton)
+                    }
+                }
+            )
+        }
+
+        is PendingSafetyBackupDialog.DeleteAll -> {
+            MultiplatformDialog(
+                onDismissRequest = { pendingDialog = null },
+                title = { Text(strings.safetyBackupsDeleteAllConfirmTitle) },
+                content = {
+                    Text(
+                        text = strings.safetyBackupsDeleteAllConfirmMessage.format(
+                            dialog.count.toString(),
+                            formatBackupSize(dialog.totalSizeBytes)
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                },
+                buttons = {
+                    TextButton(onClick = { pendingDialog = null }) {
+                        Text(strings.cancelSignInButton)
+                    }
+                    Button(
+                        onClick = {
+                            pendingDialog = null
+                            deleteAllSafetyBackups()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.error,
+                            contentColor = MaterialTheme.colorScheme.onError
+                        )
+                    ) {
+                        Text(strings.safetyBackupDeleteConfirmButton)
+                    }
+                }
+            )
+        }
+
+        null -> Unit
     }
 
     Scaffold(
@@ -175,7 +300,15 @@ fun SyncScreenUI(
                         safetyBackupsState = safetyBackupsState.value,
                         signIn = signIn,
                         cancelSignIn = cancelSignIn,
-                        onRestoreBackupClick = { pendingRestoreEntry = it }
+                        onRestoreBackupClick = { pendingDialog = PendingSafetyBackupDialog.Restore(it) },
+                        onDeleteBackupClick = { pendingDialog = PendingSafetyBackupDialog.DeleteSingle(it) },
+                        onDeleteOlderClick = { count ->
+                            pendingDialog = PendingSafetyBackupDialog.DeleteOlder(count)
+                        },
+                        onDeleteAllClick = { count, totalSize ->
+                            pendingDialog = PendingSafetyBackupDialog.DeleteAll(count, totalSize)
+                        },
+                        onKeepLimitSelected = setSafetyBackupsLimit
                     )
                 }
 
@@ -186,7 +319,15 @@ fun SyncScreenUI(
                         signIn = signIn,
                         signOut = signOut,
                         sync = sync,
-                        onRestoreBackupClick = { pendingRestoreEntry = it }
+                        onRestoreBackupClick = { pendingDialog = PendingSafetyBackupDialog.Restore(it) },
+                        onDeleteBackupClick = { pendingDialog = PendingSafetyBackupDialog.DeleteSingle(it) },
+                        onDeleteOlderClick = { count ->
+                            pendingDialog = PendingSafetyBackupDialog.DeleteOlder(count)
+                        },
+                        onDeleteAllClick = { count, totalSize ->
+                            pendingDialog = PendingSafetyBackupDialog.DeleteAll(count, totalSize)
+                        },
+                        onKeepLimitSelected = setSafetyBackupsLimit
                     )
                 }
             }
@@ -222,7 +363,11 @@ private fun SignedOutContent(
     safetyBackupsState: SafetyBackupsUiState,
     signIn: () -> Unit,
     cancelSignIn: () -> Unit,
-    onRestoreBackupClick: (SyncSafetyBackupEntry) -> Unit
+    onRestoreBackupClick: (SyncSafetyBackupEntry) -> Unit,
+    onDeleteBackupClick: (SyncSafetyBackupEntry) -> Unit,
+    onDeleteOlderClick: (Int) -> Unit,
+    onDeleteAllClick: (Int, Long) -> Unit,
+    onKeepLimitSelected: (Int) -> Unit
 ) {
     val strings = resolveString { this.sync }
     val localData = state.localDataState.collectAsState().value
@@ -333,7 +478,11 @@ private fun SignedOutContent(
 
         SafetyBackupsCard(
             state = safetyBackupsState,
-            onRestoreClick = onRestoreBackupClick
+            onRestoreClick = onRestoreBackupClick,
+            onDeleteClick = onDeleteBackupClick,
+            onDeleteOlderClick = onDeleteOlderClick,
+            onDeleteAllClick = onDeleteAllClick,
+            onKeepLimitSelected = onKeepLimitSelected
         )
     }
 }
@@ -345,7 +494,11 @@ private fun SignedInContent(
     signIn: () -> Unit,
     signOut: () -> Unit,
     sync: () -> Unit,
-    onRestoreBackupClick: (SyncSafetyBackupEntry) -> Unit
+    onRestoreBackupClick: (SyncSafetyBackupEntry) -> Unit,
+    onDeleteBackupClick: (SyncSafetyBackupEntry) -> Unit,
+    onDeleteOlderClick: (Int) -> Unit,
+    onDeleteAllClick: (Int, Long) -> Unit,
+    onKeepLimitSelected: (Int) -> Unit
 ) {
     val strings = resolveString { this.sync }
     val syncState = state.syncState.collectAsState().value
@@ -451,7 +604,11 @@ private fun SignedInContent(
 
         SafetyBackupsCard(
             state = safetyBackupsState,
-            onRestoreClick = onRestoreBackupClick
+            onRestoreClick = onRestoreBackupClick,
+            onDeleteClick = onDeleteBackupClick,
+            onDeleteOlderClick = onDeleteOlderClick,
+            onDeleteAllClick = onDeleteAllClick,
+            onKeepLimitSelected = onKeepLimitSelected
         )
     }
 }
@@ -777,12 +934,19 @@ private fun SafetyInfoRow(text: String) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SafetyBackupsCard(
     state: SafetyBackupsUiState,
-    onRestoreClick: (SyncSafetyBackupEntry) -> Unit
+    onRestoreClick: (SyncSafetyBackupEntry) -> Unit,
+    onDeleteClick: (SyncSafetyBackupEntry) -> Unit,
+    onDeleteOlderClick: (Int) -> Unit,
+    onDeleteAllClick: (Int, Long) -> Unit,
+    onKeepLimitSelected: (Int) -> Unit
 ) {
     val strings = resolveString { this.sync }
+    val olderCount = (state.backups.size - SyncSafetyBackupRetention.KEEP_NEWEST_BULK_COUNT)
+        .coerceAtLeast(0)
 
     EijiCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -814,6 +978,45 @@ private fun SafetyBackupsCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Text(
+                        text = strings.safetyBackupsSummaryTemplate.format(
+                            state.backups.size.toString(),
+                            formatBackupSize(state.totalSizeBytes)
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Dimens.RadiusSmall))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f))
+                    .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingSmall),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+            ) {
+                Text(
+                    text = strings.safetyBackupsKeepLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)) {
+                    SyncSafetyBackupRetention.LIMIT_OPTIONS.forEach { option ->
+                        FilterChip(
+                            selected = state.keepLimit == option,
+                            onClick = { onKeepLimitSelected(option) },
+                            label = {
+                                Text(
+                                    text = option.toString(),
+                                    style = MaterialTheme.typography.labelMedium
+                                )
+                            }
+                        )
+                    }
                 }
             }
 
@@ -839,6 +1042,16 @@ private fun SafetyBackupsCard(
                 null -> Unit
             }
 
+            state.deleteError?.let { errorMessage ->
+                Text(
+                    text = strings.safetyBackupDeleteError.format(
+                        errorMessage.ifBlank { strings.errorOtherMessageFallback }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
             if (state.backups.isEmpty()) {
                 Text(
                     text = strings.safetyBackupsEmpty,
@@ -846,6 +1059,42 @@ private fun SafetyBackupsCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
+                ) {
+                    OutlinedButton(
+                        onClick = { onDeleteOlderClick(olderCount) },
+                        enabled = olderCount > 0 && !state.isBusy,
+                        shape = RoundedCornerShape(Dimens.RadiusMedium)
+                    ) {
+                        Text(
+                            text = strings.safetyBackupsDeleteOlderButton,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { onDeleteAllClick(state.backups.size, state.totalSizeBytes) },
+                        enabled = !state.isBusy,
+                        shape = RoundedCornerShape(Dimens.RadiusMedium),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Regular.Delete,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = strings.safetyBackupsDeleteAllButton,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+                    }
+                }
+
                 Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)) {
                     state.backups.forEach { entry ->
                         val isRestoring = state.restoringFileName == entry.fileName
@@ -854,18 +1103,18 @@ private fun SafetyBackupsCard(
                             .format(CommonDateTimeFormat)
                         val formattedSize = formatBackupSize(entry.sizeBytes)
 
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(Dimens.RadiusSmall))
                                 .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f))
                                 .padding(horizontal = Dimens.SpacingBig, vertical = Dimens.SpacingMid),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(Dimens.SpacingMid)
+                            verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
                                     text = formattedDate,
@@ -873,27 +1122,54 @@ private fun SafetyBackupsCard(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "$formattedSize · ${entry.fileName}",
+                                    text = formattedSize,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
 
-                            OutlinedButton(
-                                onClick = { onRestoreClick(entry) },
-                                enabled = state.restoringFileName == null,
-                                shape = RoundedCornerShape(Dimens.RadiusMedium)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(
+                                    Dimens.SpacingSmall,
+                                    Alignment.End
+                                ),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                if (isRestoring) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(16.dp),
-                                        strokeWidth = 2.dp
+                                OutlinedButton(
+                                    onClick = { onRestoreClick(entry) },
+                                    enabled = !state.isBusy,
+                                    shape = RoundedCornerShape(Dimens.RadiusMedium)
+                                ) {
+                                    if (isRestoring) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(16.dp),
+                                            strokeWidth = 2.dp
+                                        )
+                                    } else {
+                                        Text(
+                                            text = strings.safetyBackupRestoreButton,
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    }
+                                }
+
+                                OutlinedButton(
+                                    onClick = { onDeleteClick(entry) },
+                                    enabled = !state.isBusy,
+                                    shape = RoundedCornerShape(Dimens.RadiusMedium),
+                                    colors = ButtonDefaults.outlinedButtonColors(
+                                        contentColor = MaterialTheme.colorScheme.error
                                     )
-                                } else {
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Regular.Delete,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = strings.safetyBackupRestoreButton,
+                                        text = strings.safetyBackupDeleteButton,
                                         style = MaterialTheme.typography.labelMedium
                                     )
                                 }

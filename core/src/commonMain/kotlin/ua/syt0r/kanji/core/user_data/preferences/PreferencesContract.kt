@@ -13,6 +13,7 @@ interface PreferencesContract {
         val localDataId: SuspendedProperty<String>
         val localDataTimestamp: SuspendedProperty<Instant?>
         val lastSyncedDataInfo: SuspendedProperty<PreferencesSyncDataInfo?>
+        val syncSafetyBackupsLimit: SuspendedProperty<Int>
 
         val analyticsEnabled: SuspendedProperty<Boolean>
 

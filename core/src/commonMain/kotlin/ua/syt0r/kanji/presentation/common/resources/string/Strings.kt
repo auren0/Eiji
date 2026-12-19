@@ -162,6 +162,8 @@ interface SyncScreenStrings {
 
     val safetyBackupsTitle: String
     val safetyBackupsSubtitle: String
+    val safetyBackupsSummaryTemplate: String
+    val safetyBackupsKeepLabel: String
     val safetyBackupsEmpty: String
     val safetyBackupRestoreButton: String
     val safetyBackupRestoreConfirmTitle: String
@@ -169,6 +171,17 @@ interface SyncScreenStrings {
     val safetyBackupRestoreConfirmButton: String
     val safetyBackupRestoreSuccess: String
     val safetyBackupRestoreError: String
+    val safetyBackupDeleteButton: String
+    val safetyBackupDeleteConfirmTitle: String
+    val safetyBackupDeleteConfirmMessage: String
+    val safetyBackupDeleteConfirmButton: String
+    val safetyBackupsDeleteOlderButton: String
+    val safetyBackupsDeleteOlderConfirmTitle: String
+    val safetyBackupsDeleteOlderConfirmMessage: String
+    val safetyBackupsDeleteAllButton: String
+    val safetyBackupsDeleteAllConfirmTitle: String
+    val safetyBackupsDeleteAllConfirmMessage: String
+    val safetyBackupDeleteError: String
 
 }
 

@@ -15,4 +15,7 @@ class IosSyncSafetyBackupFileProvider : SyncSafetyBackupFileProvider {
     )
 
     override fun listBackups(): List<SyncSafetyBackupEntry> = emptyList()
+    override fun deleteBackup(entry: SyncSafetyBackupEntry): Boolean = false
+    override fun deleteBackups(entries: List<SyncSafetyBackupEntry>): Int = 0
+    override fun pruneBackups(maxToKeep: Int): Int = 0
 }

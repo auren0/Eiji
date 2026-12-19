@@ -5,11 +5,13 @@ import kotlinx.datetime.LocalTime
 import ua.syt0r.kanji.core.suspended_property.BooleanSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.EnumSuspendedPropertyType.Companion.enumSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.InstantSuspendedPropertyType
+import ua.syt0r.kanji.core.suspended_property.IntSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.LocalTimeSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.StringSuspendedPropertyType
 import ua.syt0r.kanji.core.suspended_property.SuspendedProperty
 import ua.syt0r.kanji.core.suspended_property.SuspendedPropertyCreatorScope
 import ua.syt0r.kanji.core.suspended_property.jsonPojoSuspendedPropertyType
+import ua.syt0r.kanji.core.sync.SyncSafetyBackupRetention
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -39,6 +41,13 @@ class AppPreferences(
             initialValue = { null },
             enableBackup = false
         )
+
+    override val syncSafetyBackupsLimit: SuspendedProperty<Int> = createProperty(
+        type = IntSuspendedPropertyType,
+        key = "sync_safety_backups_limit",
+        initialValue = { SyncSafetyBackupRetention.DEFAULT_LIMIT },
+        enableBackup = false
+    )
 
     override val analyticsEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,

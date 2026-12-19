@@ -81,7 +81,8 @@ fun Module.addSyncDefinitions() {
             googleDriveSyncApi = get(),
             syncBackupFileProvider = get(),
             platformFileHandler = get(),
-            backupManager = get()
+            backupManager = get(),
+            syncSafetyBackupFileProvider = get()
         )
     }
 

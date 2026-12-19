@@ -824,6 +824,8 @@ object RussianSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupsTitle = "Восстановление из страховочной копии"
     override val safetyBackupsSubtitle =
         "Локальные копии, сохранённые перед применением данных из облака"
+    override val safetyBackupsSummaryTemplate = "Копий: %s · %s"
+    override val safetyBackupsKeepLabel = "Хранить страховочных копий"
     override val safetyBackupsEmpty = "Страховочные копии не найдены."
     override val safetyBackupRestoreButton = "Восстановить"
     override val safetyBackupRestoreConfirmTitle = "Восстановить страховочную копию?"
@@ -832,6 +834,20 @@ object RussianSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupRestoreConfirmButton = "Восстановить"
     override val safetyBackupRestoreSuccess = "Страховочная копия восстановлена."
     override val safetyBackupRestoreError = "Ошибка восстановления: %s"
+    override val safetyBackupDeleteButton = "Удалить"
+    override val safetyBackupDeleteConfirmTitle = "Удалить страховочную копию?"
+    override val safetyBackupDeleteConfirmMessage =
+        "Удалить копию от %s (%s)? Это действие нельзя отменить."
+    override val safetyBackupDeleteConfirmButton = "Удалить"
+    override val safetyBackupsDeleteOlderButton = "Удалить все старше 3 последних"
+    override val safetyBackupsDeleteOlderConfirmTitle = "Удалить старые страховочные копии?"
+    override val safetyBackupsDeleteOlderConfirmMessage =
+        "Удалить старые копии (%s) и оставить 3 последние? Это действие нельзя отменить."
+    override val safetyBackupsDeleteAllButton = "Удалить все"
+    override val safetyBackupsDeleteAllConfirmTitle = "Удалить все страховочные копии?"
+    override val safetyBackupsDeleteAllConfirmMessage =
+        "Удалить все страховочные копии (%s, %s)? Это действие нельзя отменить."
+    override val safetyBackupDeleteError = "Ошибка удаления: %s"
 }
 
 object RussianSyncDialogStrings : SyncDialogStrings {

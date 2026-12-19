@@ -855,6 +855,8 @@ object EnglishSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupsTitle = "Restore from Safety Backup"
     override val safetyBackupsSubtitle =
         "Automatic local backups saved before applying remote data"
+    override val safetyBackupsSummaryTemplate = "Backups: %s · %s"
+    override val safetyBackupsKeepLabel = "Keep safety backups"
     override val safetyBackupsEmpty = "No local safety backups found."
     override val safetyBackupRestoreButton = "Restore"
     override val safetyBackupRestoreConfirmTitle = "Restore Safety Backup?"
@@ -863,6 +865,20 @@ object EnglishSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupRestoreConfirmButton = "Restore"
     override val safetyBackupRestoreSuccess = "Safety backup restored."
     override val safetyBackupRestoreError = "Restore failed: %s"
+    override val safetyBackupDeleteButton = "Delete"
+    override val safetyBackupDeleteConfirmTitle = "Delete Safety Backup?"
+    override val safetyBackupDeleteConfirmMessage =
+        "Delete the backup from %s (%s)? This cannot be undone."
+    override val safetyBackupDeleteConfirmButton = "Delete"
+    override val safetyBackupsDeleteOlderButton = "Delete all older than the newest 3"
+    override val safetyBackupsDeleteOlderConfirmTitle = "Delete Older Safety Backups?"
+    override val safetyBackupsDeleteOlderConfirmMessage =
+        "Delete %s older safety backups and keep the newest 3? This cannot be undone."
+    override val safetyBackupsDeleteAllButton = "Delete all"
+    override val safetyBackupsDeleteAllConfirmTitle = "Delete All Safety Backups?"
+    override val safetyBackupsDeleteAllConfirmMessage =
+        "Delete all %s safety backups (%s)? This cannot be undone."
+    override val safetyBackupDeleteError = "Delete failed: %s"
 }
 
 object EnglishSyncDialogStrings : SyncDialogStrings {

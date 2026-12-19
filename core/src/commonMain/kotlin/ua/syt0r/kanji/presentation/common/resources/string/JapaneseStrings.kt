@@ -802,6 +802,8 @@ object JapaneseSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupsTitle = "安全バックアップから復元"
     override val safetyBackupsSubtitle =
         "クラウドデータ適用前に自動保存されたローカルバックアップ"
+    override val safetyBackupsSummaryTemplate = "バックアップ: %s件 · %s"
+    override val safetyBackupsKeepLabel = "安全バックアップの保持数"
     override val safetyBackupsEmpty = "ローカルの安全バックアップはありません。"
     override val safetyBackupRestoreButton = "復元"
     override val safetyBackupRestoreConfirmTitle = "安全バックアップを復元しますか？"
@@ -810,6 +812,20 @@ object JapaneseSyncScreenStrings : SyncScreenStrings {
     override val safetyBackupRestoreConfirmButton = "復元"
     override val safetyBackupRestoreSuccess = "安全バックアップを復元しました。"
     override val safetyBackupRestoreError = "復元に失敗しました: %s"
+    override val safetyBackupDeleteButton = "削除"
+    override val safetyBackupDeleteConfirmTitle = "安全バックアップを削除しますか？"
+    override val safetyBackupDeleteConfirmMessage =
+        "%s（%s）のバックアップを削除しますか？この操作は取り消せません。"
+    override val safetyBackupDeleteConfirmButton = "削除"
+    override val safetyBackupsDeleteOlderButton = "最新3件より古いものをすべて削除"
+    override val safetyBackupsDeleteOlderConfirmTitle = "古い安全バックアップを削除しますか？"
+    override val safetyBackupsDeleteOlderConfirmMessage =
+        "最新3件を残して古いバックアップ（%s件）を削除しますか？この操作は取り消せません。"
+    override val safetyBackupsDeleteAllButton = "すべて削除"
+    override val safetyBackupsDeleteAllConfirmTitle = "すべての安全バックアップを削除しますか？"
+    override val safetyBackupsDeleteAllConfirmMessage =
+        "すべての安全バックアップ（%s件、%s）を削除しますか？この操作は取り消せません。"
+    override val safetyBackupDeleteError = "削除に失敗しました: %s"
 }
 
 object JapaneseSyncDialogStrings : SyncDialogStrings {
