@@ -509,7 +509,7 @@ private fun ClassicDockedNavigationBar(
                                     .pressScale(interactionSource, pressedScale = 0.94f)
                                     .clickable(
                                         interactionSource = interactionSource,
-                                        indication = LocalIndication.current,
+                                        indication = null,
                                         onClick = { onTabSelected(tab) }
                                     )
                                     .testTag(tab.buttonTestTag),
