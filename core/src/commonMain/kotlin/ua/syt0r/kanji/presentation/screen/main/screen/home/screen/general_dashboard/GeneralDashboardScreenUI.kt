@@ -78,7 +78,6 @@ import ua.syt0r.kanji.dialog_cancel
 import ua.syt0r.kanji.general_dashboard_header_reviews
 import ua.syt0r.kanji.general_dashboard_header_streak_current
 import ua.syt0r.kanji.general_dashboard_header_streak_longest
-import ua.syt0r.kanji.general_dashboard_social
 import ua.syt0r.kanji.general_dashboard_study_target_daily_limit
 import ua.syt0r.kanji.general_dashboard_study_target_edit
 import ua.syt0r.kanji.general_dashboard_study_target_empty
@@ -122,8 +121,7 @@ fun GeneralDashboardScreenUI(
     navigateToCreateLetterDeck: () -> Unit,
     navigateToCreateVocabDeck: () -> Unit,
     navigateToLetterPractice: (MainDestination.LetterPractice) -> Unit,
-    navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit,
-    socialClick: (SocialButton) -> Unit
+    navigateToVocabPractice: (MainDestination.VocabPractice) -> Unit
 ) {
 
     var showTutorialDialog by remember { mutableStateOf(false) }
@@ -161,8 +159,6 @@ fun GeneralDashboardScreenUI(
 
         EijiCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.fillMaxWidth()) {
-                SocialButton(selected = socialClick)
-                SettingsRowDivider()
                 SettingsRow(
                     title = stringResource(Res.string.general_dashboard_tutorial),
                     icon = Icons.Regular.QuestionCircle,
@@ -235,38 +231,6 @@ private fun StudyTargetsEditDialog(
                 }
             ) {
                 Text(stringResource(Res.string.dialog_apply))
-            }
-        }
-    )
-}
-
-@Composable
-private fun SocialButton(selected: (SocialButton) -> Unit) {
-    var showDropdown by rememberSaveable { mutableStateOf(false) }
-
-    SettingsRow(
-        title = stringResource(Res.string.general_dashboard_social),
-        icon = Icons.Regular.Share,
-        onClick = { showDropdown = true },
-        trailingContent = {
-            Box {
-                AppDropdownMenu(
-                    expanded = showDropdown,
-                    onDismissRequest = { showDropdown = false }
-                ) {
-                    SocialButton.entries.forEach {
-                        AppDropdownMenuItem(
-                            onClick = {
-                                showDropdown = false
-                                selected(it)
-                            },
-                            content = {
-                                Icon(painterResource(it.icon), null)
-                                Text(stringResource(it.title))
-                            }
-                        )
-                    }
-                }
             }
         }
     )

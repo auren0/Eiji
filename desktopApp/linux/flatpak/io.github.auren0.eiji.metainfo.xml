@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.auren0.eiji</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+
+  <name>Eiji</name>
+  <summary>Unofficial fork of Kanji Dojo with improved search, modernized UI, OLED &amp; accent themes, and Google Drive sync</summary>
+  <developer id="io.github.auren0">
+    <name>auren0</name>
+  </developer>
+
+  <description>
+    <p>Eiji is an unofficial fork of Kanji Dojo by syt0r for practicing Japanese kana, kanji, and vocabulary with SRS, writing exercises, flashcards, and an offline dictionary.</p>
+    <p>Features:</p>
+    <ul>
+      <li>SQL-ranked dictionary search supporting kanji, kana, romaji, English meanings, and radical search</li>
+      <li>Modernized UI and animations, Light/Dark/OLED themes, System and custom accent colors</li>
+      <li>English, Russian, German, and Japanese interface languages</li>
+      <li>Optional Google Drive sync via private app data folder with local safety backups</li>
+      <li>Writing practice with hold-to-peek and SRS review scheduling</li>
+      <li>Works completely offline</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.auren0.eiji.desktop</launchable>
+
+  <branding>
+    <color scheme_preference="light" type="primary">#f6f2eb</color>
+    <color scheme_preference="dark" type="primary">#141312</color>
+  </branding>
+
+  <content_rating type="oars-1.1" />
+
+  <url type="homepage">https://github.com/auren0/Eiji</url>
+  <url type="bugtracker">https://github.com/auren0/Eiji/issues</url>
+  <url type="vcs-browser">https://github.com/auren0/Eiji</url>
+
+</component>

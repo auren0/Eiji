@@ -343,13 +343,27 @@ object JapaneseReminderDialogStrings : ReminderDialogStrings {
 object JapaneseAboutStrings : AboutStrings {
     override val title: String = "このアプリについて"
     override val version: (versionName: String) -> String = { "バージョン: $it" }
-    override val githubTitle: String = "プロジェクトのGitHubページ"
+    override val forkNotice: String = "Eijiはsyt0rによるKanji Dojoの非公式フォークです。"
+    override val licenseSummary: String = "GNU GPL-3.0ライセンス"
+    override val forkChangesTitle: String = "このフォークでの主な変更点"
+    override val forkChangesItems: List<String> = listOf(
+        "SQLランキングによる検索の刷新（漢字・かな・ローマ字・英語）",
+        "UIとアニメーションの刷新、OLEDテーマ、システム/カスタムアクセントカラー、Fluentアイコン",
+        "英語・ロシア語・ドイツ語・日本語のUI言語対応",
+        "専用アプリフォルダ（drive.appdata）によるGoogleドライブ同期と安全バックアップ",
+        "書き取り練習での長押しヒント表示と統計画面の刷新"
+    )
+    override val githubTitle: String = "EijiのGitHubページ"
+    override val githubDescription: String = "ソースコード、リリース、バグ報告"
+    override val originalGithubTitle: String = "オリジナル Kanji Dojo (syt0r)"
+    override val originalGithubDescription: String = "このフォークの元となったリポジトリ"
+    override val licenseRowTitle: String = "ライセンス: GNU GPL-3.0"
+    override val licenseRowDescription: String = "フリー・オープンソースソフトウェアライセンス"
     override val versionChangesTitle: String = "変更履歴"
     override val versionChangesDescription: String = "アプリの変更履歴"
     override val versionChangesButton: String = "閉じる"
-    override val githubDescription: String = "ソースコード、バグ報告、議論"
     override val creditsTitle: String = "クレジット"
-    override val creditsDescription: String = "使用されるライブラリとデータソース"
+    override val creditsDescription: String = "Inter、Noto Sans JP、辞書およびオープンソースライブラリ"
     override val licenseTitle: String = "ライセンス"
     override val licenseNotFound: String = "ライセンステキストが見つかりません"
     override val licenseCloseButton: String = "閉じる"
@@ -382,7 +396,15 @@ object JapaneseFeedbackStrings : FeedbackStrings by EnglishFeedbackStrings {
     override val githubIssuesButton: String = "GitHub Issuesを開く"
 }
 
-object JapaneseSponsorStrings : SponsorStrings by EnglishSponsorStrings
+object JapaneseSponsorStrings : SponsorStrings {
+    override val message: String = """
+        Kanji Dojoの開発は2021年に個人によって始まり、日本語を学びたいすべての人に向けて無料で提供され続けています。
+
+        アプリが役に立ったと感じられたら、ぜひプロジェクトへのご支援をご検討ください。
+    """.trimIndent()
+    override val forkNotice: String =
+        "支援はオリジナルのKanji Dojo作者syt0rに届きます。このフォークのメンテナーは寄付を求めていません。"
+}
 
 object JapaneseDeckPickerStrings : DeckPickerStrings {
 

@@ -1,5 +1,4 @@
 #!/bin/sh
-
-APP_DIR="$(dirname "$(readlink -f "${0}")")"
-EXECUTABLE="$APP_DIR/usr/bin/Kanji Dojo"
+APP_DIR="$(dirname "$(readlink -f "$0")")"
+EXECUTABLE="$APP_DIR/usr/bin/Eiji"
 exec "$EXECUTABLE" "$@"

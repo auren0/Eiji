@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Eiji
+Comment=Japanese language learning app with writing exercises, flashcards and built-in dictionary (fork of Kanji Dojo)
+Exec=eiji.sh
+Icon=io.github.auren0.eiji
+Terminal=false
+Categories=Education
+Keywords=language;japanese;kanji;

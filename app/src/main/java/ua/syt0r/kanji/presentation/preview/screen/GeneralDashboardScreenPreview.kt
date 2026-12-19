@@ -44,8 +44,7 @@ private fun Preview() {
                 navigateToCreateLetterDeck = {},
                 navigateToCreateVocabDeck = {},
                 navigateToLetterPractice = {},
-                navigateToVocabPractice = {},
-                socialClick = {}
+                navigateToVocabPractice = {}
             )
         }
     }

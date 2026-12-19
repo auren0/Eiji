@@ -351,13 +351,27 @@ object RussianReminderDialogStrings : ReminderDialogStrings {
 object RussianAboutStrings : AboutStrings {
     override val title: String = "О приложении"
     override val version: (versionName: String) -> String = { "Версия: $it" }
+    override val forkNotice: String = "Eiji — неофициальный форк Kanji Dojo от syt0r."
+    override val licenseSummary: String = "Лицензия GNU GPL-3.0"
+    override val forkChangesTitle: String = "Изменения в этом форке"
+    override val forkChangesItems: List<String> = listOf(
+        "Переработанный поиск с ранжированием в SQL (кандзи, кана, ромадзи, английский)",
+        "Обновлённый интерфейс, анимации, OLED-тема, системный/пользовательский акцент и иконки Fluent",
+        "Языки интерфейса: английский, русский, немецкий и японский",
+        "Синхронизация через скрытую папку Google Диска (drive.appdata) со страховочными копиями",
+        "Подглядывание кандзи при удержании в практике письма и обновлённая статистика"
+    )
     override val versionChangesTitle: String = "История изменений"
     override val versionChangesDescription: String = "Список изменений по версиям"
     override val versionChangesButton: String = "Закрыть"
-    override val githubTitle: String = "GitHub"
-    override val githubDescription: String = "Исходный код, ошибки и обсуждения"
+    override val githubTitle: String = "Eiji на GitHub"
+    override val githubDescription: String = "Исходный код, релизы и трекер ошибок"
+    override val originalGithubTitle: String = "Оригинальный Kanji Dojo (syt0r)"
+    override val originalGithubDescription: String = "Исходный репозиторий, на основе которого создан форк"
+    override val licenseRowTitle: String = "Лицензия: GNU GPL-3.0"
+    override val licenseRowDescription: String = "Свободная лицензия с открытым исходным кодом"
     override val creditsTitle: String = "Благодарности"
-    override val creditsDescription: String = "Используемые библиотеки и источники данных"
+    override val creditsDescription: String = "Inter, Noto Sans JP, словари и открытые библиотеки"
     override val licenseTitle: String = "Лицензия"
     override val licenseNotFound: String = "Текст лицензии не найден"
     override val licenseCloseButton: String = "Закрыть"
@@ -408,6 +422,8 @@ object RussianSponsorStrings : SponsorStrings {
 
         Финансовая поддержка помогает уделять больше времени развитию, новым функциям, озвучке и переводам.
     """.trimIndent()
+    override val forkNotice: String =
+        "Поддержка идёт оригинальному автору Kanji Dojo — syt0r. Автор этого форка не просит денег."
 }
 
 object RussianDeckPickerStrings : DeckPickerStrings {

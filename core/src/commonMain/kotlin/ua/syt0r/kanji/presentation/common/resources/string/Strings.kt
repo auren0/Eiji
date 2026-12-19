@@ -243,6 +243,7 @@ interface TutorialDialogStrings {
 
 interface SponsorStrings {
     val message: String
+    val forkNotice: String
 }
 
 interface FeedbackStrings {
@@ -461,8 +462,16 @@ interface ReminderDialogStrings {
 interface AboutStrings {
     val title: String
     val version: (versionName: String) -> String
+    val forkNotice: String
+    val licenseSummary: String
+    val forkChangesTitle: String
+    val forkChangesItems: List<String>
     val githubTitle: String
     val githubDescription: String
+    val originalGithubTitle: String
+    val originalGithubDescription: String
+    val licenseRowTitle: String
+    val licenseRowDescription: String
     val versionChangesTitle: String
     val versionChangesDescription: String
     val versionChangesButton: String

@@ -351,13 +351,27 @@ object EnglishReminderDialogStrings : ReminderDialogStrings {
 object EnglishAboutStrings : AboutStrings {
     override val title: String = "About"
     override val version: (versionName: String) -> String = { "Version: $it" }
+    override val forkNotice: String = "Eiji is an unofficial fork of Kanji Dojo by syt0r."
+    override val licenseSummary: String = "Licensed under GNU GPL-3.0"
+    override val forkChangesTitle: String = "Changes in this fork"
+    override val forkChangesItems: List<String> = listOf(
+        "Rewritten SQL-ranked search for kanji, kana, romaji, and English meanings",
+        "Modernized UI, animations, OLED theme, System/custom accent colors, and Fluent icons",
+        "English, Russian, German, and Japanese interface languages",
+        "Google Drive sync via private app folder (drive.appdata) with local safety backups",
+        "Hold-to-peek in writing practice and aligned Stats grid with animated calendar"
+    )
     override val versionChangesTitle: String = "Version Changes"
     override val versionChangesDescription: String = "App changes history"
     override val versionChangesButton: String = "Close"
-    override val githubTitle: String = "GitHub"
-    override val githubDescription: String = "Source code, bug reports, discussions"
+    override val githubTitle: String = "Eiji on GitHub"
+    override val githubDescription: String = "Source code, releases, and issue tracker"
+    override val originalGithubTitle: String = "Original Kanji Dojo (syt0r)"
+    override val originalGithubDescription: String = "Upstream repository this fork is based on"
+    override val licenseRowTitle: String = "License: GNU GPL-3.0"
+    override val licenseRowDescription: String = "Free and open-source software license"
     override val creditsTitle: String = "Credits"
-    override val creditsDescription: String = "Used libraries and data sources"
+    override val creditsDescription: String = "Inter, Noto Sans JP, dictionaries, and open-source libraries"
     override val licenseTitle: String = "License"
     override val licenseNotFound: String = "Can't find license text"
     override val licenseCloseButton: String = "Close"
@@ -408,7 +422,8 @@ object EnglishSponsorStrings : SponsorStrings {
         
         Financial support will allow me to focus more on development, bring extra features, add more voiced content and translations
     """.trimIndent()
-
+    override val forkNotice: String =
+        "Support goes to the original author of Kanji Dojo, syt0r. The maintainer of this fork does not ask for money."
 }
 
 object EnglishDeckPickerStrings : DeckPickerStrings {

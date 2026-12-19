@@ -30,13 +30,7 @@
     <string name="general_dashboard_study_target_no_decks">Keine Decks. Tippen zum Erstellen</string>
     <string name="general_dashboard_study_target_nothing_left">Für heute ist nichts mehr fällig</string>
 
-    <string name="general_dashboard_text_analysis">Textanalyse (Vorschau)</string>
-    <string name="general_dashboard_social">Community</string>
-    <string name="general_dashboard_downloads">Downloads</string>
     <string name="general_dashboard_tutorial">Anleitung</string>
-
-    <string name="social_discord">Discord</string>
-    <string name="social_youtube">YouTube</string>
 
     <string name="setting_daily_reset_time_item">Tageswechsel-Uhrzeit</string>
 
@@ -136,28 +130,6 @@
     <string name="account_delete">Konto löschen</string>
 
     <string name="account_subscription_duration_unknown">Unbekanntes Dauerformat: %1$s</string>
-
-    <string name="snackbar_sub_expired_message">Dein Abonnement ist abgelaufen</string>
-    <string name="snackbar_sub_expired_action">Konto</string>
-
-    <string name="sponsor_recent_donations_title">Letzte Spenden</string>
-    <string name="sponsor_recent_donations_error">Fehler: %1$s</string>
-
-    <string-array name="sponsor_recent_donations_messages">
-        <item>Eine großzügige Person hat %1$s¥ gespendet! Vielen Dank!</item>
-        <item>Ein freundlicher Nutzer hat %1$s¥ gespendet! Viel Erfolg beim Kanji-Lernen.</item>
-        <item>Jemand hat gerade %1$s¥ gespendet! Mehr Kanji-Wissen für alle!</item>
-        <item>Jemand hat %1$s¥ in die Spendenbox geworfen! ありがとう!</item>
-        <item>Jemand hat %1$s¥ beigetragen! Das hilft, Kanji-Wissen weiter zu verbreiten!</item>
-        <item>Ein großzügiger Unterstützer hat %1$s¥ gespendet! Hält das Dojo für alle offen.</item>
-        <item>Dank einer Spende von %1$s¥ wächst Kanji Dojo weiter!</item>
-        <item>Eine großzügige Spende von %1$s¥! Mehr Kanji, weniger Paywalls!</item>
-        <item>Danke für %1$s¥ radikale Großzügigkeit!</item>
-        <item>Helden wie du halten dieses Dojo kostenlos — danke für %1$s¥!</item>
-        <item>Kanji Dojo verneigt sich dankbar für deinen Beitrag von %1$s¥!</item>
-        <item>Jemandes Großzügigkeit hat %1$s¥ beigesteuert!</item>
-        <item>Ein fleißiger Lernender hat %1$s¥ gespendet! Mögen deine Wiederholungen stets sitzen.</item>
-    </string-array>
 
     <string name="info_no_data_letter">Keine Daten für Zeichen %1$s gefunden</string>
     <string name="info_no_data_vocab">Keine Daten für Vokabel %1$s gefunden</string>

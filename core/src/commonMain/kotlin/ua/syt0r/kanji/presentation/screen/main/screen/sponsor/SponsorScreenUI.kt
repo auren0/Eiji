@@ -59,6 +59,19 @@ fun SponsorScreenUI(
 
             SponsorScreenDefaultContent()
 
+            EijiCard(
+                modifier = Modifier.fillMaxWidth(),
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+            ) {
+                Text(
+                    text = resolveString { sponsor.forkNotice },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.padding(Dimens.ContentPadding)
+                )
+            }
+
             content()
 
         }

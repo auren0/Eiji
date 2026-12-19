@@ -30,13 +30,7 @@
     <string name="general_dashboard_study_target_no_decks">Нет колод. Нажмите, чтобы создать</string>
     <string name="general_dashboard_study_target_nothing_left">На сегодня всё пройдено</string>
 
-    <string name="general_dashboard_text_analysis">Анализ текста (Preview)</string>
-    <string name="general_dashboard_social">Сообщество</string>
-    <string name="general_dashboard_downloads">Загрузки</string>
     <string name="general_dashboard_tutorial">Обучение</string>
-
-    <string name="social_discord">Discord</string>
-    <string name="social_youtube">YouTube</string>
 
     <string name="setting_daily_reset_time_item">Время сброса дня</string>
 
@@ -142,28 +136,6 @@
     <string name="account_delete">Удалить аккаунт</string>
 
     <string name="account_subscription_duration_unknown">Неизвестный формат срока: %1$s</string>
-
-    <string name="snackbar_sub_expired_message">Срок действия подписки истёк</string>
-    <string name="snackbar_sub_expired_action">Аккаунт</string>
-
-    <string name="sponsor_recent_donations_title">Недавние пожертвования</string>
-    <string name="sponsor_recent_donations_error">Ошибка: %1$s</string>
-
-    <string-array name="sponsor_recent_donations_messages">
-        <item>Кто-то пожертвовал %1$s¥! Большое спасибо!</item>
-        <item>Добрый пользователь пожертвовал %1$s¥! Успехов в изучении кандзи!</item>
-        <item>Кто-то только что пожертвовал %1$s¥! Больше знаний о кандзи для всех!</item>
-        <item>Кто-то опустил %1$s¥ в копилку! ありがとう!</item>
-        <item>Кто-то внёс %1$s¥! Это поможет развитию проекта!</item>
-        <item>Щедрый сторонник пожертвовал %1$s¥! Поддерживая додзё открытым для всех.</item>
-        <item>Благодаря пожертвованию %1$s¥ Kanji Dojo продолжает расти!</item>
-        <item>Щедрый вклад %1$s¥! Больше кандзи, меньше ограничений!</item>
-        <item>Спасибо за щедрую поддержку в %1$s¥!</item>
-        <item>Благодаря таким героям додзё остаётся бесплатным — спасибо за %1$s¥!</item>
-        <item>Kanji Dojo кланяется в благодарность за ваш вклад в %1$s¥!</item>
-        <item>Чья-то щедрость пополнила фонд на %1$s¥!</item>
-        <item>Старательный ученик внёс %1$s¥! Пусть все повторения будут точными.</item>
-    </string-array>
 
     <string name="info_no_data_letter">Данные для знака %1$s не найдены</string>
     <string name="info_no_data_vocab">Данные для слова %1$s не найдены</string>

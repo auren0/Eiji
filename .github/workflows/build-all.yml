@@ -25,21 +25,21 @@ jobs:
         run: |
           chmod +x gradlew
           echo $KEYSTORE | base64 --decode > keystore.jks
-          ./gradlew app:assembleFdroidRelease
+          ./gradlew app:assembleRelease
           ./desktopApp/linux/AppImage/make.sh
 
       - name: Upload Android Build
         uses: actions/upload-artifact@v4
         with:
           name: android
-          path: app/build/outputs/apk/fdroid/release/*.apk
+          path: app/build/outputs/apk/release/*.apk
           retention-days: 1
 
       - name: Upload Desktop Build
         uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: desktopApp/linux/AppImage/Kanji_Dojo-x86_64.AppImage
+          path: desktopApp/linux/AppImage/Eiji-x86_64.AppImage
           retention-days: 1
 
   build-desktop-windows:
@@ -82,7 +82,7 @@ jobs:
         run: |
           ./gradlew desktopApp:packageDistributionForCurrentOS
           DMG_PATH=$(find ./desktopApp/build/compose/binaries/main/dmg -name "*.dmg")
-          NEW_DMG_PATH=$(echo $DMG_PATH | sed 's/Kanji Dojo/Kanji Dojo-intel/g')
+          NEW_DMG_PATH=$(echo $DMG_PATH | sed 's/Eiji/Eiji-intel/g')
           mv "$DMG_PATH" "$NEW_DMG_PATH"
 
       - name: Upload Desktop Build
@@ -110,7 +110,7 @@ jobs:
         run: |
           ./gradlew desktopApp:packageDistributionForCurrentOS
           DMG_PATH=$(find ./desktopApp/build/compose/binaries/main/dmg -name "*.dmg")
-          NEW_DMG_PATH=$(echo $DMG_PATH | sed 's/Kanji Dojo/Kanji Dojo-arm/g')
+          NEW_DMG_PATH=$(echo $DMG_PATH | sed 's/Eiji/Eiji-arm/g')
           mv "$DMG_PATH" "$NEW_DMG_PATH"
 
       - name: Upload Desktop Build

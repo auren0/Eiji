@@ -69,6 +69,8 @@ fun AboutScreenUI(
             verticalArrangement = Arrangement.spacedBy(Dimens.SpacingLarge)
         ) {
 
+            val aboutStrings = resolveString { about }
+
             EijiCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(Dimens.ContentPadding),
@@ -81,10 +83,42 @@ fun AboutScreenUI(
                     )
 
                     Text(
-                        text = resolveString { about.version(BuildConfig.versionName) },
+                        text = aboutStrings.version(BuildConfig.versionName),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
+
+                    Text(
+                        text = aboutStrings.forkNotice,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Text(
+                        text = aboutStrings.licenseSummary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            EijiCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(Dimens.ContentPadding),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
+                ) {
+                    Text(
+                        text = aboutStrings.forkChangesTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    aboutStrings.forkChangesItems.forEach { item ->
+                        Text(
+                            text = "• $item",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -96,22 +130,36 @@ fun AboutScreenUI(
             EijiCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     SettingsRow(
-                        title = resolveString { about.githubTitle },
-                        description = resolveString { about.githubDescription },
+                        title = aboutStrings.githubTitle,
+                        description = aboutStrings.githubDescription,
+                        icon = Icons.Regular.Open,
+                        onClick = { openLink(EijiGithubLink) }
+                    )
+                    SettingsRowDivider()
+                    SettingsRow(
+                        title = aboutStrings.originalGithubTitle,
+                        description = aboutStrings.originalGithubDescription,
                         icon = Icons.Regular.Open,
                         onClick = { openLink(KanjiDojoGithubLink) }
                     )
                     SettingsRowDivider()
                     SettingsRow(
-                        title = resolveString { about.versionChangesTitle },
-                        description = resolveString { about.versionChangesDescription },
+                        title = aboutStrings.licenseRowTitle,
+                        description = aboutStrings.licenseRowDescription,
+                        icon = Icons.Regular.BookInformation,
+                        onClick = { openLink(GplV3LicenseLink) }
+                    )
+                    SettingsRowDivider()
+                    SettingsRow(
+                        title = aboutStrings.versionChangesTitle,
+                        description = aboutStrings.versionChangesDescription,
                         icon = Icons.Regular.History,
                         onClick = { shouldShowVersionChangeDialog = true }
                     )
                     SettingsRowDivider()
                     SettingsRow(
-                        title = resolveString { about.creditsTitle },
-                        description = resolveString { about.creditsDescription },
+                        title = aboutStrings.creditsTitle,
+                        description = aboutStrings.creditsDescription,
                         icon = Icons.Regular.BookInformation,
                         onClick = navigateToCredits
                     )

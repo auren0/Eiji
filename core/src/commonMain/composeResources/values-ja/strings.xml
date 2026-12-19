@@ -30,13 +30,7 @@
     <string name="general_dashboard_study_target_no_decks">デッキがありません。タップして作成</string>
     <string name="general_dashboard_study_target_nothing_left">今日の学習はすべて完了しました</string>
 
-    <string name="general_dashboard_text_analysis">文章解析（プレビュー）</string>
-    <string name="general_dashboard_social">ソーシャル</string>
-    <string name="general_dashboard_downloads">ダウンロード</string>
     <string name="general_dashboard_tutorial">チュートリアル</string>
-
-    <string name="social_discord">Discord</string>
-    <string name="social_youtube">YouTube</string>
 
     <string name="setting_daily_reset_time_item">1日のリセット時刻</string>
 
@@ -133,28 +127,6 @@
     <string name="account_delete">アカウント削除</string>
 
     <string name="account_subscription_duration_unknown">不明な期間形式: %1$s</string>
-
-    <string name="snackbar_sub_expired_message">サブスクリプションの期限が切れました</string>
-    <string name="snackbar_sub_expired_action">アカウント</string>
-
-    <string name="sponsor_recent_donations_title">最近の寄付</string>
-    <string name="sponsor_recent_donations_error">エラー: %1$s</string>
-
-    <string-array name="sponsor_recent_donations_messages">
-        <item>%1$s¥のご寄付をいただきました！ありがとうございます！</item>
-        <item>温かいご支援 %1$s¥ をいただきました！漢字学習が実り多きものとなりますように。</item>
-        <item>%1$s¥のご寄付がありました！みんなのための漢字知識がさらに広がります！</item>
-        <item>募金箱に %1$s¥ が入れられました！ありがとう！</item>
-        <item>%1$s¥のご貢献がありました！漢字学習の普及に役立てます！</item>
-        <item>寛大なサポーターから %1$s¥ のご寄付をいただきました！</item>
-        <item>%1$s¥のご寄付により、Kanji Dojoは成長を続けます！</item>
-        <item>%1$s¥の寛大なご寄付！より多くの漢字を無料で！</item>
-        <item>%1$s¥のご支援に感謝いたします！</item>
-        <item>あなたのようなサポーターのおかげで道場は無料のまま続けられます。%1$s¥ありがとうございます！</item>
-        <item>%1$s¥のご貢献に心より感謝申し上げます！</item>
-        <item>心優しい方から %1$s¥ のご支援をいただきました！</item>
-        <item>熱心な学習者から %1$s¥ のご寄付がありました！</item>
-    </string-array>
 
     <string name="info_no_data_letter">文字 %1$s のデータが見つかりません</string>
     <string name="info_no_data_vocab">単語 %1$s のデータが見つかりません</string>
