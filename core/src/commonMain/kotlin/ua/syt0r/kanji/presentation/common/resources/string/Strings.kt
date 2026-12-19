@@ -399,6 +399,8 @@ interface SettingsStrings {
     val navBarShowLabelsNever: String
     val navBarHapticTitle: String
     val navBarHapticDescription: String
+    val hapticFeedbackTitle: String
+    val hapticFeedbackDescription: String
 
     val reminderTitle: String
     val reminderEnabled: String

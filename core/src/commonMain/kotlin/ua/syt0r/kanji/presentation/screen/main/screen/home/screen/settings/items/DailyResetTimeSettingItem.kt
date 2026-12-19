@@ -2,7 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.settings.item
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import ua.syt0r.kanji.presentation.common.ui.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberTimePickerState

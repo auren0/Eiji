@@ -21,10 +21,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import ua.syt0r.kanji.presentation.common.ui.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import ua.syt0r.kanji.presentation.common.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,9 +103,11 @@ class NavigationBarStyleSettingItem(
         var showDialog by rememberSaveable { mutableStateOf(false) }
 
         var config by remember { mutableStateOf(NavigationBarConfig()) }
+        var globalHapticEnabled by remember { mutableStateOf(true) }
 
         LaunchedEffect(Unit) {
             suspend fun refresh() {
+                globalHapticEnabled = appPreferences.hapticFeedbackEnabled.get()
                 config = NavigationBarConfig(
                     style = appPreferences.navigationBarStyle.get(),
                     labelMode = appPreferences.navigationBarLabelMode.get(),
@@ -116,7 +118,8 @@ class NavigationBarStyleSettingItem(
             merge(
                 appPreferences.navigationBarStyle.onModified,
                 appPreferences.navigationBarLabelMode.onModified,
-                appPreferences.navigationBarHapticEnabled.onModified
+                appPreferences.navigationBarHapticEnabled.onModified,
+                appPreferences.hapticFeedbackEnabled.onModified
             )
                 .onEach { refresh() }
                 .launchIn(this)
@@ -133,6 +136,7 @@ class NavigationBarStyleSettingItem(
         if (showDialog) {
             NavigationBarStyleDialog(
                 initialConfig = config,
+                globalHapticEnabled = globalHapticEnabled,
                 onDismissRequest = { showDialog = false },
                 onApply = { newConfig ->
                     coroutineScope.launch {
@@ -150,6 +154,7 @@ class NavigationBarStyleSettingItem(
 @Composable
 private fun NavigationBarStyleDialog(
     initialConfig: NavigationBarConfig,
+    globalHapticEnabled: Boolean,
     onDismissRequest: () -> Unit,
     onApply: (NavigationBarConfig) -> Unit
 ) {
@@ -159,6 +164,11 @@ private fun NavigationBarStyleDialog(
     var previewTab by remember { mutableStateOf(HomeScreenTab.Settings) }
 
     val previewConfig = NavigationBarConfig(
+        style = selectedStyle,
+        labelMode = selectedLabelMode,
+        hapticEnabled = globalHapticEnabled && hapticEnabled
+    )
+    val resultConfig = NavigationBarConfig(
         style = selectedStyle,
         labelMode = selectedLabelMode,
         hapticEnabled = hapticEnabled
@@ -403,14 +413,15 @@ private fun NavigationBarStyleDialog(
                     }
                 }
 
-                // Extra option 2: Haptic feedback on tab change
+                // Extra option 2: Haptic feedback on tab change (follows global Haptic feedback setting)
+                val effectiveHapticChecked = globalHapticEnabled && hapticEnabled
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .heightIn(min = Dimens.MinTouchTarget)
                         .clip(RoundedCornerShape(Dimens.RadiusMedium))
-                        .clickable { hapticEnabled = !hapticEnabled }
+                        .clickable(enabled = globalHapticEnabled) { hapticEnabled = !hapticEnabled }
                         .padding(horizontal = 8.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -422,16 +433,21 @@ private fun NavigationBarStyleDialog(
                         Text(
                             text = resolveString { settings.navBarHapticTitle },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface.copy(
+                                alpha = if (globalHapticEnabled) 1f else 0.5f
+                            )
                         )
                         Text(
                             text = resolveString { settings.navBarHapticDescription },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                                alpha = if (globalHapticEnabled) 1f else 0.5f
+                            )
                         )
                     }
                     Switch(
-                        checked = hapticEnabled,
+                        checked = effectiveHapticChecked,
+                        enabled = globalHapticEnabled,
                         onCheckedChange = { hapticEnabled = it },
                         colors = SwitchDefaults.colors(
                             uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
@@ -447,7 +463,7 @@ private fun NavigationBarStyleDialog(
                 Text(resolveString { settings.pickerDialogCancel })
             }
             TextButton(
-                onClick = { onApply(previewConfig) }
+                onClick = { onApply(resultConfig) }
             ) {
                 Text(resolveString { settings.pickerDialogApply })
             }

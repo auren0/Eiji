@@ -36,10 +36,10 @@ import io.github.composefluent.icons.regular.Edit
 import io.github.composefluent.icons.regular.ChevronDown
 import io.github.composefluent.icons.regular.MoreVertical
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
+import ua.syt0r.kanji.presentation.common.ui.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text

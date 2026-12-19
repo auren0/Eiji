@@ -26,12 +26,12 @@ import io.github.composefluent.icons.regular.ArrowCounterclockwise
 import io.github.composefluent.icons.regular.ArrowDownload
 import io.github.composefluent.icons.regular.ArrowReset
 import io.github.composefluent.icons.regular.Checkmark
-import androidx.compose.material3.Button
+import ua.syt0r.kanji.presentation.common.ui.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text

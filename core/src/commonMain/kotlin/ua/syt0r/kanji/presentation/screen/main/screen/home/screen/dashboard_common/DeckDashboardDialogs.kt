@@ -2,7 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home.screen.dashboard_com
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import ua.syt0r.kanji.presentation.common.ui.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import ua.syt0r.kanji.presentation.common.MultiplatformDialog

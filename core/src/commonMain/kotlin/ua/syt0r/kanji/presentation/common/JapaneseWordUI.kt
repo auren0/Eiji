@@ -13,7 +13,7 @@ import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Add
 import io.github.composefluent.icons.regular.AddCircle
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme

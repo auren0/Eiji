@@ -34,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
@@ -54,7 +55,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ua.syt0r.kanji.core.srs.SrsAnswer
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.AppHapticType
 import ua.syt0r.kanji.presentation.common.theme.Dimens
+import ua.syt0r.kanji.presentation.common.theme.LocalAppHapticFeedback
+import ua.syt0r.kanji.presentation.common.theme.LocalHapticIndicationSuppressed
 import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.extraColorScheme
 import ua.syt0r.kanji.presentation.common.theme.pressScale
@@ -140,25 +144,29 @@ fun PracticeAnswerButtonsRow(
                 label = resolveString { commonPractice.againButton },
                 interval = answers.again.srsAnswer.card.interval,
                 onClick = { onClick(answers.again) },
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
+                hapticType = AppHapticType.Reject
             )
             SrsAnswerButton(
                 label = resolveString { commonPractice.hardButton },
                 interval = answers.hard.srsAnswer.card.interval,
                 onClick = { onClick(answers.hard) },
-                color = MaterialTheme.extraColorScheme.due
+                color = MaterialTheme.extraColorScheme.due,
+                hapticType = AppHapticType.Tick
             )
             SrsAnswerButton(
                 label = resolveString { commonPractice.goodButton },
                 interval = answers.good.srsAnswer.card.interval,
                 onClick = { onClick(answers.good) },
-                color = MaterialTheme.extraColorScheme.success
+                color = MaterialTheme.extraColorScheme.success,
+                hapticType = AppHapticType.Confirm
             )
             SrsAnswerButton(
                 label = resolveString { commonPractice.easyButton },
                 interval = answers.easy.srsAnswer.card.interval,
                 onClick = { onClick(answers.easy) },
-                color = MaterialTheme.extraColorScheme.new
+                color = MaterialTheme.extraColorScheme.new,
+                hapticType = AppHapticType.Confirm
             )
         }
     }
@@ -269,9 +277,11 @@ fun RowScope.SrsAnswerButton(
     label: String,
     interval: Duration,
     color: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    hapticType: AppHapticType = AppHapticType.Tick
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val haptic = LocalAppHapticFeedback.current
     Surface(
         modifier = Modifier
             .weight(1f)
@@ -280,31 +290,36 @@ fun RowScope.SrsAnswerButton(
         color = color.copy(alpha = 0.12f),
         border = BorderStroke(Dimens.DividerThickness, color.copy(alpha = 0.28f))
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = LocalIndication.current,
-                    onClick = onClick
+        CompositionLocalProvider(LocalHapticIndicationSuppressed provides true) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        onClick = {
+                            haptic.perform(hapticType)
+                            onClick()
+                        }
+                    )
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = resolveString { commonPractice.formattedSrsInterval(interval) },
+                    style = MaterialTheme.typography.labelSmall,
+                    textAlign = TextAlign.Center,
+                    color = color,
                 )
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-        ) {
-            Text(
-                text = resolveString { commonPractice.formattedSrsInterval(interval) },
-                style = MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center,
-                color = color,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    shadow = Shadow(color = color, blurRadius = SrsAnswerButtonTextBlurRadius)
-                ),
-                color = color
-            )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        shadow = Shadow(color = color, blurRadius = SrsAnswerButtonTextBlurRadius)
+                    ),
+                    color = color
+                )
+            }
         }
     }
 

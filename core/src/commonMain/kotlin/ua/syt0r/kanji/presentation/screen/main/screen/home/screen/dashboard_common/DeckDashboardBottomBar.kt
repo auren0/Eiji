@@ -21,7 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.Add
 import io.github.composefluent.icons.filled.CaretDown
-import androidx.compose.material3.FloatingActionButton
+import ua.syt0r.kanji.presentation.common.ui.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme

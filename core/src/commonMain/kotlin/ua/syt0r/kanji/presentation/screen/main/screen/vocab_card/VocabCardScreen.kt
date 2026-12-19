@@ -22,11 +22,11 @@ import androidx.compose.foundation.verticalScroll
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowLeft
 import io.github.composefluent.icons.filled.CaretDown
-import androidx.compose.material3.Button
+import ua.syt0r.kanji.presentation.common.ui.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text

@@ -15,7 +15,7 @@ import io.github.composefluent.icons.filled.Play
 import io.github.composefluent.icons.filled.Stop
 import io.github.composefluent.icons.regular.QuestionCircle
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State

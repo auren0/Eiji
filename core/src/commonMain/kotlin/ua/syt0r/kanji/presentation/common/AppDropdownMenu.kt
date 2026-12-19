@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ua.syt0r.kanji.presentation.common.theme.AppHapticType
+import ua.syt0r.kanji.presentation.common.theme.LocalAppHapticFeedback
 
 @Composable
 fun AppDropdownMenu(
@@ -40,6 +42,7 @@ fun AppDropdownMenuItem(
     onClick: () -> Unit,
     content: @Composable RowScope.() -> Unit
 ) {
+    val haptic = LocalAppHapticFeedback.current
 
     DropdownMenuItem(
         text = {
@@ -50,7 +53,10 @@ fun AppDropdownMenuItem(
                 content()
             }
         },
-        onClick = onClick
+        onClick = {
+            haptic.perform(AppHapticType.Tick)
+            onClick()
+        }
     )
 
 }

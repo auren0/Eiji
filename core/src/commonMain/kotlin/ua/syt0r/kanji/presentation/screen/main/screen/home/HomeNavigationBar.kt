@@ -2,7 +2,7 @@ package ua.syt0r.kanji.presentation.screen.main.screen.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
@@ -17,7 +17,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,9 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -44,16 +41,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -65,9 +64,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesNavigationBarLabelMode
 import ua.syt0r.kanji.core.user_data.preferences.PreferencesNavigationBarStyle
 import ua.syt0r.kanji.presentation.common.resources.string.resolveString
+import ua.syt0r.kanji.presentation.common.theme.AppHapticType
+import ua.syt0r.kanji.presentation.common.theme.LocalAppHapticFeedback
+import ua.syt0r.kanji.presentation.common.theme.LocalHapticIndicationSuppressed
 import ua.syt0r.kanji.presentation.common.theme.LocalReducedMotion
 import ua.syt0r.kanji.presentation.common.theme.Motion
 import ua.syt0r.kanji.presentation.common.theme.pressScale
@@ -97,79 +100,101 @@ fun HomeNavigationBar(
     onTabSelected: (HomeScreenTab) -> Unit,
     applyWindowInsets: Boolean = true
 ) {
-    val hapticFeedback = LocalHapticFeedback.current
+    if (availableTabs.isEmpty()) return
+
+    val hapticFeedback = LocalAppHapticFeedback.current
     val handleTabClick: (HomeScreenTab) -> Unit = { tab ->
         if (config.hapticEnabled && tab != selectedTab) {
-            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            hapticFeedback.perform(AppHapticType.Tick)
         }
         onTabSelected(tab)
     }
 
-    when (config.style) {
-        PreferencesNavigationBarStyle.FloatingIsland -> {
-            FloatingIslandNavigationBar(
-                availableTabs = availableTabs,
-                selectedTab = selectedTab,
-                labelMode = config.labelMode,
-                onTabSelected = handleTabClick,
-                applyWindowInsets = applyWindowInsets
-            )
+    var fallbackToDefault by remember(config.style, config.labelMode) { mutableStateOf(false) }
+    val effectiveStyle = if (fallbackToDefault) {
+        PreferencesNavigationBarStyle.FloatingIsland
+    } else {
+        config.style
+    }
+    val onStyleError: () -> Unit = {
+        if (effectiveStyle != PreferencesNavigationBarStyle.FloatingIsland) {
+            fallbackToDefault = true
         }
+    }
 
-        PreferencesNavigationBarStyle.ClassicDocked -> {
-            ClassicDockedNavigationBar(
-                availableTabs = availableTabs,
-                selectedTab = selectedTab,
-                labelMode = config.labelMode,
-                onTabSelected = handleTabClick,
-                applyWindowInsets = applyWindowInsets
-            )
-        }
+    CompositionLocalProvider(LocalHapticIndicationSuppressed provides true) {
+        when (effectiveStyle) {
+            PreferencesNavigationBarStyle.FloatingIsland -> {
+                FloatingIslandNavigationBar(
+                    availableTabs = availableTabs,
+                    selectedTab = selectedTab,
+                    labelMode = config.labelMode,
+                    onTabSelected = handleTabClick,
+                    applyWindowInsets = applyWindowInsets,
+                    onLayoutError = onStyleError
+                )
+            }
 
-        PreferencesNavigationBarStyle.DockedActivePill -> {
-            DockedActivePillNavigationBar(
-                availableTabs = availableTabs,
-                selectedTab = selectedTab,
-                labelMode = config.labelMode,
-                onTabSelected = handleTabClick,
-                applyWindowInsets = applyWindowInsets
-            )
-        }
+            PreferencesNavigationBarStyle.ClassicDocked -> {
+                ClassicDockedNavigationBar(
+                    availableTabs = availableTabs,
+                    selectedTab = selectedTab,
+                    labelMode = config.labelMode,
+                    onTabSelected = handleTabClick,
+                    applyWindowInsets = applyWindowInsets,
+                    onLayoutError = onStyleError
+                )
+            }
 
-        PreferencesNavigationBarStyle.CompactFloatingPill -> {
-            CompactFloatingPillNavigationBar(
-                availableTabs = availableTabs,
-                selectedTab = selectedTab,
-                labelMode = config.labelMode,
-                onTabSelected = handleTabClick,
-                applyWindowInsets = applyWindowInsets
-            )
-        }
+            PreferencesNavigationBarStyle.DockedActivePill -> {
+                DockedActivePillNavigationBar(
+                    availableTabs = availableTabs,
+                    selectedTab = selectedTab,
+                    labelMode = config.labelMode,
+                    onTabSelected = handleTabClick,
+                    applyWindowInsets = applyWindowInsets,
+                    onLayoutError = onStyleError
+                )
+            }
 
-        PreferencesNavigationBarStyle.DockedTopIndicator -> {
-            DockedTopIndicatorNavigationBar(
-                availableTabs = availableTabs,
-                selectedTab = selectedTab,
-                labelMode = config.labelMode,
-                onTabSelected = handleTabClick,
-                applyWindowInsets = applyWindowInsets
-            )
-        }
+            PreferencesNavigationBarStyle.CompactFloatingPill -> {
+                CompactFloatingPillNavigationBar(
+                    availableTabs = availableTabs,
+                    selectedTab = selectedTab,
+                    labelMode = config.labelMode,
+                    onTabSelected = handleTabClick,
+                    applyWindowInsets = applyWindowInsets,
+                    onLayoutError = onStyleError
+                )
+            }
 
-        PreferencesNavigationBarStyle.FloatingGlass -> {
-            FloatingGlassNavigationBar(
-                availableTabs = availableTabs,
-                selectedTab = selectedTab,
-                labelMode = config.labelMode,
-                onTabSelected = handleTabClick,
-                applyWindowInsets = applyWindowInsets
-            )
+            PreferencesNavigationBarStyle.DockedTopIndicator -> {
+                DockedTopIndicatorNavigationBar(
+                    availableTabs = availableTabs,
+                    selectedTab = selectedTab,
+                    labelMode = config.labelMode,
+                    onTabSelected = handleTabClick,
+                    applyWindowInsets = applyWindowInsets,
+                    onLayoutError = onStyleError
+                )
+            }
+
+            PreferencesNavigationBarStyle.FloatingGlass -> {
+                FloatingGlassNavigationBar(
+                    availableTabs = availableTabs,
+                    selectedTab = selectedTab,
+                    labelMode = config.labelMode,
+                    onTabSelected = handleTabClick,
+                    applyWindowInsets = applyWindowInsets,
+                    onLayoutError = onStyleError
+                )
+            }
         }
     }
 }
 
-private fun indicatorSpringSpec(reducedMotion: Boolean) = if (reducedMotion) {
-    snap<Dp>()
+private fun indicatorFloatSpringSpec(reducedMotion: Boolean) = if (reducedMotion) {
+    snap<Float>()
 } else {
     spring(dampingRatio = 0.82f, stiffness = 460f)
 }
@@ -183,19 +208,106 @@ private fun shouldShowLabel(
     PreferencesNavigationBarLabelMode.Never -> false
 }
 
-// Style 1: Floating island (current)
+/**
+ * Intrinsic-safe layout for equal-width navigation bar styles.
+ * Replaces BoxWithConstraints (SubcomposeLayout) so intrinsic height/width queries
+ * inside dialogs or scrollable columns never throw.
+ */
+@Composable
+private fun EqualSlotBarLayout(
+    tabCount: Int,
+    animatedIndex: Float,
+    onLayoutError: () -> Unit,
+    modifier: Modifier = Modifier,
+    indicatorWidth: (slotWidthPx: Int) -> Int = { it },
+    indicatorHeight: (barHeightPx: Int) -> Int = { it },
+    indicatorTopY: (barHeightPx: Int, indHeightPx: Int) -> Int = { _, _ -> 0 },
+    indicator: @Composable () -> Unit,
+    tabsContent: @Composable () -> Unit
+) {
+    Layout(
+        content = {
+            indicator()
+            tabsContent()
+        },
+        modifier = modifier
+    ) { measurables, constraints ->
+        try {
+            val safeTabCount = tabCount.coerceAtLeast(1)
+            val totalWidth = if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                constraints.minWidth.coerceAtLeast(safeTabCount * 48.dp.roundToPx())
+            }
+            val tabsPlaceable = measurables[1].measure(
+                constraints.copy(minWidth = totalWidth, maxWidth = totalWidth)
+            )
+            val barHeight = tabsPlaceable.height.coerceAtLeast(constraints.minHeight)
+            val slotWidth = totalWidth.toFloat() / safeTabCount
+            val indWidth = indicatorWidth(slotWidth.roundToInt()).coerceIn(0, totalWidth)
+            val indHeight = indicatorHeight(barHeight).coerceIn(0, barHeight)
+            val indPlaceable = measurables[0].measure(
+                Constraints.fixed(indWidth, indHeight)
+            )
+            val indX = (slotWidth * animatedIndex + (slotWidth - indWidth) / 2f)
+                .roundToInt()
+                .coerceIn(0, (totalWidth - indWidth).coerceAtLeast(0))
+            val indY = indicatorTopY(barHeight, indHeight)
+                .coerceIn(0, (barHeight - indHeight).coerceAtLeast(0))
+
+            layout(totalWidth, barHeight) {
+                indPlaceable.placeRelative(indX, indY)
+                tabsPlaceable.placeRelative(0, 0)
+            }
+        } catch (_: Throwable) {
+            onLayoutError()
+            layout(constraints.minWidth.coerceAtLeast(0), constraints.minHeight.coerceAtLeast(0)) {}
+        }
+    }
+}
+
+private fun normalizeWidths(
+    rawWidths: FloatArray,
+    totalWidth: Int,
+    selectedIndex: Int
+): IntArray {
+    val count = rawWidths.size
+    if (count == 0) return IntArray(0)
+    val sum = rawWidths.sum().coerceAtLeast(1f)
+    val result = IntArray(count)
+    var assigned = 0
+    for (i in 0 until count) {
+        val w = (rawWidths[i] / sum * totalWidth).roundToInt().coerceAtLeast(0)
+        result[i] = w
+        assigned += w
+    }
+    val delta = totalWidth - assigned
+    if (delta != 0) {
+        val target = selectedIndex.coerceIn(0, count - 1)
+        result[target] = (result[target] + delta).coerceAtLeast(0)
+    }
+    return result
+}
+
+// Style 1: Floating island (default)
 @Composable
 private fun FloatingIslandNavigationBar(
     availableTabs: List<HomeScreenTab>,
     selectedTab: HomeScreenTab,
     labelMode: PreferencesNavigationBarLabelMode,
     onTabSelected: (HomeScreenTab) -> Unit,
-    applyWindowInsets: Boolean
+    applyWindowInsets: Boolean,
+    onLayoutError: () -> Unit
 ) {
     val reducedMotion = LocalReducedMotion.current
     val selectedIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0)
     val hasLabels = labelMode != PreferencesNavigationBarLabelMode.Never
     val barHeight = if (hasLabels) 60.dp else 52.dp
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = indicatorFloatSpringSpec(reducedMotion),
+        label = "islandIndicatorIndex"
+    )
 
     Box(
         modifier = Modifier
@@ -216,86 +328,81 @@ private fun FloatingIslandNavigationBar(
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
             )
         ) {
-            BoxWithConstraints(
+            EqualSlotBarLayout(
+                tabCount = availableTabs.size,
+                animatedIndex = animatedIndex,
+                onLayoutError = onLayoutError,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(6.dp)
-                    .height(barHeight)
-            ) {
-                val tabCount = availableTabs.size.coerceAtLeast(1)
-                val slotWidth = maxWidth / tabCount
-                val indicatorOffset by animateDpAsState(
-                    targetValue = slotWidth * selectedIndex,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "islandIndicatorOffset"
-                )
+                    .height(barHeight),
+                indicator = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 2.dp)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                    )
+                },
+                tabsContent = {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        availableTabs.forEach { tab ->
+                            val isSelected = tab == selectedTab
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val contentColor by animateColorAsState(
+                                targetValue = if (isSelected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
+                                label = "islandTabColor"
+                            )
+                            val showLabel = shouldShowLabel(labelMode, isSelected)
 
-                Box(
-                    modifier = Modifier
-                        .offset(x = indicatorOffset)
-                        .width(slotWidth)
-                        .fillMaxHeight()
-                        .padding(horizontal = 2.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    availableTabs.forEach { tab ->
-                        val isSelected = tab == selectedTab
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val contentColor by animateColorAsState(
-                            targetValue = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                            label = "islandTabColor"
-                        )
-                        val showLabel = shouldShowLabel(labelMode, isSelected)
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .padding(horizontal = 2.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .pressScale(interactionSource, pressedScale = 0.92f)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = LocalIndication.current,
-                                    onClick = { onTabSelected(tab) }
-                                )
-                                .testTag(tab.buttonTestTag),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CompositionLocalProvider(LocalContentColor provides contentColor) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 2.dp)
-                                ) {
-                                    tab.iconContent(isSelected)
-                                    AnimatedNavBarLabel(
-                                        visible = showLabel,
-                                        text = resolveString(tab.titleResolver),
-                                        color = contentColor,
-                                        isSelected = isSelected,
-                                        reducedMotion = reducedMotion,
-                                        topPadding = 2.dp
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .padding(horizontal = 2.dp)
+                                    .clip(RoundedCornerShape(22.dp))
+                                    .pressScale(interactionSource, pressedScale = 0.92f)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = LocalIndication.current,
+                                        onClick = { onTabSelected(tab) }
                                     )
+                                    .testTag(tab.buttonTestTag),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 2.dp)
+                                    ) {
+                                        tab.iconContent(isSelected)
+                                        AnimatedNavBarLabel(
+                                            visible = showLabel,
+                                            text = resolveString(tab.titleResolver),
+                                            color = contentColor,
+                                            isSelected = isSelected,
+                                            reducedMotion = reducedMotion,
+                                            topPadding = 2.dp
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
+            )
         }
     }
 }
@@ -307,12 +414,20 @@ private fun ClassicDockedNavigationBar(
     selectedTab: HomeScreenTab,
     labelMode: PreferencesNavigationBarLabelMode,
     onTabSelected: (HomeScreenTab) -> Unit,
-    applyWindowInsets: Boolean
+    applyWindowInsets: Boolean,
+    onLayoutError: () -> Unit
 ) {
     val reducedMotion = LocalReducedMotion.current
     val selectedIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0)
     val hasLabels = labelMode != PreferencesNavigationBarLabelMode.Never
     val contentHeight = if (hasLabels) 68.dp else 58.dp
+    val pillHeight = 32.dp
+    val density = LocalDensity.current
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = indicatorFloatSpringSpec(reducedMotion),
+        label = "classicDockedPillIndex"
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -327,105 +442,109 @@ private fun ClassicDockedNavigationBar(
                     .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             )
 
-            BoxWithConstraints(
+            EqualSlotBarLayout(
+                tabCount = availableTabs.size,
+                animatedIndex = animatedIndex,
+                onLayoutError = onLayoutError,
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (applyWindowInsets) Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets) else Modifier)
                     .padding(horizontal = 4.dp)
-                    .height(contentHeight)
-            ) {
-                val tabCount = availableTabs.size.coerceAtLeast(1)
-                val slotWidth = maxWidth / tabCount
-                val pillWidth = (slotWidth - 8.dp).coerceIn(36.dp, 56.dp)
-                val pillHeight = 32.dp
-                val pillOffsetX by animateDpAsState(
-                    targetValue = slotWidth * selectedIndex + (slotWidth - pillWidth) / 2f,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "classicDockedPillOffset"
-                )
-                val pillTopPadding = if (hasLabels) 8.dp else (contentHeight - pillHeight) / 2f
+                    .height(contentHeight),
+                indicatorWidth = { slotWidthPx ->
+                    with(density) {
+                        (slotWidthPx - 8.dp.roundToPx()).coerceIn(36.dp.roundToPx(), 56.dp.roundToPx())
+                    }
+                },
+                indicatorHeight = { with(density) { pillHeight.roundToPx() } },
+                indicatorTopY = { barHeightPx, indHeightPx ->
+                    if (hasLabels) {
+                        with(density) { 8.dp.roundToPx() }
+                    } else {
+                        (barHeightPx - indHeightPx) / 2
+                    }
+                },
+                indicator = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                    )
+                },
+                tabsContent = {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        availableTabs.forEach { tab ->
+                            val isSelected = tab == selectedTab
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val iconColor by animateColorAsState(
+                                targetValue = if (isSelected) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
+                                label = "classicDockedIconColor"
+                            )
+                            val labelColor by animateColorAsState(
+                                targetValue = if (isSelected) {
+                                    MaterialTheme.colorScheme.onSurface
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
+                                label = "classicDockedLabelColor"
+                            )
+                            val showLabel = shouldShowLabel(labelMode, isSelected)
 
-                // Sliding M3 pill behind icon
-                Box(
-                    modifier = Modifier
-                        .offset(x = pillOffsetX, y = pillTopPadding)
-                        .width(pillWidth)
-                        .height(pillHeight)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    availableTabs.forEach { tab ->
-                        val isSelected = tab == selectedTab
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val iconColor by animateColorAsState(
-                            targetValue = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                            label = "classicDockedIconColor"
-                        )
-                        val labelColor by animateColorAsState(
-                            targetValue = if (isSelected) {
-                                MaterialTheme.colorScheme.onSurface
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                            label = "classicDockedLabelColor"
-                        )
-                        val showLabel = shouldShowLabel(labelMode, isSelected)
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(14.dp))
-                                .pressScale(interactionSource, pressedScale = 0.94f)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = LocalIndication.current,
-                                    onClick = { onTabSelected(tab) }
-                                )
-                                .testTag(tab.buttonTestTag),
-                            contentAlignment = if (hasLabels) Alignment.TopCenter else Alignment.Center
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = if (hasLabels) Arrangement.Top else Arrangement.Center,
+                            Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = if (hasLabels) 8.dp else 0.dp)
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .pressScale(interactionSource, pressedScale = 0.94f)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = LocalIndication.current,
+                                        onClick = { onTabSelected(tab) }
+                                    )
+                                    .testTag(tab.buttonTestTag),
+                                contentAlignment = if (hasLabels) Alignment.TopCenter else Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier.height(pillHeight),
-                                    contentAlignment = Alignment.Center
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = if (hasLabels) Arrangement.Top else Arrangement.Center,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = if (hasLabels) 8.dp else 0.dp)
                                 ) {
-                                    CompositionLocalProvider(LocalContentColor provides iconColor) {
-                                        tab.iconContent(isSelected)
+                                    Box(
+                                        modifier = Modifier.height(pillHeight),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CompositionLocalProvider(LocalContentColor provides iconColor) {
+                                            tab.iconContent(isSelected)
+                                        }
                                     }
+                                    AnimatedNavBarLabel(
+                                        visible = showLabel,
+                                        text = resolveString(tab.titleResolver),
+                                        color = labelColor,
+                                        isSelected = isSelected,
+                                        reducedMotion = reducedMotion,
+                                        topPadding = 4.dp,
+                                        horizontalPadding = 2.dp
+                                    )
                                 }
-                                AnimatedNavBarLabel(
-                                    visible = showLabel,
-                                    text = resolveString(tab.titleResolver),
-                                    color = labelColor,
-                                    isSelected = isSelected,
-                                    reducedMotion = reducedMotion,
-                                    topPadding = 4.dp,
-                                    horizontalPadding = 2.dp
-                                )
                             }
                         }
                     }
                 }
-            }
+            )
         }
     }
 }
@@ -437,12 +556,25 @@ private fun DockedActivePillNavigationBar(
     selectedTab: HomeScreenTab,
     labelMode: PreferencesNavigationBarLabelMode,
     onTabSelected: (HomeScreenTab) -> Unit,
-    applyWindowInsets: Boolean
+    applyWindowInsets: Boolean,
+    onLayoutError: () -> Unit
 ) {
     val reducedMotion = LocalReducedMotion.current
     val selectedIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0)
     val expandActive = labelMode != PreferencesNavigationBarLabelMode.Never
     val contentHeight = if (labelMode == PreferencesNavigationBarLabelMode.Always) 64.dp else 60.dp
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = indicatorFloatSpringSpec(reducedMotion),
+        label = "activePillIndex"
+    )
+    val tabProgresses = availableTabs.indices.map { index ->
+        animateFloatAsState(
+            targetValue = if (index == selectedIndex) 1f else 0f,
+            animationSpec = indicatorFloatSpringSpec(reducedMotion),
+            label = "activePillSlotProgress_$index"
+        ).value
+    }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -457,69 +589,26 @@ private fun DockedActivePillNavigationBar(
                     .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
             )
 
-            BoxWithConstraints(
+            Layout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .then(if (applyWindowInsets) Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets) else Modifier)
                     .padding(horizontal = 8.dp, vertical = 6.dp)
-                    .height(contentHeight - 12.dp)
-            ) {
-                val tabCount = availableTabs.size.coerceAtLeast(1)
-                val inactiveTargetWidth: Dp
-                val activeTargetWidth: Dp
+                    .height(contentHeight - 12.dp),
+                content = {
+                    // Child 0: Sliding active pill
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 2.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                    )
 
-                if (expandActive && tabCount > 1) {
-                    val minSlot = 48.dp
-                    val maxRemainingForActive = maxWidth - minSlot * (tabCount - 1)
-                    if (maxRemainingForActive >= 88.dp) {
-                        inactiveTargetWidth = ((maxWidth - maxRemainingForActive.coerceAtMost(132.dp)) / (tabCount - 1))
-                            .coerceAtLeast(minSlot)
-                        activeTargetWidth = (maxWidth - inactiveTargetWidth * (tabCount - 1))
-                            .coerceAtLeast(minSlot)
-                    } else {
-                        inactiveTargetWidth = maxWidth / (tabCount + 0.7f)
-                        activeTargetWidth = (maxWidth - inactiveTargetWidth * (tabCount - 1))
-                    }
-                } else {
-                    inactiveTargetWidth = maxWidth / tabCount
-                    activeTargetWidth = inactiveTargetWidth
-                }
-
-                val targetPillX = inactiveTargetWidth * selectedIndex
-                val animatedPillX by animateDpAsState(
-                    targetValue = targetPillX,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "activePillX"
-                )
-                val animatedPillWidth by animateDpAsState(
-                    targetValue = activeTargetWidth,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "activePillWidth"
-                )
-
-                // Sliding active pill
-                Box(
-                    modifier = Modifier
-                        .offset(x = animatedPillX)
-                        .width(animatedPillWidth)
-                        .fillMaxHeight()
-                        .padding(horizontal = 2.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                    // Children 1..N: Tabs
                     availableTabs.forEachIndexed { index, tab ->
                         val isSelected = index == selectedIndex
                         val interactionSource = remember { MutableInteractionSource() }
-                        val slotWidth by animateDpAsState(
-                            targetValue = if (isSelected) activeTargetWidth else inactiveTargetWidth,
-                            animationSpec = indicatorSpringSpec(reducedMotion),
-                            label = "activePillSlotWidth_$index"
-                        )
                         val contentColor by animateColorAsState(
                             targetValue = if (isSelected) {
                                 MaterialTheme.colorScheme.onPrimaryContainer
@@ -532,9 +621,7 @@ private fun DockedActivePillNavigationBar(
 
                         Box(
                             modifier = Modifier
-                                .width(slotWidth)
-                                .fillMaxHeight()
-                                .heightIn(min = 48.dp)
+                                .fillMaxSize()
                                 .padding(horizontal = 2.dp)
                                 .clip(CircleShape)
                                 .pressScale(interactionSource, pressedScale = 0.94f)
@@ -594,6 +681,66 @@ private fun DockedActivePillNavigationBar(
                         }
                     }
                 }
+            ) { measurables, constraints ->
+                try {
+                    val tabCount = (measurables.size - 1).coerceAtLeast(1)
+                    val totalWidth = if (constraints.hasBoundedWidth) {
+                        constraints.maxWidth
+                    } else {
+                        constraints.minWidth.coerceAtLeast(tabCount * 56.dp.roundToPx())
+                    }
+                    val barHeight = if (constraints.hasBoundedHeight) {
+                        constraints.maxHeight
+                    } else {
+                        (contentHeight - 12.dp).roundToPx()
+                    }.coerceAtLeast(1)
+
+                    val inactiveTargetPx: Float
+                    val activeTargetPx: Float
+                    if (expandActive && tabCount > 1) {
+                        val minSlotPx = 48.dp.toPx()
+                        val maxRemaining = totalWidth - minSlotPx * (tabCount - 1)
+                        if (maxRemaining >= 88.dp.toPx()) {
+                            inactiveTargetPx = ((totalWidth - maxRemaining.coerceAtMost(132.dp.toPx())) / (tabCount - 1))
+                                .coerceAtLeast(minSlotPx)
+                            activeTargetPx = (totalWidth - inactiveTargetPx * (tabCount - 1))
+                                .coerceAtLeast(minSlotPx)
+                        } else {
+                            inactiveTargetPx = totalWidth / (tabCount + 0.7f)
+                            activeTargetPx = (totalWidth - inactiveTargetPx * (tabCount - 1)).coerceAtLeast(1f)
+                        }
+                    } else {
+                        inactiveTargetPx = totalWidth.toFloat() / tabCount
+                        activeTargetPx = inactiveTargetPx
+                    }
+
+                    val rawWidths = FloatArray(tabCount) { i ->
+                        val p = tabProgresses.getOrElse(i) { 0f }
+                        inactiveTargetPx + (activeTargetPx - inactiveTargetPx) * p
+                    }
+                    val tabWidths = normalizeWidths(rawWidths, totalWidth, selectedIndex)
+
+                    val indWidth = activeTargetPx.roundToInt().coerceIn(0, totalWidth)
+                    val indPlaceable = measurables[0].measure(Constraints.fixed(indWidth, barHeight))
+                    val tabPlaceables = List(tabCount) { i ->
+                        measurables[i + 1].measure(Constraints.fixed(tabWidths[i], barHeight))
+                    }
+                    val indX = (inactiveTargetPx * animatedIndex)
+                        .roundToInt()
+                        .coerceIn(0, (totalWidth - indWidth).coerceAtLeast(0))
+
+                    layout(totalWidth, barHeight) {
+                        indPlaceable.placeRelative(indX, 0)
+                        var x = 0
+                        tabPlaceables.forEach { placeable ->
+                            placeable.placeRelative(x, 0)
+                            x += placeable.width
+                        }
+                    }
+                } catch (_: Throwable) {
+                    onLayoutError()
+                    layout(constraints.minWidth.coerceAtLeast(0), constraints.minHeight.coerceAtLeast(0)) {}
+                }
             }
         }
     }
@@ -606,176 +753,105 @@ private fun CompactFloatingPillNavigationBar(
     selectedTab: HomeScreenTab,
     labelMode: PreferencesNavigationBarLabelMode,
     onTabSelected: (HomeScreenTab) -> Unit,
-    applyWindowInsets: Boolean
+    applyWindowInsets: Boolean,
+    onLayoutError: () -> Unit
 ) {
     val reducedMotion = LocalReducedMotion.current
     val selectedIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0)
-    val tabCount = availableTabs.size.coerceAtLeast(1)
+    val outerPad = 4.dp
+    val pillHeight = if (labelMode == PreferencesNavigationBarLabelMode.Always) 54.dp else 48.dp
+    val outerShape = if (labelMode == PreferencesNavigationBarLabelMode.Always) {
+        RoundedCornerShape(26.dp)
+    } else {
+        CircleShape
+    }
+    val itemShape = if (labelMode == PreferencesNavigationBarLabelMode.Always) {
+        RoundedCornerShape(22.dp)
+    } else {
+        CircleShape
+    }
 
-    BoxWithConstraints(
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = indicatorFloatSpringSpec(reducedMotion),
+        label = "compactPillIndex"
+    )
+    val tabProgresses = availableTabs.indices.map { index ->
+        animateFloatAsState(
+            targetValue = if (index == selectedIndex) 1f else 0f,
+            animationSpec = indicatorFloatSpringSpec(reducedMotion),
+            label = "compactSlotProgress_$index"
+        ).value
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (applyWindowInsets) Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets) else Modifier)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        val availableWidth = maxWidth
-        val outerPad = 4.dp
-        val maxInnerWidth = (availableWidth - outerPad * 2).coerceAtLeast(240.dp)
-
-        when (labelMode) {
-            PreferencesNavigationBarLabelMode.Never -> {
-                val slotWidth = minOf(48.dp, maxInnerWidth / tabCount)
-                val pillHeight = 48.dp
-                val indicatorOffset by animateDpAsState(
-                    targetValue = slotWidth * selectedIndex,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "compactPillOffset"
-                )
-
-                Surface(
-                    modifier = Modifier.wrapContentWidth(),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-                    )
-                ) {
+        Surface(
+            modifier = Modifier.wrapContentWidth(),
+            shape = outerShape,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 6.dp,
+            border = BorderStroke(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+            )
+        ) {
+            Layout(
+                modifier = Modifier
+                    .padding(outerPad)
+                    .height(pillHeight),
+                content = {
+                    // Child 0: Sliding indicator
                     Box(
                         modifier = Modifier
-                            .padding(outerPad)
-                            .width(slotWidth * tabCount)
-                            .height(pillHeight)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .offset(x = indicatorOffset)
-                                .width(slotWidth)
-                                .fillMaxHeight()
-                                .padding(2.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer)
+                            .fillMaxSize()
+                            .padding(2.dp)
+                            .clip(itemShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
+                    )
+
+                    // Children 1..N: Tabs
+                    availableTabs.forEachIndexed { index, tab ->
+                        val isSelected = index == selectedIndex
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val contentColor by animateColorAsState(
+                            targetValue = if (isSelected) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                            animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
+                            label = "compactPillColor_$index"
                         )
 
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            availableTabs.forEach { tab ->
-                                val isSelected = tab == selectedTab
-                                val interactionSource = remember { MutableInteractionSource() }
-                                val contentColor by animateColorAsState(
-                                    targetValue = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                                    label = "compactPillColor"
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(itemShape)
+                                .pressScale(
+                                    interactionSource,
+                                    pressedScale = if (labelMode == PreferencesNavigationBarLabelMode.Never) 0.90f else 0.92f
                                 )
-
-                                Box(
-                                    modifier = Modifier
-                                        .width(slotWidth)
-                                        .fillMaxHeight()
-                                        .clip(CircleShape)
-                                        .pressScale(interactionSource, pressedScale = 0.90f)
-                                        .clickable(
-                                            interactionSource = interactionSource,
-                                            indication = LocalIndication.current,
-                                            onClick = { onTabSelected(tab) }
-                                        )
-                                        .testTag(tab.buttonTestTag),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                .clickable(
+                                    interactionSource = interactionSource,
+                                    indication = LocalIndication.current,
+                                    onClick = { onTabSelected(tab) }
+                                )
+                                .testTag(tab.buttonTestTag),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                when (labelMode) {
+                                    PreferencesNavigationBarLabelMode.Never -> {
                                         tab.iconContent(isSelected)
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
 
-            PreferencesNavigationBarLabelMode.ActiveOnly -> {
-                val inactiveWidth = minOf(48.dp, maxInnerWidth / (tabCount + 1.1f))
-                val activeWidth = minOf(
-                    114.dp,
-                    (maxInnerWidth - inactiveWidth * (tabCount - 1)).coerceAtLeast(inactiveWidth)
-                )
-                val totalInnerWidth = inactiveWidth * (tabCount - 1) + activeWidth
-                val indicatorOffset by animateDpAsState(
-                    targetValue = inactiveWidth * selectedIndex,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "compactPillActiveOffset"
-                )
-
-                Surface(
-                    modifier = Modifier.wrapContentWidth(),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(outerPad)
-                            .width(totalInnerWidth)
-                            .height(48.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .offset(x = indicatorOffset)
-                                .width(activeWidth)
-                                .fillMaxHeight()
-                                .padding(2.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer)
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            availableTabs.forEachIndexed { index, tab ->
-                                val isSelected = index == selectedIndex
-                                val interactionSource = remember { MutableInteractionSource() }
-                                val slotWidth by animateDpAsState(
-                                    targetValue = if (isSelected) activeWidth else inactiveWidth,
-                                    animationSpec = indicatorSpringSpec(reducedMotion),
-                                    label = "compactActiveSlot_$index"
-                                )
-                                val contentColor by animateColorAsState(
-                                    targetValue = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                                    label = "compactActiveColor_$index"
-                                )
-
-                                Box(
-                                    modifier = Modifier
-                                        .width(slotWidth)
-                                        .fillMaxHeight()
-                                        .clip(CircleShape)
-                                        .pressScale(interactionSource, pressedScale = 0.92f)
-                                        .clickable(
-                                            interactionSource = interactionSource,
-                                            indication = LocalIndication.current,
-                                            onClick = { onTabSelected(tab) }
-                                        )
-                                        .testTag(tab.buttonTestTag),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                    PreferencesNavigationBarLabelMode.ActiveOnly -> {
                                         if (isSelected) {
                                             Row(
                                                 modifier = Modifier
@@ -800,80 +876,8 @@ private fun CompactFloatingPillNavigationBar(
                                             tab.iconContent(false)
                                         }
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
 
-            PreferencesNavigationBarLabelMode.Always -> {
-                val targetInnerWidth = minOf(maxInnerWidth, 376.dp)
-                val slotWidth = targetInnerWidth / tabCount
-                val indicatorOffset by animateDpAsState(
-                    targetValue = slotWidth * selectedIndex,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "compactAlwaysOffset"
-                )
-
-                Surface(
-                    modifier = Modifier.wrapContentWidth(),
-                    shape = RoundedCornerShape(26.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shadowElevation = 6.dp,
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-                    )
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .padding(outerPad)
-                            .width(targetInnerWidth)
-                            .height(54.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .offset(x = indicatorOffset)
-                                .width(slotWidth)
-                                .fillMaxHeight()
-                                .padding(2.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer)
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            availableTabs.forEach { tab ->
-                                val isSelected = tab == selectedTab
-                                val interactionSource = remember { MutableInteractionSource() }
-                                val contentColor by animateColorAsState(
-                                    targetValue = if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                                    label = "compactAlwaysColor"
-                                )
-
-                                Box(
-                                    modifier = Modifier
-                                        .width(slotWidth)
-                                        .fillMaxHeight()
-                                        .clip(RoundedCornerShape(22.dp))
-                                        .pressScale(interactionSource, pressedScale = 0.92f)
-                                        .clickable(
-                                            interactionSource = interactionSource,
-                                            indication = LocalIndication.current,
-                                            onClick = { onTabSelected(tab) }
-                                        )
-                                        .testTag(tab.buttonTestTag),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                    PreferencesNavigationBarLabelMode.Always -> {
                                         Column(
                                             horizontalAlignment = Alignment.CenterHorizontally,
                                             verticalArrangement = Arrangement.Center,
@@ -899,6 +903,107 @@ private fun CompactFloatingPillNavigationBar(
                         }
                     }
                 }
+            ) { measurables, constraints ->
+                try {
+                    val tabCount = (measurables.size - 1).coerceAtLeast(1)
+                    val maxAvailable = if (constraints.hasBoundedWidth) {
+                        constraints.maxWidth
+                    } else {
+                        360.dp.roundToPx()
+                    }.coerceAtLeast(tabCount)
+                    val barHeight = if (constraints.hasBoundedHeight) {
+                        constraints.maxHeight
+                    } else {
+                        pillHeight.roundToPx()
+                    }.coerceAtLeast(1)
+
+                    when (labelMode) {
+                        PreferencesNavigationBarLabelMode.Never -> {
+                            val slotWidth = minOf(48.dp.roundToPx(), maxAvailable / tabCount).coerceAtLeast(1)
+                            val totalWidth = (slotWidth * tabCount).coerceIn(constraints.minWidth, maxAvailable)
+                            val indWidth = slotWidth.coerceAtMost(totalWidth)
+                            val indPlaceable = measurables[0].measure(Constraints.fixed(indWidth, barHeight))
+                            val tabPlaceables = List(tabCount) { i ->
+                                measurables[i + 1].measure(Constraints.fixed(slotWidth, barHeight))
+                            }
+                            val indX = (slotWidth * animatedIndex)
+                                .roundToInt()
+                                .coerceIn(0, (totalWidth - indWidth).coerceAtLeast(0))
+
+                            layout(totalWidth, barHeight) {
+                                indPlaceable.placeRelative(indX, 0)
+                                var x = 0
+                                tabPlaceables.forEach { placeable ->
+                                    placeable.placeRelative(x, 0)
+                                    x += placeable.width
+                                }
+                            }
+                        }
+
+                        PreferencesNavigationBarLabelMode.ActiveOnly -> {
+                            val inactivePx = minOf(
+                                48.dp.toPx(),
+                                maxAvailable / (tabCount + 1.1f)
+                            ).coerceAtLeast(1f)
+                            val activePx = minOf(
+                                114.dp.toPx(),
+                                (maxAvailable - inactivePx * (tabCount - 1)).coerceAtLeast(inactivePx)
+                            )
+                            val totalWidth = (inactivePx * (tabCount - 1) + activePx)
+                                .roundToInt()
+                                .coerceIn(constraints.minWidth, maxAvailable)
+                            val rawWidths = FloatArray(tabCount) { i ->
+                                val p = tabProgresses.getOrElse(i) { 0f }
+                                inactivePx + (activePx - inactivePx) * p
+                            }
+                            val tabWidths = normalizeWidths(rawWidths, totalWidth, selectedIndex)
+                            val indWidth = activePx.roundToInt().coerceIn(0, totalWidth)
+                            val indPlaceable = measurables[0].measure(Constraints.fixed(indWidth, barHeight))
+                            val tabPlaceables = List(tabCount) { i ->
+                                measurables[i + 1].measure(Constraints.fixed(tabWidths[i], barHeight))
+                            }
+                            val indX = (inactivePx * animatedIndex)
+                                .roundToInt()
+                                .coerceIn(0, (totalWidth - indWidth).coerceAtLeast(0))
+
+                            layout(totalWidth, barHeight) {
+                                indPlaceable.placeRelative(indX, 0)
+                                var x = 0
+                                tabPlaceables.forEach { placeable ->
+                                    placeable.placeRelative(x, 0)
+                                    x += placeable.width
+                                }
+                            }
+                        }
+
+                        PreferencesNavigationBarLabelMode.Always -> {
+                            val targetInnerWidth = minOf(maxAvailable, 376.dp.roundToPx())
+                                .coerceAtLeast(tabCount)
+                            val slotWidth = (targetInnerWidth / tabCount).coerceAtLeast(1)
+                            val totalWidth = (slotWidth * tabCount).coerceIn(constraints.minWidth, maxAvailable)
+                            val indWidth = slotWidth.coerceAtMost(totalWidth)
+                            val indPlaceable = measurables[0].measure(Constraints.fixed(indWidth, barHeight))
+                            val tabPlaceables = List(tabCount) { i ->
+                                measurables[i + 1].measure(Constraints.fixed(slotWidth, barHeight))
+                            }
+                            val indX = (slotWidth * animatedIndex)
+                                .roundToInt()
+                                .coerceIn(0, (totalWidth - indWidth).coerceAtLeast(0))
+
+                            layout(totalWidth, barHeight) {
+                                indPlaceable.placeRelative(indX, 0)
+                                var x = 0
+                                tabPlaceables.forEach { placeable ->
+                                    placeable.placeRelative(x, 0)
+                                    x += placeable.width
+                                }
+                            }
+                        }
+                    }
+                } catch (_: Throwable) {
+                    onLayoutError()
+                    layout(constraints.minWidth.coerceAtLeast(0), constraints.minHeight.coerceAtLeast(0)) {}
+                }
             }
         }
     }
@@ -911,19 +1016,26 @@ private fun DockedTopIndicatorNavigationBar(
     selectedTab: HomeScreenTab,
     labelMode: PreferencesNavigationBarLabelMode,
     onTabSelected: (HomeScreenTab) -> Unit,
-    applyWindowInsets: Boolean
+    applyWindowInsets: Boolean,
+    onLayoutError: () -> Unit
 ) {
     val reducedMotion = LocalReducedMotion.current
     val selectedIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0)
     val hasLabels = labelMode != PreferencesNavigationBarLabelMode.Never
     val contentHeight = if (hasLabels) 64.dp else 56.dp
+    val density = LocalDensity.current
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = indicatorFloatSpringSpec(reducedMotion),
+        label = "topIndicatorIndex"
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         tonalElevation = 0.dp
     ) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(if (applyWindowInsets) Modifier.windowInsetsPadding(NavigationBarDefaults.windowInsets) else Modifier)
@@ -938,80 +1050,83 @@ private fun DockedTopIndicatorNavigationBar(
                     .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
             )
 
-            val tabCount = availableTabs.size.coerceAtLeast(1)
-            val slotWidth = maxWidth / tabCount
-            val lineWidth = (slotWidth - 16.dp).coerceIn(24.dp, 40.dp)
-            val lineOffsetX by animateDpAsState(
-                targetValue = slotWidth * selectedIndex + (slotWidth - lineWidth) / 2f,
-                animationSpec = indicatorSpringSpec(reducedMotion),
-                label = "topIndicatorOffset"
-            )
-
-            // Sliding thin top indicator line
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .offset(x = lineOffsetX)
-                    .width(lineWidth)
-                    .height(3.dp)
-                    .clip(RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp))
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-
-            Row(
+            EqualSlotBarLayout(
+                tabCount = availableTabs.size,
+                animatedIndex = animatedIndex,
+                onLayoutError = onLayoutError,
                 modifier = Modifier.fillMaxSize(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                availableTabs.forEach { tab ->
-                    val isSelected = tab == selectedTab
-                    val interactionSource = remember { MutableInteractionSource() }
-                    val contentColor by animateColorAsState(
-                        targetValue = if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                        label = "topIndicatorTabColor"
-                    )
-                    val showLabel = shouldShowLabel(labelMode, isSelected)
-
+                indicatorWidth = { slotWidthPx ->
+                    with(density) {
+                        (slotWidthPx - 16.dp.roundToPx()).coerceIn(24.dp.roundToPx(), 40.dp.roundToPx())
+                    }
+                },
+                indicatorHeight = { with(density) { 3.dp.roundToPx() } },
+                indicatorTopY = { _, _ -> 0 },
+                indicator = {
                     Box(
                         modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .heightIn(min = 48.dp)
-                            .pressScale(interactionSource, pressedScale = 0.94f)
-                            .clickable(
-                                interactionSource = interactionSource,
-                                indication = LocalIndication.current,
-                                onClick = { onTabSelected(tab) }
-                            )
-                            .testTag(tab.buttonTestTag),
-                        contentAlignment = Alignment.Center
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp))
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                },
+                tabsContent = {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
+                        availableTabs.forEach { tab ->
+                            val isSelected = tab == selectedTab
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val contentColor by animateColorAsState(
+                                targetValue = if (isSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
+                                label = "topIndicatorTabColor"
+                            )
+                            val showLabel = shouldShowLabel(labelMode, isSelected)
+
+                            Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 2.dp, vertical = 4.dp)
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .heightIn(min = 48.dp)
+                                    .pressScale(interactionSource, pressedScale = 0.94f)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = LocalIndication.current,
+                                        onClick = { onTabSelected(tab) }
+                                    )
+                                    .testTag(tab.buttonTestTag),
+                                contentAlignment = Alignment.Center
                             ) {
-                                tab.iconContent(isSelected)
-                                AnimatedNavBarLabel(
-                                    visible = showLabel,
-                                    text = resolveString(tab.titleResolver),
-                                    color = contentColor,
-                                    isSelected = isSelected,
-                                    reducedMotion = reducedMotion,
-                                    topPadding = 3.dp
-                                )
+                                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 2.dp, vertical = 4.dp)
+                                    ) {
+                                        tab.iconContent(isSelected)
+                                        AnimatedNavBarLabel(
+                                            visible = showLabel,
+                                            text = resolveString(tab.titleResolver),
+                                            color = contentColor,
+                                            isSelected = isSelected,
+                                            reducedMotion = reducedMotion,
+                                            topPadding = 3.dp
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
-            }
+            )
         }
     }
 }
@@ -1023,12 +1138,18 @@ private fun FloatingGlassNavigationBar(
     selectedTab: HomeScreenTab,
     labelMode: PreferencesNavigationBarLabelMode,
     onTabSelected: (HomeScreenTab) -> Unit,
-    applyWindowInsets: Boolean
+    applyWindowInsets: Boolean,
+    onLayoutError: () -> Unit
 ) {
     val reducedMotion = LocalReducedMotion.current
     val selectedIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0)
     val hasLabels = labelMode != PreferencesNavigationBarLabelMode.Never
     val barHeight = if (hasLabels) 60.dp else 52.dp
+    val animatedIndex by animateFloatAsState(
+        targetValue = selectedIndex.toFloat(),
+        animationSpec = indicatorFloatSpringSpec(reducedMotion),
+        label = "glassIndicatorIndex"
+    )
 
     val colorScheme = MaterialTheme.colorScheme
     val isDark = colorScheme.background.luminance() < 0.5f
@@ -1061,6 +1182,7 @@ private fun FloatingGlassNavigationBar(
         contentAlignment = Alignment.Center
     ) {
         val barShape = RoundedCornerShape(24.dp)
+        val indicatorShape = RoundedCornerShape(19.dp)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1069,90 +1191,83 @@ private fun FloatingGlassNavigationBar(
                 .background(glassHighlight)
                 .border(width = 1.dp, color = glassBorderColor, shape = barShape)
         ) {
-            BoxWithConstraints(
+            EqualSlotBarLayout(
+                tabCount = availableTabs.size,
+                animatedIndex = animatedIndex,
+                onLayoutError = onLayoutError,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(5.dp)
-                    .height(barHeight)
-            ) {
-                val tabCount = availableTabs.size.coerceAtLeast(1)
-                val slotWidth = maxWidth / tabCount
-                val indicatorOffset by animateDpAsState(
-                    targetValue = slotWidth * selectedIndex,
-                    animationSpec = indicatorSpringSpec(reducedMotion),
-                    label = "glassIndicatorOffset"
-                )
-                val indicatorShape = RoundedCornerShape(19.dp)
+                    .height(barHeight),
+                indicator = {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 2.dp)
+                            .clip(indicatorShape)
+                            .background(indicatorFill)
+                            .border(width = 1.dp, color = indicatorBorder, shape = indicatorShape)
+                    )
+                },
+                tabsContent = {
+                    Row(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        availableTabs.forEach { tab ->
+                            val isSelected = tab == selectedTab
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val contentColor by animateColorAsState(
+                                targetValue = if (isSelected) {
+                                    colorScheme.primary
+                                } else {
+                                    colorScheme.onSurfaceVariant
+                                },
+                                animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
+                                label = "glassTabColor"
+                            )
+                            val showLabel = shouldShowLabel(labelMode, isSelected)
 
-                // Sliding translucent accent indicator
-                Box(
-                    modifier = Modifier
-                        .offset(x = indicatorOffset)
-                        .width(slotWidth)
-                        .fillMaxHeight()
-                        .padding(horizontal = 2.dp)
-                        .clip(indicatorShape)
-                        .background(indicatorFill)
-                        .border(width = 1.dp, color = indicatorBorder, shape = indicatorShape)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    availableTabs.forEach { tab ->
-                        val isSelected = tab == selectedTab
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val contentColor by animateColorAsState(
-                            targetValue = if (isSelected) {
-                                colorScheme.primary
-                            } else {
-                                colorScheme.onSurfaceVariant
-                            },
-                            animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                            label = "glassTabColor"
-                        )
-                        val showLabel = shouldShowLabel(labelMode, isSelected)
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .heightIn(min = 48.dp)
-                                .padding(horizontal = 2.dp)
-                                .clip(indicatorShape)
-                                .pressScale(interactionSource, pressedScale = 0.93f)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = LocalIndication.current,
-                                    onClick = { onTabSelected(tab) }
-                                )
-                                .testTag(tab.buttonTestTag),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CompositionLocalProvider(LocalContentColor provides contentColor) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 2.dp)
-                                ) {
-                                    tab.iconContent(isSelected)
-                                    AnimatedNavBarLabel(
-                                        visible = showLabel,
-                                        text = resolveString(tab.titleResolver),
-                                        color = contentColor,
-                                        isSelected = isSelected,
-                                        reducedMotion = reducedMotion,
-                                        topPadding = 2.dp
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .heightIn(min = 48.dp)
+                                    .padding(horizontal = 2.dp)
+                                    .clip(indicatorShape)
+                                    .pressScale(interactionSource, pressedScale = 0.93f)
+                                    .clickable(
+                                        interactionSource = interactionSource,
+                                        indication = LocalIndication.current,
+                                        onClick = { onTabSelected(tab) }
                                     )
+                                    .testTag(tab.buttonTestTag),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 2.dp)
+                                    ) {
+                                        tab.iconContent(isSelected)
+                                        AnimatedNavBarLabel(
+                                            visible = showLabel,
+                                            text = resolveString(tab.titleResolver),
+                                            color = contentColor,
+                                            isSelected = isSelected,
+                                            reducedMotion = reducedMotion,
+                                            topPadding = 2.dp
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
+            )
         }
     }
 }
@@ -1198,6 +1313,7 @@ private fun AnimatedNavBarLabel(
 /**
  * Single-line auto-sizing label that scales down cleanly so long German/Russian labels
  * (e.g. "Einstellungen", "Статистика") are never clipped or truncated with ellipsis.
+ * Uses onSizeChanged instead of BoxWithConstraints so intrinsic measurements are always safe.
  */
 @Composable
 private fun NavBarLabel(
@@ -1221,30 +1337,42 @@ private fun NavBarLabel(
         letterSpacing = 0.sp
     )
     val textMeasurer = rememberTextMeasurer()
+    var maxWidthPx by remember { mutableStateOf(0) }
 
     CompositionLocalProvider(LocalDensity provides clampedDensity) {
-        BoxWithConstraints(
-            modifier = modifier,
+        val fittedFontSize = remember(text, maxWidthPx, baseStyle, maxFontSize, minFontSize, clampedDensity) {
+            if (maxWidthPx <= 0) {
+                maxFontSize
+            } else {
+                try {
+                    var sizeSp = maxFontSize.value
+                    val minSp = minFontSize.value
+                    while (sizeSp > minSp) {
+                        val measured = textMeasurer.measure(
+                            text = text,
+                            style = baseStyle.copy(fontSize = sizeSp.sp, lineHeight = (sizeSp + 2f).sp),
+                            maxLines = 1,
+                            softWrap = false,
+                            constraints = Constraints(maxWidth = Constraints.Infinity)
+                        )
+                        if (measured.size.width <= maxWidthPx + 1) break
+                        sizeSp = (sizeSp - 0.5f).coerceAtLeast(minSp)
+                    }
+                    sizeSp.sp
+                } catch (_: Throwable) {
+                    minFontSize
+                }
+            }
+        }
+
+        Box(
+            modifier = modifier.onSizeChanged { size ->
+                if (size.width != maxWidthPx) {
+                    maxWidthPx = size.width
+                }
+            },
             contentAlignment = if (textAlign == TextAlign.Start) Alignment.CenterStart else Alignment.Center
         ) {
-            val maxWidthPx = constraints.maxWidth
-            val fittedFontSize = remember(text, maxWidthPx, baseStyle, maxFontSize, minFontSize, clampedDensity) {
-                var sizeSp = maxFontSize.value
-                val minSp = minFontSize.value
-                while (sizeSp > minSp) {
-                    val measured = textMeasurer.measure(
-                        text = text,
-                        style = baseStyle.copy(fontSize = sizeSp.sp, lineHeight = (sizeSp + 2f).sp),
-                        maxLines = 1,
-                        softWrap = false,
-                        constraints = Constraints(maxWidth = Constraints.Infinity)
-                    )
-                    if (measured.size.width <= maxWidthPx) break
-                    sizeSp = (sizeSp - 0.5f).coerceAtLeast(minSp)
-                }
-                sizeSp.sp
-            }
-
             Text(
                 text = text,
                 color = color,

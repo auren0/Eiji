@@ -23,7 +23,7 @@ import io.github.composefluent.icons.regular.AddCircle
 import io.github.composefluent.icons.regular.Delete
 import io.github.composefluent.icons.regular.Edit
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

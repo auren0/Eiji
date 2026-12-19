@@ -53,7 +53,8 @@ class HomeViewModel(
         merge(
             appPreferences.navigationBarStyle.onModified,
             appPreferences.navigationBarLabelMode.onModified,
-            appPreferences.navigationBarHapticEnabled.onModified
+            appPreferences.navigationBarHapticEnabled.onModified,
+            appPreferences.hapticFeedbackEnabled.onModified
         )
             .onEach { _navigationBarConfig.value = readNavigationBarConfig() }
             .launchIn(viewModelScope)
@@ -64,7 +65,8 @@ class HomeViewModel(
         return NavigationBarConfig(
             style = appPreferences.navigationBarStyle.get(),
             labelMode = appPreferences.navigationBarLabelMode.get(),
-            hapticEnabled = appPreferences.navigationBarHapticEnabled.get()
+            hapticEnabled = appPreferences.hapticFeedbackEnabled.get() &&
+                appPreferences.navigationBarHapticEnabled.get()
         )
     }
 

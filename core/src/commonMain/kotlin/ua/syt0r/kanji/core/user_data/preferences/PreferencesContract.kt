@@ -35,6 +35,7 @@ interface PreferencesContract {
         val navigationBarStyle: SuspendedProperty<PreferencesNavigationBarStyle>
         val navigationBarLabelMode: SuspendedProperty<PreferencesNavigationBarLabelMode>
         val navigationBarHapticEnabled: SuspendedProperty<Boolean>
+        val hapticFeedbackEnabled: SuspendedProperty<Boolean>
 
         val dailyLimitEnabled: SuspendedProperty<Boolean>
         val dailyLimitConfigurationJson: SuspendedProperty<String>

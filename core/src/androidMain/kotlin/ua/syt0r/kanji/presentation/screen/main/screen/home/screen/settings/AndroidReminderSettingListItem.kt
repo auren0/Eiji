@@ -17,9 +17,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import ua.syt0r.kanji.presentation.common.ui.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import ua.syt0r.kanji.presentation.common.ui.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable

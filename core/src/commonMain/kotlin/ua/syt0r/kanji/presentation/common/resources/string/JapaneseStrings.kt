@@ -297,6 +297,8 @@ object JapaneseSettingsStrings : SettingsStrings {
     override val navBarShowLabelsNever: String = "非表示"
     override val navBarHapticTitle: String = "タブ切替時の触覚フィードバック"
     override val navBarHapticDescription: String = "タブを切り替えるときに軽く振動する"
+    override val hapticFeedbackTitle: String = "触覚フィードバック"
+    override val hapticFeedbackDescription: String = "ボタンや項目のタップ時に軽く振動する"
     override val reminderTitle: String = "リマインダー通知"
     override val reminderEnabled: String = "有効"
     override val reminderDisabled: String = "無効"

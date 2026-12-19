@@ -18,10 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import io.github.composefluent.icons.Icons
 import io.github.composefluent.icons.regular.ArrowUpRight
-import androidx.compose.material3.Button
+import ua.syt0r.kanji.presentation.common.ui.Button
 import androidx.compose.material3.ButtonDefaults
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

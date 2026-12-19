@@ -29,8 +29,8 @@ import io.github.composefluent.icons.regular.BookOpen
 import io.github.composefluent.icons.filled.Play
 import io.github.composefluent.icons.filled.RadioButton
 import androidx.compose.material.rememberModalBottomSheetState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FloatingActionButton
+import ua.syt0r.kanji.presentation.common.ui.FilterChip
+import ua.syt0r.kanji.presentation.common.ui.FloatingActionButton
 import ua.syt0r.kanji.presentation.common.ui.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold

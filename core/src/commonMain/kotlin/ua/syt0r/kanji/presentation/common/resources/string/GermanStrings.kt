@@ -305,6 +305,8 @@ object GermanSettingsStrings : SettingsStrings {
     override val navBarShowLabelsNever: String = "Nie"
     override val navBarHapticTitle: String = "Haptisches Feedback bei Tab-Wechsel"
     override val navBarHapticDescription: String = "Leichte Vibration beim Wechseln der Tabs"
+    override val hapticFeedbackTitle: String = "Haptisches Feedback"
+    override val hapticFeedbackDescription: String = "Leichte Vibration beim Tippen auf Elemente"
     override val reminderTitle: String = "Erinnerung"
     override val reminderEnabled: String = "Aktiviert"
     override val reminderDisabled: String = "Deaktiviert"

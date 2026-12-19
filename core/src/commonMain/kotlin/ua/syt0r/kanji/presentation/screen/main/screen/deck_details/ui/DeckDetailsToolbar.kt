@@ -17,7 +17,7 @@ import io.github.composefluent.icons.regular.SelectAllOff
 import io.github.composefluent.icons.regular.SelectAllOn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable

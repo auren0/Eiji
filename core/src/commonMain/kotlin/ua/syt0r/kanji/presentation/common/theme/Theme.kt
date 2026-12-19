@@ -8,6 +8,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
@@ -141,6 +142,7 @@ fun AppTheme(
     customAccentHex: String = "#D9624C",
     language: PreferencesLanguage = PreferencesLanguage.English,
     orientation: Orientation = Orientation.Portrait,
+    hapticFeedbackEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val effectiveDark = useDarkTheme || useAmoledTheme
@@ -182,6 +184,7 @@ fun AppTheme(
 
     val extraColors = if (effectiveDark) DarkExtraColorScheme else LightExtraColorScheme
     val reducedMotion = rememberPlatformReducedMotion()
+    val appHapticFeedback = rememberPlatformAppHapticFeedback(enabled = hapticFeedbackEnabled)
     val appFontFamily = rememberAppFontFamily()
     val appTypography = remember(appFontFamily) {
         createAppTypography(appFontFamily)
@@ -191,11 +194,18 @@ fun AppTheme(
         colorScheme = colors,
         typography = appTypography,
         content = {
+            val hapticIndication = rememberHapticIndication(
+                delegate = LocalIndication.current,
+                hapticFeedback = appHapticFeedback
+            )
             CompositionLocalProvider(
                 LocalExtraColors provides extraColors,
                 LocalOrientation provides orientation,
                 LocalStrings provides getStrings(language),
                 LocalReducedMotion provides reducedMotion,
+                LocalAppHapticFeedback provides appHapticFeedback,
+                LocalHapticFeedbackEnabled provides hapticFeedbackEnabled,
+                LocalIndication provides hapticIndication,
                 LocalTextSelectionColors provides neutralTextSelectionColors()
             ) {
                 content()

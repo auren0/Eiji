@@ -141,7 +141,14 @@ class AppPreferences(
     override val navigationBarHapticEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "navigation_bar_haptic_enabled",
-        initialValue = { false },
+        initialValue = { true },
+        enableBackup = false
+    )
+
+    override val hapticFeedbackEnabled: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "haptic_feedback_enabled",
+        initialValue = { true },
         enableBackup = false
     )
 

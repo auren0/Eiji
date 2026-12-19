@@ -305,6 +305,8 @@ object RussianSettingsStrings : SettingsStrings {
     override val navBarShowLabelsNever: String = "Никогда"
     override val navBarHapticTitle: String = "Виброотклик при смене вкладки"
     override val navBarHapticDescription: String = "Лёгкая вибрация при переключении вкладок"
+    override val hapticFeedbackTitle: String = "Виброотклик"
+    override val hapticFeedbackDescription: String = "Лёгкая вибрация при нажатии кнопок и элементов"
     override val reminderTitle: String = "Напоминания"
     override val reminderEnabled: String = "Включены"
     override val reminderDisabled: String = "Выключены"

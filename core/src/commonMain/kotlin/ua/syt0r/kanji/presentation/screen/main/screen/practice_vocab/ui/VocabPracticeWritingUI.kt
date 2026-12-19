@@ -36,7 +36,7 @@ import io.github.composefluent.icons.filled.Eye
 import io.github.composefluent.icons.regular.ArrowUpRight
 import io.github.composefluent.icons.regular.Eye
 import ua.syt0r.kanji.presentation.common.ui.Icon
-import androidx.compose.material3.IconButton
+import ua.syt0r.kanji.presentation.common.ui.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
