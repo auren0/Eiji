@@ -6,7 +6,7 @@
 
   **Unofficial fork of [Kanji Dojo](https://github.com/syt0r/Kanji-Dojo) for learning Japanese kana, kanji, and vocabulary on Android and Desktop.**
 
-  ![Version](https://img.shields.io/badge/version-v2.2.1-d9624c?style=for-the-badge&labelColor=1d1d1f)
+  ![Version](https://img.shields.io/badge/version-v3.0.0-d9624c?style=for-the-badge&labelColor=1d1d1f)
   ![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge&labelColor=1d1d1f)
   ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20Windows%20%7C%20Linux-4caf50?style=for-the-badge&labelColor=1d1d1f)
 

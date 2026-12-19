@@ -49,6 +49,19 @@ fun VersionChangeDialog(
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
+                version("3.0.0", LocalDate(2026, 12, 19)) {
+                    append(
+                        """
+                        - Initial Eiji release (unofficial fork of Kanji Dojo by syt0r)
+                        - Rewritten SQL-ranked search for kanji, kana, romaji, and English meanings with exact character card, debounce, history, and highlights
+                        - Modernized UI and animations, Fluent icons, Inter + Noto Sans JP typography, pure black OLED theme, System/preset/custom accent colors
+                        - Added Russian and German UI languages alongside English and Japanese
+                        - Added optional Google Drive sync via private app folder (drive.appdata) with local safety backups and conflict resolution
+                        - Added hold-to-peek in writing practice, aligned Stats grid with animated calendar swipe, and customizable Android navigation bar styles
+                        - Dedicated desktop data folder (Eiji) with copy-only migration prompt from Kanji Dojo
+                        """.trimIndent()
+                    )
+                }
                 version("2.2.1", LocalDate(2026, 2, 25)) {
                     append(
                         """

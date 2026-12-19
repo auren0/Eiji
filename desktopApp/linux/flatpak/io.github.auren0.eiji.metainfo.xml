@@ -36,4 +36,18 @@
   <url type="bugtracker">https://github.com/auren0/Eiji/issues</url>
   <url type="vcs-browser">https://github.com/auren0/Eiji</url>
 
+  <releases>
+    <release date="2026-12-19" version="3.0.0">
+      <description>
+        <ul>
+          <li>Initial Eiji 3.0.0 release (unofficial fork of Kanji Dojo by syt0r)</li>
+          <li>Rewritten SQL-ranked search, modernized UI and animations, OLED theme and accent colors</li>
+          <li>English, Russian, German, and Japanese UI languages</li>
+          <li>Optional Google Drive sync via private app folder (drive.appdata) with local safety backups</li>
+          <li>Dedicated desktop data folder with copy-only migration prompt from Kanji Dojo</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+
 </component>

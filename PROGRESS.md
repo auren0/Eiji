@@ -7,3 +7,4 @@
 - Stage 5 (done): design tokens (`Dimens`/`Motion`/`EijiCard`), Inter + Noto Sans JP, 24dp Fluent icons, island/rail nav, animated dialogs/sheets, redesigned screens (excl. Account/Sync); verified.
 - Stage 6 (done): removed author server/account/TextAnalysis/donations/Downloads, Feedback -> GitHub Issues; added Google Drive `drive.appdata` sync (Android Auth API + Keystore AES-GCM, Desktop loopback PKCE + DPAPI/libsecret/AES), auto-sync on start & post-practice, pre-restore local safety backup, redesigned Sync UI/Dialog (EN/RU/DE/JA).
 - Stage 6 verified: `:core:jvmTest` (incl. `GoogleSyncTest`), `:desktopApp:compileKotlinJvm`, `:app:assembleDebug`.
+- Stage 7 (done): dedicated Eiji desktop folder + copy-only migration, merged into `develop`, About/Sponsor/README/credits updated, bumped to `3.0.0` (`versionCode=3000`).
