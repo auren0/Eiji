@@ -378,6 +378,28 @@ interface SettingsStrings {
     val languageRussian: String
     val languageGerman: String
 
+    val navBarStyleTitle: String
+    val navBarStyleDescription: String
+    val navBarStylePreviewLabel: String
+    val navBarStyleFloatingIsland: String
+    val navBarStyleFloatingIslandDesc: String
+    val navBarStyleClassicDocked: String
+    val navBarStyleClassicDockedDesc: String
+    val navBarStyleDockedActivePill: String
+    val navBarStyleDockedActivePillDesc: String
+    val navBarStyleCompactFloatingPill: String
+    val navBarStyleCompactFloatingPillDesc: String
+    val navBarStyleDockedTopIndicator: String
+    val navBarStyleDockedTopIndicatorDesc: String
+    val navBarStyleFloatingGlass: String
+    val navBarStyleFloatingGlassDesc: String
+    val navBarShowLabelsTitle: String
+    val navBarShowLabelsAlways: String
+    val navBarShowLabelsActiveOnly: String
+    val navBarShowLabelsNever: String
+    val navBarHapticTitle: String
+    val navBarHapticDescription: String
+
     val reminderTitle: String
     val reminderEnabled: String
     val reminderDisabled: String

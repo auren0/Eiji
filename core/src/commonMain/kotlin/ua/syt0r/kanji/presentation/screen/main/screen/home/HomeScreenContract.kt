@@ -7,6 +7,7 @@ interface HomeScreenContract {
     interface ViewModel {
         val defaultTab: HomeScreenTab
         val syncIconState: StateFlow<SyncIconState>
+        val navigationBarConfig: StateFlow<NavigationBarConfig>
         fun trySync(): Boolean
     }
 

@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 import ua.syt0r.kanji.core.logger.Logger
@@ -34,6 +35,11 @@ class HomeViewModel(
     private val _syncIconState = MutableStateFlow(SyncIconState())
     override val syncIconState: StateFlow<SyncIconState> = _syncIconState
 
+    private val _navigationBarConfig = MutableStateFlow(
+        runBlocking { readNavigationBarConfig() }
+    )
+    override val navigationBarConfig: StateFlow<NavigationBarConfig> = _navigationBarConfig
+
     init {
 
         syncManager.state
@@ -44,6 +50,22 @@ class HomeViewModel(
             }
             .launchIn(viewModelScope)
 
+        merge(
+            appPreferences.navigationBarStyle.onModified,
+            appPreferences.navigationBarLabelMode.onModified,
+            appPreferences.navigationBarHapticEnabled.onModified
+        )
+            .onEach { _navigationBarConfig.value = readNavigationBarConfig() }
+            .launchIn(viewModelScope)
+
+    }
+
+    private suspend fun readNavigationBarConfig(): NavigationBarConfig {
+        return NavigationBarConfig(
+            style = appPreferences.navigationBarStyle.get(),
+            labelMode = appPreferences.navigationBarLabelMode.get(),
+            hapticEnabled = appPreferences.navigationBarHapticEnabled.get()
+        )
     }
 
     override fun trySync(): Boolean {

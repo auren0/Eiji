@@ -123,6 +123,28 @@ class AppPreferences(
         enableBackup = false
     )
 
+    override val navigationBarStyle: SuspendedProperty<PreferencesNavigationBarStyle> = createProperty(
+        type = enumSuspendedPropertyType<PreferencesNavigationBarStyle>(),
+        key = "navigation_bar_style",
+        initialValue = { PreferencesNavigationBarStyle.FloatingIsland },
+        enableBackup = false
+    )
+
+    override val navigationBarLabelMode: SuspendedProperty<PreferencesNavigationBarLabelMode> =
+        createProperty(
+            type = enumSuspendedPropertyType<PreferencesNavigationBarLabelMode>(),
+            key = "navigation_bar_label_mode",
+            initialValue = { PreferencesNavigationBarLabelMode.Never },
+            enableBackup = false
+        )
+
+    override val navigationBarHapticEnabled: SuspendedProperty<Boolean> = createProperty(
+        type = BooleanSuspendedPropertyType,
+        key = "navigation_bar_haptic_enabled",
+        initialValue = { false },
+        enableBackup = false
+    )
+
     override val dailyLimitEnabled: SuspendedProperty<Boolean> = createProperty(
         type = BooleanSuspendedPropertyType,
         key = "daily_limit_enabled",

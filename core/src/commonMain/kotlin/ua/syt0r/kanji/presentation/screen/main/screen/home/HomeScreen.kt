@@ -31,6 +31,7 @@ fun HomeScreen(
         availableTabs = HomeScreenTab.VisibleTabs,
         selectedTabState = homeNavigationState.selectedTab,
         syncIconState = viewModel.syncIconState.collectAsState(),
+        navigationBarConfigState = viewModel.navigationBarConfig.collectAsState(),
         onTabSelected = { homeNavigationState.navigate(it) },
         onSyncButtonClick = {
             val isSyncStarted = viewModel.trySync()

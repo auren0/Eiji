@@ -32,6 +32,9 @@ interface PreferencesContract {
         val accentColor: SuspendedProperty<PreferencesAccentColor>
         val customAccentColorHex: SuspendedProperty<String>
         val language: SuspendedProperty<PreferencesLanguage>
+        val navigationBarStyle: SuspendedProperty<PreferencesNavigationBarStyle>
+        val navigationBarLabelMode: SuspendedProperty<PreferencesNavigationBarLabelMode>
+        val navigationBarHapticEnabled: SuspendedProperty<Boolean>
 
         val dailyLimitEnabled: SuspendedProperty<Boolean>
         val dailyLimitConfigurationJson: SuspendedProperty<String>
@@ -109,6 +112,21 @@ enum class PreferencesLanguage(val tag: String) {
 enum class PreferencesLetterPracticeWritingInputMode { Stroke, Character }
 enum class PreferencesVocabPracticeType { Flashcard, ReadingPicker, Writing }
 enum class PreferencesDefaultHomeTab { GeneralDashboard, Letters, Vocab }
+
+enum class PreferencesNavigationBarStyle {
+    FloatingIsland,
+    ClassicDocked,
+    DockedActivePill,
+    CompactFloatingPill,
+    DockedTopIndicator,
+    FloatingGlass
+}
+
+enum class PreferencesNavigationBarLabelMode {
+    Always,
+    ActiveOnly,
+    Never
+}
 
 @Serializable
 data class PreferencesSyncDataInfo(

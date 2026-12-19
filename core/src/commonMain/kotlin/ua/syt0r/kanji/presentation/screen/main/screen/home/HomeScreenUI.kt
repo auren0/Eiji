@@ -101,6 +101,7 @@ fun HomeScreenUI(
     onTabSelected: (HomeScreenTab) -> Unit,
     onSyncButtonClick: () -> Unit,
     onSponsorButtonClick: () -> Unit,
+    navigationBarConfigState: State<NavigationBarConfig> = remember { mutableStateOf(NavigationBarConfig()) },
     screenTabContent: @Composable () -> Unit
 ) {
 
@@ -167,9 +168,10 @@ fun HomeScreenUI(
                 )
             },
             bottomBar = {
-                FloatingIslandNavigationBar(
+                HomeNavigationBar(
                     availableTabs = availableTabs,
                     selectedTab = selectedTabState.value,
+                    config = navigationBarConfigState.value,
                     onTabSelected = onTabSelected
                 )
             }
@@ -186,106 +188,6 @@ fun HomeScreenUI(
         }
     }
 
-}
-
-@Composable
-private fun FloatingIslandNavigationBar(
-    availableTabs: List<HomeScreenTab>,
-    selectedTab: HomeScreenTab,
-    onTabSelected: (HomeScreenTab) -> Unit
-) {
-    val reducedMotion = LocalReducedMotion.current
-    val selectedIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0)
-
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 440.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            shadowElevation = 8.dp,
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-            )
-        ) {
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(6.dp)
-                    .height(52.dp)
-            ) {
-                val tabCount = availableTabs.size.coerceAtLeast(1)
-                val slotWidth = maxWidth / tabCount
-                val indicatorOffset by animateDpAsState(
-                    targetValue = slotWidth * selectedIndex,
-                    animationSpec = if (reducedMotion) {
-                        snap()
-                    } else {
-                        spring(dampingRatio = 0.82f, stiffness = 460f)
-                    },
-                    label = "islandIndicatorOffset"
-                )
-
-                // Sliding pill indicator behind tabs
-                Box(
-                    modifier = Modifier
-                        .offset(x = indicatorOffset)
-                        .width(slotWidth)
-                        .fillMaxHeight()
-                        .padding(horizontal = 2.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    availableTabs.forEach { tab ->
-                        val isSelected = tab == selectedTab
-                        val interactionSource = remember { MutableInteractionSource() }
-                        val contentColor by animateColorAsState(
-                            targetValue = if (isSelected) {
-                                MaterialTheme.colorScheme.onPrimaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            animationSpec = Motion.tweenSpec(Motion.FastDurationMs),
-                            label = "islandTabColor"
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .padding(horizontal = 2.dp)
-                                .clip(RoundedCornerShape(22.dp))
-                                .pressScale(interactionSource, pressedScale = 0.92f)
-                                .clickable(
-                                    interactionSource = interactionSource,
-                                    indication = LocalIndication.current,
-                                    onClick = { onTabSelected(tab) }
-                                )
-                                .testTag(tab.buttonTestTag),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CompositionLocalProvider(LocalContentColor provides contentColor) {
-                                tab.iconContent(isSelected)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable
