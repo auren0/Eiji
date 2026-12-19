@@ -67,6 +67,7 @@ interface Strings {
     val reminderDialog: ReminderDialogStrings
     val about: AboutStrings
     val backup: BackupStrings
+    val desktopMigration: DesktopMigrationStrings
     val feedback: FeedbackStrings
     val sponsor: SponsorStrings
     val account: AccountScreenStrings
@@ -477,12 +478,30 @@ interface BackupStrings {
     val title: String
     val backupButton: String
     val restoreButton: String
+    val dataDirectoryLabel: String
     val unknownError: String
     val restoreVersionMessage: (backupVersion: Long, currentVersion: Long) -> String
     val restoreTimeMessage: (LocalDateTime) -> String
     val restoreNote: String
     val restoreApplyButton: String
     val completeMessage: String
+}
+
+interface DesktopMigrationStrings {
+    val title: String
+    val message: String
+    val sourceFolderLabel: String
+    val targetFolderLabel: String
+    val foundItemsTitle: String
+    val itemDatabase: String
+    val itemPreferences: String
+    val itemBackups: String
+    val itemSyncSafetyBackups: String
+    val copyOnlyNote: String
+    val copyButton: String
+    val startFreshButton: String
+    val copyingMessage: String
+    val errorPrefix: String
 }
 
 interface DeckPickerStrings {

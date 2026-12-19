@@ -52,6 +52,7 @@ object RussianStrings : Strings {
     override val reminderDialog: ReminderDialogStrings = RussianReminderDialogStrings
     override val about: AboutStrings = RussianAboutStrings
     override val backup: BackupStrings = RussianBackupStrings
+    override val desktopMigration: DesktopMigrationStrings = RussianDesktopMigrationStrings
     override val feedback: FeedbackStrings = RussianFeedbackStrings
     override val sponsor: SponsorStrings = RussianSponsorStrings
 
@@ -366,6 +367,7 @@ object RussianBackupStrings : BackupStrings {
     override val title: String = "Резервная копия и восстановление"
     override val backupButton: String = "Создать резервную копию"
     override val restoreButton: String = "Восстановить из копии"
+    override val dataDirectoryLabel: String = "Папка данных"
     override val unknownError: String = "Неизвестная ошибка"
     override val restoreVersionMessage: (Long, Long) -> String = { backupVersion, currentVersion ->
         "Версия базы данных: $backupVersion (текущая: $currentVersion)"
@@ -898,4 +900,23 @@ object RussianSyncSnackbarStrings : SyncSnackbarStrings {
     override val errorMessageTemplate = "Ошибка синхронизации: %s"
     override val errorMessageNoReason = "Ошибка синхронизации"
     override val actionButton = "Подробнее"
+}
+
+object RussianDesktopMigrationStrings : DesktopMigrationStrings {
+    override val title: String = "Скопировать данные из Kanji Dojo?"
+    override val message: String =
+        "Eiji хранит данные на компьютере в отдельной папке. На этом компьютере найдены данные оригинального Kanji Dojo."
+    override val sourceFolderLabel: String = "Исходная папка Kanji Dojo"
+    override val targetFolderLabel: String = "Новая папка Eiji"
+    override val foundItemsTitle: String = "Найденные данные для копирования:"
+    override val itemDatabase: String = "База прогресса (user_data.sqlite)"
+    override val itemPreferences: String = "Настройки (user.preferences_pb)"
+    override val itemBackups: String = "Локальные резервные копии (backups)"
+    override val itemSyncSafetyBackups: String = "Страховочные копии синхронизации (sync_safety_backups)"
+    override val copyOnlyNote: String =
+        "Файлы будут только скопированы. Исходная папка Kanji Dojo не будет перемещена, изменена или удалена."
+    override val copyButton: String = "Скопировать в Eiji"
+    override val startFreshButton: String = "Начать с чистого листа"
+    override val copyingMessage: String = "Копирование данных..."
+    override val errorPrefix: String = "Ошибка копирования:"
 }

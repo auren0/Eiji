@@ -17,6 +17,7 @@ import org.koin.core.module.Module
 import ua.syt0r.kanji.core.analytics.AnalyticsManager
 import ua.syt0r.kanji.core.backup.BackupManager
 import ua.syt0r.kanji.core.file.PlatformFile
+import ua.syt0r.kanji.core.getUserDataDirectory
 import ua.syt0r.kanji.core.toLocalDateTime
 import ua.syt0r.kanji.core.user_data.db.UserDataDatabase
 import ua.syt0r.kanji.presentation.screen.main.MainNavigationState
@@ -56,12 +57,15 @@ object JvmBackupScreenContent : BackupScreenContract.Content {
             }
         )
 
+        val dataDirectoryPath = remember { getUserDataDirectory().absolutePath }
+
         BackupScreenUI(
             state = viewModel.state.collectAsState(),
             onUpButtonClick = { navigationState.navigateBack() },
             createBackup = { filePicker.startCreateFileFlow() },
             readBackup = { filePicker.startSelectFileFlow() },
-            restoreFromBackup = { viewModel.restoreFromBackup() }
+            restoreFromBackup = { viewModel.restoreFromBackup() },
+            dataDirectoryPath = dataDirectoryPath
         )
 
     }

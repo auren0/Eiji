@@ -61,7 +61,8 @@ fun BackupScreenUI(
     onUpButtonClick: () -> Unit,
     createBackup: () -> Unit,
     readBackup: () -> Unit,
-    restoreFromBackup: () -> Unit
+    restoreFromBackup: () -> Unit,
+    dataDirectoryPath: String? = null
 ) {
 
     val strings = resolveString { backup }
@@ -119,6 +120,28 @@ fun BackupScreenUI(
                         text = strings.restoreButton,
                         primary = false
                     )
+                }
+            }
+
+            if (dataDirectoryPath != null) {
+                EijiCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(Dimens.CardPadding),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SpacingSmall)
+                    ) {
+                        Text(
+                            text = strings.dataDirectoryLabel,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = dataDirectoryPath,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
 

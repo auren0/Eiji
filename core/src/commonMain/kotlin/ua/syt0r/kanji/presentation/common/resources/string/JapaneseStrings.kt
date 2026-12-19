@@ -50,6 +50,7 @@ object JapaneseStrings : Strings {
     override val reminderDialog: ReminderDialogStrings = JapaneseReminderDialogStrings
     override val about: AboutStrings = JapaneseAboutStrings
     override val backup: BackupStrings = JapaneseBackupStrings
+    override val desktopMigration: DesktopMigrationStrings = JapaneseDesktopMigrationStrings
     override val feedback: FeedbackStrings = JapaneseFeedbackStrings
     override val sponsor: SponsorStrings = JapaneseSponsorStrings
     override val account: AccountScreenStrings = JapaneseAccountScreenStrings
@@ -369,6 +370,7 @@ object JapaneseBackupStrings : BackupStrings {
         "注意！すべての現在の進捗は、選択したバックアップからの進捗で置き換えられます"
     override val restoreApplyButton: String = "リストア"
     override val completeMessage: String = "完了"
+    override val dataDirectoryLabel: String = "データフォルダ"
 }
 
 object JapaneseFeedbackStrings : FeedbackStrings by EnglishFeedbackStrings {
@@ -876,4 +878,23 @@ object JapaneseSyncSnackbarStrings : SyncSnackbarStrings {
     override val errorMessageTemplate = "同期エラー: %s"
     override val errorMessageNoReason = "同期エラー"
     override val actionButton = "詳細"
+}
+
+object JapaneseDesktopMigrationStrings : DesktopMigrationStrings {
+    override val title: String = "Kanji Dojoからデータをコピーしますか？"
+    override val message: String =
+        "Eijiはデスクトップデータを専用フォルダに保存します。このコンピュータに既存のKanji Dojoデータが見つかりました。"
+    override val sourceFolderLabel: String = "元のKanji Dojoフォルダ"
+    override val targetFolderLabel: String = "新しいEijiフォルダ"
+    override val foundItemsTitle: String = "コピー可能なデータ："
+    override val itemDatabase: String = "学習データベース (user_data.sqlite)"
+    override val itemPreferences: String = "設定 (user.preferences_pb)"
+    override val itemBackups: String = "ローカルバックアップ (backups)"
+    override val itemSyncSafetyBackups: String = "同期用安全バックアップ (sync_safety_backups)"
+    override val copyOnlyNote: String =
+        "ファイルはコピーのみ行われます。元のKanji Dojoフォルダは移動・変更・削除されません。"
+    override val copyButton: String = "Eijiにコピー"
+    override val startFreshButton: String = "新規開始"
+    override val copyingMessage: String = "データをコピーしています..."
+    override val errorPrefix: String = "コピーに失敗しました："
 }

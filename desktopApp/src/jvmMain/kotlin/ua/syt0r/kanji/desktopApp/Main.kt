@@ -4,6 +4,10 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -13,6 +17,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.core.context.loadKoinModules
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
+import ua.syt0r.kanji.core.DesktopDataMigration
 import ua.syt0r.kanji.core.theme_manager.refreshDesktopSystemAccentAsync
 import ua.syt0r.kanji.di.appModules
 import ua.syt0r.kanji.presentation.KanjiDojoApp
@@ -27,37 +32,55 @@ val desktopAppModule = module {
 }
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
-fun main(args: Array<String>) = application {
-
+fun main(args: Array<String>) {
+    val initialMigrationPlan = DesktopDataMigration.inspectMigration()
     val koinModuleList = appModules.plus(desktopAppModule)
-    startKoin { loadKoinModules(koinModuleList) }
+    if (initialMigrationPlan == null) {
+        startKoin { loadKoinModules(koinModuleList) }
+    }
 
-    val windowState = rememberWindowState(
-        size = DpSize(1000.dp, 600.dp)
-    )
+    application {
+        var pendingMigrationPlan by remember { mutableStateOf(initialMigrationPlan) }
 
-    Window(
-        onCloseRequest = { exitApplication() },
-        state = windowState,
-        title = resolveString { appName },
-        icon = painterResource(Res.drawable.windowIcon)
-    ) {
-        DisposableEffect(window) {
-            val listener = object : WindowFocusListener {
-                override fun windowGainedFocus(e: WindowEvent?) {
-                    refreshDesktopSystemAccentAsync()
+        val windowState = rememberWindowState(
+            size = DpSize(1000.dp, 600.dp)
+        )
+
+        Window(
+            onCloseRequest = { exitApplication() },
+            state = windowState,
+            title = resolveString { appName },
+            icon = painterResource(Res.drawable.windowIcon)
+        ) {
+            DisposableEffect(window) {
+                val listener = object : WindowFocusListener {
+                    override fun windowGainedFocus(e: WindowEvent?) {
+                        refreshDesktopSystemAccentAsync()
+                    }
+                    override fun windowLostFocus(e: WindowEvent?) = Unit
                 }
-                override fun windowLostFocus(e: WindowEvent?) = Unit
+                window.addWindowFocusListener(listener)
+                refreshDesktopSystemAccentAsync()
+                onDispose { window.removeWindowFocusListener(listener) }
             }
-            window.addWindowFocusListener(listener)
-            refreshDesktopSystemAccentAsync()
-            onDispose { window.removeWindowFocusListener(listener) }
-        }
 
-        CompositionLocalProvider(LocalDesktopWindow provides window) {
-            KanjiDojoApp(
-                windowSizeClass = calculateWindowSizeClass()
-            )
+            CompositionLocalProvider(LocalDesktopWindow provides window) {
+                val plan = pendingMigrationPlan
+                if (plan != null) {
+                    DesktopMigrationPromptScreen(
+                        plan = plan,
+                        onComplete = {
+                            startKoin { loadKoinModules(koinModuleList) }
+                            pendingMigrationPlan = null
+                        }
+                    )
+                } else {
+                    KanjiDojoApp(
+                        windowSizeClass = calculateWindowSizeClass()
+                    )
+                }
+            }
+
         }
 
     }

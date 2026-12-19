@@ -52,6 +52,7 @@ object GermanStrings : Strings {
     override val reminderDialog: ReminderDialogStrings = GermanReminderDialogStrings
     override val about: AboutStrings = GermanAboutStrings
     override val backup: BackupStrings = GermanBackupStrings
+    override val desktopMigration: DesktopMigrationStrings = GermanDesktopMigrationStrings
     override val feedback: FeedbackStrings = GermanFeedbackStrings
     override val sponsor: SponsorStrings = GermanSponsorStrings
 
@@ -366,6 +367,7 @@ object GermanBackupStrings : BackupStrings {
     override val title: String = "Sicherung & Wiederherstellung"
     override val backupButton: String = "Sicherung erstellen"
     override val restoreButton: String = "Aus Sicherung wiederherstellen"
+    override val dataDirectoryLabel: String = "Datenordner"
     override val unknownError: String = "Unbekannter Fehler"
     override val restoreVersionMessage: (Long, Long) -> String = { backupVersion, currentVersion ->
         "Datenbankversion: $backupVersion (Aktuell: $currentVersion)"
@@ -899,4 +901,23 @@ object GermanSyncSnackbarStrings : SyncSnackbarStrings {
     override val errorMessageTemplate = "Sync-Fehler: %s"
     override val errorMessageNoReason = "Sync-Fehler"
     override val actionButton = "Details"
+}
+
+object GermanDesktopMigrationStrings : DesktopMigrationStrings {
+    override val title: String = "Daten aus Kanji Dojo kopieren?"
+    override val message: String =
+        "Eiji speichert seine Desktop-Daten in einem eigenen Ordner. Auf diesem Computer wurden vorhandene Kanji-Dojo-Daten gefunden."
+    override val sourceFolderLabel: String = "Ursprünglicher Kanji-Dojo-Ordner"
+    override val targetFolderLabel: String = "Neuer Eiji-Ordner"
+    override val foundItemsTitle: String = "Gefundene Daten zum Kopieren:"
+    override val itemDatabase: String = "Fortschrittsdatenbank (user_data.sqlite)"
+    override val itemPreferences: String = "Einstellungen (user.preferences_pb)"
+    override val itemBackups: String = "Lokale Sicherungen (backups)"
+    override val itemSyncSafetyBackups: String = "Sync-Sicherheitskopien (sync_safety_backups)"
+    override val copyOnlyNote: String =
+        "Dateien werden nur kopiert. Der ursprüngliche Kanji-Dojo-Ordner wird nicht verschoben, verändert oder gelöscht."
+    override val copyButton: String = "Daten nach Eiji kopieren"
+    override val startFreshButton: String = "Neu beginnen"
+    override val copyingMessage: String = "Daten werden kopiert..."
+    override val errorPrefix: String = "Kopieren fehlgeschlagen:"
 }
