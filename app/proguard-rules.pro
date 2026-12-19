@@ -22,8 +22,8 @@
 
 -dontobfuscate
 
-# Keep Google Drive sync serialization models and Play Services Auth classes in release builds
--keep @kotlinx.serialization.Serializable class ua.syt0r.kanji.core.sync.google.** { *; }
--keep class ua.syt0r.kanji.core.sync.google.**$Companion { *; }
--keep class ua.syt0r.kanji.core.sync.google.**$$serializer { *; }
+# Keep serialization models (Backup, Sync, Preferences, Navigation, Practice) and Play Services Auth classes in release builds
+-keep @kotlinx.serialization.Serializable class ua.syt0r.kanji.** { *; }
+-keep class ua.syt0r.kanji.**$Companion { *; }
+-keep class ua.syt0r.kanji.**$$serializer { *; }
 -keep class com.google.android.gms.auth.api.identity.** { *; }

@@ -1,6 +1,9 @@
 # Avoid ProGuard optimization crash on Netty's optional Log4J2Logger incomplete class hierarchy
 -dontoptimize
 
+# Optional Java 21 virtual thread classes checked by okio at runtime on JDK 17
+-dontwarn java.lang.Thread$Builder**
+
 # Optional dependencies referenced by Ktor / Netty
 -dontwarn io.netty.**
 -dontwarn io.ktor.**
@@ -35,3 +38,5 @@
 # Kotlinx Serialization & reflection
 -keepattributes Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,AnnotationDefault
 -keep @kotlinx.serialization.Serializable class ** { *; }
+-keep class ua.syt0r.kanji.**$Companion { *; }
+-keep class ua.syt0r.kanji.**$$serializer { *; }
