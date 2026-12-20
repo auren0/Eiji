@@ -49,6 +49,15 @@ fun VersionChangeDialog(
             LazyColumn(
                 modifier = Modifier.weight(1f).fillMaxWidth()
             ) {
+                version("3.0.1", LocalDate(2026, 12, 20)) {
+                    append(
+                        """
+                        - Fixed Windows/Desktop startup crash ("KoinApplication has not been started") when migrating from an existing Kanji Dojo data folder
+                        - Added full startup crash logging to logs/crash.log with detailed error dialog
+                        - Included additional jlink runtime modules for packaged desktop builds
+                        """.trimIndent()
+                    )
+                }
                 version("3.0.0", LocalDate(2026, 12, 19)) {
                     append(
                         """

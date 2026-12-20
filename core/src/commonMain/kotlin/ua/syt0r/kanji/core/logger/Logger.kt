@@ -1,19 +1,21 @@
 package ua.syt0r.kanji.core.logger
 
-import org.koin.core.component.KoinComponent
-import org.koin.core.component.inject
+import org.koin.mp.KoinPlatformTools
 import kotlin.time.measureTime
 
-object Logger : KoinComponent {
+object Logger {
 
-    private val configuration by inject<LoggerConfiguration>()
+    private fun isEnabled(): Boolean {
+        val koin = KoinPlatformTools.defaultContext().getOrNull() ?: return false
+        return koin.getOrNull<LoggerConfiguration>()?.isEnabled == true
+    }
 
     fun d(message: String) {
-        if (configuration.isEnabled) platformLogMessage(message)
+        if (isEnabled()) platformLogMessage(message)
     }
 
     fun logMethod() {
-        if (configuration.isEnabled) platformLogMethod()
+        if (isEnabled()) platformLogMethod()
     }
 
     fun e(message: String) {

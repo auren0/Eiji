@@ -28,9 +28,10 @@
 -keep class org.sqlite.** { *; }
 -dontwarn org.sqlite.**
 
-# JNA / FileKit native file dialogs (backup export/import on Desktop)
+# JNA / FileKit native file dialogs & Windows DWM/DPAPI
 -keep class com.sun.jna.** { *; }
 -keep class * implements com.sun.jna.** { *; }
+-keep interface * extends com.sun.jna.** { *; }
 -keep class io.github.vinceglb.filekit.** { *; }
 -dontwarn com.sun.jna.**
 -dontwarn io.github.vinceglb.filekit.**

@@ -23,12 +23,15 @@ actual fun platformLogError(message: String) {
 private fun createBaseMessage() = buildString {
 
     val threadName = Thread.currentThread().name
-    val invokingStackTrace = Thread.currentThread().stackTrace[5]
+    val stackTrace = Thread.currentThread().stackTrace
+    val invokingStackTrace = stackTrace.getOrNull(5) ?: stackTrace.lastOrNull()
 
     append(threadName)
-    append(" ")
-    append(invokingStackTrace.className.run { substring(lastIndexOf(".") + 1) })
-    append(":")
-    append(invokingStackTrace.methodName)
+    if (invokingStackTrace != null) {
+        append(" ")
+        append(invokingStackTrace.className.run { substring(lastIndexOf(".") + 1) })
+        append(":")
+        append(invokingStackTrace.methodName)
+    }
 
 }
